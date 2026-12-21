@@ -22,7 +22,7 @@ small{color:#999}
 <main>
 <div>
 <section><h2>1. Letter model (n-gram 1-3, 5 variants) + percentages</h2>
-<div class="row"><input id="lp" value="he" size="10"> T <input id="lt" type="range" min="0.05" max="1.5" step="0.05" value="0.15"> <b id="ltv">0.15</b> <button id="lgo">Generate</button></div>
+<div class="row"><select id="lcorpus"><option value="demo">Demo (hello world)</option><option value="alphabet">English alphabet (a-z)</option></select> <input id="lp" value="he" size="10"> T <input id="lt" type="range" min="0.05" max="1.5" step="0.05" value="0.15"> <b id="ltv">0.15</b> <button id="lgo">Generate</button></div>
 <div class="out" id="lout"></div><div id="lbars"></div></section>
 <section style="margin-top:14px"><h2>2. Word model + context (subject)</h2>
 <div class="row"><select id="wc"></select> prefix <input id="wp" value="is" size="8"> soft attention <select id="ws"><option value="off">off</option><option value="0.1" selected>0.1</option><option value="0">hard cut</option></select> <button id="wgo">Generate</button></div>
@@ -58,7 +58,7 @@ import { MorphLM } from "./src/morph.js";
 import { TemplateIndex } from "./src/template_index.js";
 import { NeuronStore, innerLoop, CFG, resonanceOf } from "./src/inner_loop.js";
 import { scoreCandidate } from "./src/morphology.js";
-import { Curriculum, STAGES } from "./src/curriculum.js";
+import { Curriculum, STAGES, ALPHABET } from "./src/curriculum.js";
 import { drawChristmasTreeMap, COLORS } from "./src/treemap.js";
 const $ = (i) => document.getElementById(i), show = (o) => ($("insp").textContent = JSON.stringify(ren(o), null, 1)),
   KEYS = { pasi: "steps", cuvant: "word", scor: "score", atentie: "attention", tabele_de_acord: "tables_matched", nivel: "level", urmatoarea_litera: "next_letter", simbol: "symbol", varianta: "variant", tabele: "tables", propunere: "proposal", probabilitati: "probabilities", forma: "form", corect: "correct", actualizari: "updates", tabela: "table", cheie: "key", sufix: "suffix" },
@@ -66,14 +66,16 @@ const $ = (i) => document.getElementById(i), show = (o) => ($("insp").textConten
 const bars = (el, items) => ($(el).innerHTML = items.map(([n, p]) => `<div class="bar"><span style="width:70px">${n}</span><i style="width:${Math.round(p * 220)}px"></i>${(p * 100).toFixed(1)}%</div>`).join(""));
 
 // 1. litere
-const lm = new TabularLM().train(DEMO_CORPUS);
+const ALPHA_CORPUS = await (await fetch("./corpus/alphabet_en.json")).json();
+const lms = { demo: new TabularLM().train(DEMO_CORPUS), alphabet: new TabularLM().train(ALPHA_CORPUS) };
+$("lcorpus").onchange = () => { $("lp").value = $("lcorpus").value === "alphabet" ? "a" : "he"; $("lgo").click(); };
 $("lt").oninput = () => ($("ltv").textContent = $("lt").value);
 $("lgo").onclick = () => {
   try {
-    const T = +$("lt").value, g = lm.generate($("lp").value), ids = [...$("lp").value].map((c) => lm._enc(c)); let pos = 0; for (const i of ids) pos = lm._adv(pos, i);
+    const lm = lms[$("lcorpus").value], T = +$("lt").value, g = lm.generate($("lp").value), ids = [...$("lp").value].map((c) => lm._enc(c)); let pos = 0; for (const i of ids) pos = lm._adv(pos, i);
     $("lout").textContent = g.text + "  [stop: " + g.stop + "]";
     const ps = lm.probs(ids, pos, T).slice(0, 5); bars("lbars", ps.map((p) => [p.symbol === "<eos>" ? "EOS" : JSON.stringify(p.symbol), p.prob]));
-    show({ model: "letters", prefix: $("lp").value, T, urmatoarea_litera: ps.map((p) => ({ simbol: p.symbol, prob: +p.prob.toFixed(4) })), pasi: g.steps.map((s) => ({ simbol: s.symbol, scor: +s.score.toFixed(3), varianta: s.variant, tabele: s.parts.map((p) => `o${p.order}:${p.contrib.toFixed(2)}`) })) });
+    show({ model: "letters", corpus: $("lcorpus").value, prefix: $("lp").value, T, urmatoarea_litera: ps.map((p) => ({ simbol: p.symbol, prob: +p.prob.toFixed(4) })), pasi: g.steps.map((s) => ({ simbol: s.symbol, scor: +s.score.toFixed(3), varianta: s.variant, tabele: s.parts.map((p) => `o${p.order}:${p.contrib.toFixed(2)}`) })) });
   } catch (e) { $("lout").textContent = "error: " + e.message; }
 };
 
@@ -82,7 +84,7 @@ const items = await (await fetch("./corpus/defs_en.json")).json();
 $("wc").innerHTML = [...new Set(items.map((x) => x.ctx))].map((c) => `<option>${c}</option>`).join("");
 $("wgo").onclick = () => {
   try {
-    const s = $("ws").value, wm = new WordLM({ soft: s === "off" ? null : Number(s) }).train(items), g = wm.generate($("wp").value, $("wc").value);
+    const s = $("ws").value, wm = new WordLM({ soft: s === "off" ? null : Number(s) }).train(items), g = wm.generate($("wp").value, $("wc").value, { maxLen: 40 });
     $("wout").textContent = g.text + "  [stop: " + g.stop + "]";
     show({ model: "words", ctx: $("wc").value, pasi: g.steps.map((x) => ({ cuvant: x.word, scor: +x.score.toFixed(3), atentie: x.a, tabele_de_acord: x.ordersMatched, nivel: x.maxLevel, parts: x.parts.map((p) => `${p.table}:${p.contrib.toFixed(2)}`) })) });
   } catch (e) { $("wout").textContent = "error: " + e.message; }
@@ -105,7 +107,7 @@ $("mim").onclick = () => { if ($("mjs").style.display === "none") { $("mjs").sty
 $("mre").onclick = () => { localStorage.removeItem(KEY); mm.feat.clear(); mm.root.clear(); draw(); };
 // 4. harta de neuroni
 const WORDS = await (await fetch("./corpus/words.json")).json(), SEEDTXT = "hello friend , i am a small table model . i learn new words from you . tell me a sentence and i will remember it . my words come from count tables and scores . new words wait in quarantine until you accept them . ask me what a cpu is and i will answer . i can be wrong , so please correct me . what is the and a an of to in it you me",
-  LEX = [...new Set([...WORDS, ...items.flatMap((x) => x.text.split(" ")), ...SEEDTXT.split(" ")].filter((w) => /^[a-z]+$/.test(w)))], KNOWN = new Set(LEX), ti = new TemplateIndex(LEX), NK = "logical-tables-neurons-v1";
+  LEX = [...new Set([...WORDS, ...items.flatMap((x) => x.text.split(" ")), ...SEEDTXT.split(" "), "alphabet", "english", "letter", "letters"].filter((w) => /^[a-z]{2,}$/.test(w)))], KNOWN = new Set([...LEX, ...ALPHABET]), ti = new TemplateIndex(LEX), NK = "logical-tables-neurons-v1";
 let store = new NeuronStore(), hist = [], sel = null, flashAt = -1e9, flashNow = -1;
 try { const s = JSON.parse(localStorage.getItem(NK) || "null"); if (s) { store.importState(s.store); hist = s.hist; } } catch {}
 const saveN = () => localStorage.setItem(NK, JSON.stringify({ store: store.exportState(), hist }));
@@ -192,10 +194,10 @@ const say3 = (wm, ctx, slot) => { // generated from the tables: random start sen
 };
 function reply(toks, learn = true) {
   const wm = buildWM(), subj = toks.find((w) => DEFSUBJ.has(w));
-  if (subj) { const g = wm.generate("is", "definition:" + subj); return subj + " " + clean(g.text) + (Math.random() < 0.4 ? " " + clean(say3(wm, "followup")) : ""); }
+  if (subj) { const g = wm.generate("is", "definition:" + subj, { maxLen: 40 }); return subj + " " + clean(g.text) + (Math.random() < 0.4 ? " " + clean(say3(wm, "followup")) : ""); }
   for (const w of [...toks].reverse()) { // recall what people taught it about this word
     if (!wm.c2id.has("topic:" + w)) continue; const s = [...userItems].reverse().filter(okSentence).find((ws) => ws.includes(w)); if (!s) continue;
-    try { return clean(RECALL[pickIdx("recall", RECALL.length)] + wm.generate(s[0], "topic:" + w).text); } catch {}
+    try { return clean(RECALL[pickIdx("recall", RECALL.length)] + wm.generate(s[0], "topic:" + w, { maxLen: 40 }).text); } catch {}
   }
   const intent = (INTENTS.find(([, f]) => f(toks)) ?? ["default"])[0], unknown = toks.filter((w) => !wm.w2id.has(w) && !KNOWN.has(w));
   let out;

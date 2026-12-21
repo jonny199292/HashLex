@@ -1,4 +1,7 @@
 mod core;
+mod curriculum;
+mod morphology;
+mod school_cases;
 mod dots;
 mod modules3d;
 mod scenario;
@@ -51,6 +54,7 @@ fn main() {
                 }
             }
         }
+        Some("school") => for l in school_cases::run() { println!("{l}"); },
         Some("tt") => for l in tt_cases::run() { println!("{l}"); },
         Some("bench") => {
             let n = 5_000_000u64;

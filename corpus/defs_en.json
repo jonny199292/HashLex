@@ -10,5 +10,6 @@
  {"ctx":"definition:os","text":"is the system that starts and controls the programs ."},
  {"ctx":"definition:bus","text":"is the path through which data travels between components ."},
  {"ctx":"definition:psu","text":"is the unit that supplies power to the components of the computer ."},
- {"ctx":"definition:lan","text":"is the network through which computers exchange data ."}
+ {"ctx":"definition:lan","text":"is the network through which computers exchange data ."},
+ {"ctx":"definition:alphabet","text":"is a b c d e f g h i j k l m n o p q r s t u v w x y z ."}
 ]
