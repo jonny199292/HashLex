@@ -15,11 +15,17 @@ button{cursor:pointer}button:hover{background:#333}
 .bar i{display:block;height:10px;background:#4a90e2;border-radius:2px}
 pre{background:#101010;border-radius:5px;padding:8px;max-height:260px;overflow:auto;font-size:11px;margin:6px 0 0}
 small{color:#999}
-.msg{margin:3px 0}.msg.me{color:#9cf}.msg.bot{color:#cfc}
+.msg{margin:3px 0}.msg.note{color:#999;font-style:italic}.msg.me{color:#9cf}.msg.bot{color:#cfc}
 @media(max-width:800px){main{grid-template-columns:1fr}}
 </style></head><body>
 <header><b>Experimental lookup-table demo</b>: this is not a general LLM. It can return <code>no_context</code> or broken sentences. Everything you see comes from count tables and scores, with a visible trace.</header>
 <main>
+<section id="replaybox" style="grid-column:1/-1;display:none"><h2>Watch a recorded session (static replay: nothing is learned, stored or sent anywhere)</h2>
+<div class="row"><button id="rpplay">Play</button> <button id="rpstep">Step</button> <button id="rprestart">Restart</button> <select id="rpspeed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select> <small id="rpstat"></small> <small>Real engine output recorded once on a fixed script: chat, inner voice, quarantine map.</small></div>
+<div style="display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,2fr) minmax(220px,1fr);gap:12px">
+<div id="rplog" class="out" style="height:420px;overflow:auto"></div>
+<div><canvas id="rcv" width="640" height="320" style="width:100%;background:#0d0d0d;border-radius:6px"></canvas><canvas id="rcc" width="640" height="90" style="width:100%;background:#0d0d0d;border-radius:6px;margin-top:6px"></canvas></div>
+<pre id="rpj" style="max-height:420px"></pre></div></section>
 <div>
 <section><h2>1. Letter model (n-gram 1-3, 5 variants) + percentages</h2>
 <div class="row"><select id="lcorpus"><option value="demo">Demo (hello world)</option><option value="alphabet">English alphabet (a-z)</option></select> <input id="lp" value="he" size="10"> T <input id="lt" type="range" min="0.05" max="1.5" step="0.05" value="0.15"> <b id="ltv">0.15</b> <button id="lgo">Generate</button></div>
@@ -113,15 +119,23 @@ try { const s = JSON.parse(localStorage.getItem(NK) || "null"); if (s) { store.i
 const saveN = () => localStorage.setItem(NK, JSON.stringify({ store: store.exportState(), hist }));
 const hue = (k) => { let h = 7; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const pos = new Map(), MW = 640, MH = 320, info = new Map(), flash = new Map(); let order = 0;
-const place = (n) => { if (pos.has(n.key)) return; const i = order++, a = i * 2.39996, r = (n.trust === "verified" ? 55 : 95) + (i % 4) * 22; pos.set(n.key, { x: Math.max(24, Math.min(MW - 24, MW / 2 + Math.cos(a) * r * 1.7)), y: Math.max(16, Math.min(MH - 16, MH / 2 + Math.sin(a) * r * 0.95)) }); };
-function drawMap(t) {
-  const g = store.graph(150), nodes = g.nodes.map((n) => ({ ...n, created: store.nodes.get(n.key).created })); nodes.forEach(place);
-  const edges = g.edges.map((e) => { const k = e.k.split(">")[1], i = info.get(k); return { ...e, label: i?.fitness !== undefined ? (i.loop ? "pen:-0.60" : "+" + i.fitness) : "" }; });
-  drawChristmasTreeMap($("cv").getContext("2d"), { nodes, edges, turn: store.now, ttl: CFG.ttl, tMs: t, flashAt, flashTurn: store.now, pos, info, flash, sel, glow: $("glow").checked, W: MW, H: MH });
-  const k = $("cc").getContext("2d"); k.clearRect(0, 0, MW, 90); k.strokeStyle = "#333"; k.strokeRect(0, 0, MW, 90);
+const placeIn = (P, n) => { if (P.has(n.key)) return; const i = P.size, a = i * 2.39996, r = (n.trust === "verified" ? 55 : 95) + (i % 4) * 22; P.set(n.key, { x: Math.max(24, Math.min(MW - 24, MW / 2 + Math.cos(a) * r * 1.7)), y: Math.max(16, Math.min(MH - 16, MH / 2 + Math.sin(a) * r * 0.95)) }); };
+const place = (n) => placeIn(pos, n);
+// renderMap draws one frame (live or recorded): s = { nodes, edges, turn, info:Map, flash:Map, flashAt, hist, pos:Map, sel }
+function renderMap(cv, cc, s, t) {
+  s.nodes.forEach((n) => placeIn(s.pos, n));
+  const edges = s.edges.map((e) => { const k = e.k.split(">")[1], i = s.info.get(k); return { ...e, label: i?.fitness !== undefined ? (i.loop ? "pen:-0.60" : "+" + i.fitness) : "" }; });
+  drawChristmasTreeMap($(cv).getContext("2d"), { nodes: s.nodes, edges, turn: s.turn, ttl: CFG.ttl, tMs: t, flashAt: s.flashAt, flashTurn: s.turn, pos: s.pos, info: s.info, flash: s.flash, sel: s.sel, glow: $("glow").checked, W: MW, H: MH });
+  const k = $(cc).getContext("2d"); k.clearRect(0, 0, MW, 90); k.strokeStyle = "#333"; k.strokeRect(0, 0, MW, 90);
   const bud = 80 - CFG.budget * 70; k.strokeStyle = "#665"; k.setLineDash([4, 4]); k.beginPath(); k.moveTo(0, bud); k.lineTo(MW, bud); k.stroke(); k.setLineDash([]);
-  const line = (key, col) => { k.strokeStyle = col; k.lineWidth = 2; k.beginPath(); hist.forEach((h, i) => { const x = 10 + (i / Math.max(1, hist.length - 1)) * (MW - 20), y = 80 - h[key] * 70; i ? k.lineTo(x, y) : k.moveTo(x, y); }); k.stroke(); };
+  const line = (key, col) => { k.strokeStyle = col; k.lineWidth = 2; k.beginPath(); s.hist.forEach((h, i) => { const x = 10 + (i / Math.max(1, s.hist.length - 1)) * (MW - 20), y = 80 - h[key] * 70; i ? k.lineTo(x, y) : k.moveTo(x, y); }); k.stroke(); };
   line("base", COLORS.cyan); line("dialect", COLORS.amber); k.fillStyle = "#888"; k.font = "10px monospace"; k.fillText("coherence vs. turn (dotted line = dialect budget " + CFG.budget * 100 + "%)", 8, 12);
+}
+let rp = null; // static replay state, see below
+function drawMap(t) {
+  const g = store.graph(150), nodes = g.nodes.map((n) => ({ ...n, created: store.nodes.get(n.key).created }));
+  renderMap("cv", "cc", { nodes, edges: g.edges, turn: store.now, info, flash, flashAt, hist, pos, sel }, t);
+  if (rp?.frame) renderMap("rcv", "rcc", { nodes: rp.frame.nodes, edges: rp.frame.edges, turn: rp.frame.turn, info: rp.info, flash: rp.flash, flashAt: rp.at, hist: rp.frame.hist, pos: rp.pos, sel: null }, t);
   requestAnimationFrame(drawMap);
 }
 // optional shared server (server.js): when /api/health answers, messages are also sent to the shared quarantine and its state is shown
@@ -275,6 +289,42 @@ $("snrest").onclick = () => { const s = JSON.parse(localStorage.getItem(SNK) || 
 renderSchool();
 $("cs").onclick = () => { chat($("ci").value); $("ci").value = ""; }; $("ci").onkeydown = (e) => { if (e.key === "Enter") $("cs").click(); };
 say("bot", "Hi! Talk to me in English. Try: what is cpu, or teach me a sentence with new words (they go to quarantine on the map).");
+// static replay: a recorded session (corpus/replay_en.json) played back step by step. Nothing is learned, stored or sent anywhere.
+const rpEl = (id) => document.getElementById(id);
+async function initReplay() {
+  let data; try { data = await (await fetch("./corpus/replay_en.json")).json(); } catch { return; }
+  rpEl("replaybox").style.display = "";
+  rp = { steps: data.steps, i: -1, playing: false, pos: new Map(), info: new Map(), flash: new Map(), at: -1e9, frame: null, timer: null };
+  const log = (who, txt) => { const d = document.createElement("div"); d.className = "msg " + who; d.textContent = (who === "me" ? "you: " : who === "bot" ? "model: " : "") + txt; rpEl("rplog").appendChild(d); rpEl("rplog").scrollTop = rpEl("rplog").scrollHeight; };
+  const apply = (st) => {
+    rp.frame = st.frame; rp.info = new Map(st.frame.info); rp.at = performance.now(); rp.flash = new Map(st.frame.flash.map((k) => [k, rp.at]));
+    if (st.kind === "user") { log("me", st.text); log("bot", st.bot); } else log("note", "[" + st.note + "]");
+    rpEl("rpj").textContent = st.frame.journal; rpEl("rpstat").textContent = "step " + (rp.i + 1) + " / " + rp.steps.length;
+  };
+  const step = () => { if (rp.i + 1 >= rp.steps.length) { pause(); return; } rp.i++; apply(rp.steps[rp.i]); };
+  const pause = () => { rp.playing = false; clearInterval(rp.timer); rpEl("rpplay").textContent = "Play"; };
+  const play = () => { if (rp.i + 1 >= rp.steps.length) restart(); rp.playing = true; rpEl("rpplay").textContent = "Pause"; clearInterval(rp.timer); rp.timer = setInterval(step, 2400 / +rpEl("rpspeed").value); step(); };
+  const restart = () => { pause(); rp.i = -1; rp.frame = null; rp.pos.clear(); rpEl("rplog").textContent = ""; rpEl("rpj").textContent = ""; rpEl("rpstat").textContent = ""; };
+  rpEl("rpplay").onclick = () => (rp.playing ? pause() : play()); rpEl("rpstep").onclick = () => { pause(); step(); }; rpEl("rprestart").onclick = restart;
+  rpEl("rpspeed").onchange = () => { if (rp.playing) play(); };
+  if (location.hash === "#replay") play(); else if (location.hash === "#replay-end") { while (rp.i + 1 < rp.steps.length) { rp.i++; apply(rp.steps[rp.i]); } }
+}
+initReplay();
+// recorder (dev tool): run the real engines on a fixed script and dump the frames into a hidden element (id rec); bench/make_replay.mjs collects it
+if (location.hash === "#record") {
+  school.skip(LEX, SEEDS); renderSchool(); store = new NeuronStore(); hist = []; pos.clear(); info.clear(); flash.clear(); userItems.length = 0; wmDirty = true;
+  const SCRIPT = [{ say: "hey" }, { say: "how are you today?" }, { say: "what is cpu" }, { say: "who are you" }, { say: "the farmer is a gardner of winters" }, { ticks: 2 }, { say: "tell me about the farmer" }, { say: "xqzvj planter" }, { ticks: 2 }, { accept: "gardner" }, { say: "thanks" }, { ticks: 1 }, { say: "how are you" }, { say: "bye" }];
+  const steps = []; let prev = new Map();
+  const snap = () => { const g = store.graph(150), fl = []; for (const [k, n] of store.nodes) if (prev.get(k) !== n.trust) fl.push(k); prev = new Map([...store.nodes].map(([k, n]) => [k, n.trust]));
+    return { turn: store.now, nodes: g.nodes.map((n) => ({ ...n, created: store.nodes.get(n.key).created })), edges: g.edges, info: [...info], hist: hist.slice(), flash: fl, journal: $("nj").textContent.split("\n\n")[0] }; };
+  const lastBot = () => [...document.querySelectorAll("#chatlog .msg.bot")].pop().textContent.replace(/^model: /, "");
+  for (const m of SCRIPT) {
+    if (m.accept) { store.accept(m.accept); steps.push({ kind: "teacher", note: 'teacher presses Accept on "' + m.accept + '" (verified, trust 1.0)', frame: snap() }); }
+    else if (m.ticks) for (let i = 0; i < m.ticks; i++) { idleTick(true); steps.push({ kind: "tick", note: "the inner voice runs by itself (idle tick)", frame: snap() }); }
+    else { chat(m.say); steps.push({ kind: "user", text: m.say, bot: lastBot(), frame: snap() }); }
+  }
+  const pre = document.createElement("pre"); pre.id = "rec"; pre.textContent = JSON.stringify({ version: 1, steps }); document.body.appendChild(pre);
+}
 if (location.hash === "#map-demo") { school.skip(LEX, SEEDS); renderSchool(); for (const m of ["hey", "how are you today?", "what is cpu", "who are you", "the farmer is a gardner of winters", "tell me about the farmer", "xqzvj planter", "thanks", "hey", "how are you"]) chat(m); store.accept("gardner"); sel = "gardner"; flash.set("gardner", performance.now() + 4000); }
 draw(); $("lgo").click(); $("wgo").click();
 </script></body></html>
