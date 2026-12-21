@@ -52,6 +52,7 @@
     <button id="mHybrid" class="active">Hybrid</button>
     <button id="bDream" class="active">Dream: ON</button>
     <button id="bAlive" class="btn-alive">Alive: OFF</button>
+    <button id="bBounce" class="active">Bounce: ON</button>
     <button id="bRays" class="active">Rays: ON</button>
     <button id="bPrune">Prune (&alpha;&lt;0.1)</button>
   </div>
@@ -97,6 +98,7 @@ const $ = (id) => document.getElementById(id);
 const renderer = new SdfSplatRenderer($("scene"), (g) => showInspector(g));
 let selectedGaussian = null;
 let dreamMode = true;
+let bounceMode = true;
 let showRays = true;
 let aliveTimer = null;
 
@@ -150,7 +152,7 @@ async function sendPrompt() {
   if (!prompt) return;
   $("prompt").value = "";
   addMsg("user", prompt);
-  const payload = dreamMode ? { prompt, resonate: true, temperature: getTemp() } : { prompt };
+  const payload = dreamMode ? { prompt, resonate: true, temperature: getTemp(), bounce: bounceMode } : { prompt };
   const res = await (await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -186,7 +188,7 @@ async function triggerPulse(spontaneous = true) {
   const res = await (await fetch("/api/resonate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ spontaneous, temperature: getTemp() }),
+    body: JSON.stringify({ spontaneous, temperature: getTemp(), bounce: bounceMode }),
   })).json();
   addMsg("bot", res.final, res);
   renderer.setState({
@@ -201,6 +203,11 @@ async function triggerPulse(spontaneous = true) {
   });
 }
 
+$("bBounce").onclick = () => {
+  bounceMode = !bounceMode;
+  $("bBounce").textContent = bounceMode ? "Bounce: ON" : "Bounce: OFF";
+  $("bBounce").classList.toggle("active", bounceMode);
+};
 $("bRays").onclick = () => {
   showRays = !showRays;
   $("bRays").textContent = showRays ? "Rays: ON" : "Rays: OFF";

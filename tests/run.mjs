@@ -187,7 +187,24 @@ test("3D letter raycasting & rayHitEllipsoid", () => {
   assert.ok(Array.isArray(r.rays));
   assert.ok(r.rays.length > 0);
   assert.ok(Array.isArray(r.rayWords));
-  assert.ok(r.final.includes("[letter rays]"));
+  assert.ok(r.final.includes("[bounce logic: ON]"));
+});
+
+test("Bounce ON vs OFF logic (word & letter bouncing forms words)", () => {
+  const rOn = brain.resonate("hello light cosmos", { temperature: 1.0, bounce: true });
+  assert.equal(rOn.bounce, true);
+  assert.ok(rOn.bounceChains.length > 0);
+  assert.ok(rOn.bounceSentence.length > 0);
+  assert.ok(rOn.rays.length > 0);
+  assert.ok(rOn.final.includes("[bounce logic: ON]"));
+  assert.ok(rOn.final.includes("[bounce words formed]"));
+
+  const rOff = brain.resonate("hello light cosmos", { temperature: 1.0, bounce: false });
+  assert.equal(rOff.bounce, false);
+  assert.equal(rOff.bounceChains.length, 0);
+  assert.equal(rOff.bounceSentence, "");
+  assert.equal(rOff.rays.length, 0);
+  assert.ok(rOff.final.includes("[bounce logic: OFF]"));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED`);

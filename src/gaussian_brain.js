@@ -767,9 +767,26 @@ export class GaussianBrain {
     return { ch, idx, total, code, mu, scale, quat, alpha, color, formula };
   }
 
-  // 3D letter raycasting: every letter radiates rays that bounce off other letters and word Gaussians until energy decays
+  // 3D word & letter raycasting: words and letters radiate rays that bounce off each other, forming chains & coined words
   raycastLetters(letters, opts = {}) {
+    const bounce = opts.bounce !== false;
+    if (!bounce) {
+      return {
+        rays: [],
+        rayWords: [],
+        bounceChains: [],
+        bounceSequence: [],
+        coinedWords: [],
+        bounceSentence: "",
+        letterHits: 0,
+        wordHits: 0,
+        totalBounces: 0,
+      };
+    }
+
     const srcLetters = (letters || []).slice(0, 18);
+    const seedWords = (opts.seedWords || []).slice(0, 6);
+
     const letterTargets = srcLetters.map((L) => ({
       kind: "letter",
       id: `L_${L.idx}`,
@@ -793,11 +810,30 @@ export class GaussianBrain {
     }
     const targets = [...letterTargets, ...wordTargets];
 
-    const rays = [];
-    const rayWordsSet = new Set();
-    let letterHits = 0;
-    let wordHits = 0;
-
+    // Build emitters from both words and letters
+    const emitters = [];
+    for (let wi = 0; wi < seedWords.length; wi++) {
+      const w = seedWords[wi];
+      const g = this.gaussians.get(w);
+      const hx = hash40Hex(w);
+      const mu = g ? [...g.mu] : hash40ToVec3(w);
+      const seedCode = parseInt(hx.slice(0, 4), 16);
+      const dir0 = vNorm([
+        Math.cos(seedCode * 0.13 + wi),
+        Math.sin(seedCode * 0.07 - wi * 0.4),
+        Math.sin(seedCode * 0.19 + wi * 0.6),
+      ]);
+      const dir1 = vNorm([-dir0[2], dir0[0] * 0.6 + 0.3, dir0[1]]);
+      emitters.push({
+        id: g ? g.id : `W_${w}`,
+        label: g ? g.label : w,
+        isWord: true,
+        mu,
+        alpha: g ? Math.max(0.75, g.opacity ?? 0.85) : 0.9,
+        color: hslToRgb(((hx.charCodeAt(0) * 37 + wi * 43) % 360) / 360, 0.85, 0.68),
+        dirs: [dir0, dir1],
+      });
+    }
     for (const L of srcLetters) {
       const dir0 = vNorm([
         Math.cos(L.code * 0.7 + L.idx),
@@ -805,13 +841,35 @@ export class GaussianBrain {
         Math.sin(L.code * 0.9 + L.idx * 0.4),
       ]);
       const dir1 = vNorm([-dir0[2], dir0[0] * 0.6 + 0.3, dir0[1]]);
+      emitters.push({
+        id: `L_${L.idx}`,
+        label: L.ch,
+        isWord: false,
+        mu: L.mu,
+        alpha: L.alpha ?? 0.75,
+        color: L.color,
+        dirs: [dir0, dir1],
+      });
+    }
 
-      for (const initDir of [dir0, dir1]) {
-        let ro = [...L.mu];
+    const rays = [];
+    const rayWordsSet = new Set();
+    const bounceSequence = [];
+    const coinedSet = new Set();
+    const rawChains = [];
+    let letterHits = 0;
+    let wordHits = 0;
+    let totalBounces = 0;
+
+    for (const em of emitters) {
+      for (const initDir of em.dirs) {
+        let ro = [...em.mu];
         let rd = initDir;
-        let energy = L.alpha ?? 0.75;
-        let lastId = `L_${L.idx}`;
+        let energy = em.alpha;
+        let lastId = em.id;
         let guard = 0;
+        const pathLabels = [em.label];
+        let letterRun = em.isWord ? [] : [em.label];
 
         while (energy > 0.14 && guard < 18) {
           guard++;
@@ -835,15 +893,27 @@ export class GaussianBrain {
               from: ro,
               to: best.hit,
               energy: Number(energy.toFixed(3)),
-              color: L.color,
+              color: em.color,
               hitLabel: bestTgt.label,
               hitKind: bestTgt.kind,
               escaped: false,
             });
-            if (bestTgt.kind === "letter") letterHits++;
-            else {
+            pathLabels.push(bestTgt.label);
+            totalBounces++;
+            if (bestTgt.kind === "letter") {
+              letterHits++;
+              letterRun.push(bestTgt.label);
+              if (letterRun.length >= 3) {
+                const candidate = letterRun.join("").toLowerCase();
+                if (/^[a-z0-9]{3,}$/.test(candidate)) coinedSet.add(candidate);
+              }
+            } else {
               wordHits++;
+              letterRun = [];
               rayWordsSet.add(bestTgt.label);
+              if (bounceSequence[bounceSequence.length - 1] !== bestTgt.label) {
+                bounceSequence.push(bestTgt.label);
+              }
             }
             ro = vAdd(best.hit, vScale(best.normal, 0.025));
             rd = best.refl;
@@ -854,7 +924,7 @@ export class GaussianBrain {
               from: ro,
               to: vAdd(ro, vScale(rd, 0.9 + energy * 1.4)),
               energy: Number((energy * 0.65).toFixed(3)),
-              color: L.color,
+              color: em.color,
               hitLabel: "",
               hitKind: "space",
               escaped: true,
@@ -862,10 +932,41 @@ export class GaussianBrain {
             break;
           }
         }
+
+        if (pathLabels.length >= 2) {
+          rawChains.push({ len: pathLabels.length, str: pathLabels.join(" ⤿ ") });
+        }
       }
     }
 
-    return { rays, rayWords: [...rayWordsSet], letterHits, wordHits };
+    rawChains.sort((a, b) => b.len - a.len);
+    const bounceChains = [];
+    const seenChain = new Set();
+    for (const c of rawChains) {
+      if (seenChain.has(c.str)) continue;
+      seenChain.add(c.str);
+      bounceChains.push(c.str);
+      if (bounceChains.length >= 5) break;
+    }
+
+    const coinedWords = [...coinedSet].slice(0, 6);
+    const seqWords = bounceSequence.slice(0, 8);
+    let bounceSentence = seqWords.join(" -> ");
+    if (coinedWords.length) {
+      bounceSentence += `${bounceSentence ? " " : ""}[letter-born: ${coinedWords.slice(0, 4).join(", ")}]`;
+    }
+
+    return {
+      rays,
+      rayWords: [...rayWordsSet],
+      bounceChains,
+      bounceSequence,
+      coinedWords,
+      bounceSentence,
+      letterHits,
+      wordHits,
+      totalBounces,
+    };
   }
 
   // Living per-letter Gaussian resonance + 1-step activation spreading + controlled hallucination dream chain
@@ -1018,15 +1119,30 @@ export class GaussianBrain {
     const shapes = ["sphere", "torus", "cone", "capsule", "box"];
     const shape = shapes[Math.floor(totalEnergy * 7) % shapes.length];
 
-    const rayData = this.raycastLetters(letters, { temperature });
-    const raySummary = `[letter rays]: ${rayData.rays.length} rays (${rayData.letterHits} letter×letter, ${rayData.wordHits} word hits) -> ${rayData.rayWords.slice(0, 10).join(" · ") || "(open space)"}`;
+    const bounce = opts.bounce !== false;
+    const seedWords = (seedText.toLowerCase().match(/[a-z0-9][a-z0-9\-]*/g) || []).slice(0, 6);
+    const rayData = this.raycastLetters(letters, { bounce, seedWords, temperature });
+    const bounceLines = bounce
+      ? [
+          `[bounce logic: ON]: ${rayData.totalBounces} bounces (${rayData.letterHits} letter×letter, ${rayData.wordHits} word hits)`,
+          `[bounce chains]: ${rayData.bounceChains.slice(0, 3).join(" | ") || "(none)"}`,
+          `[bounce words formed]: ${rayData.bounceSentence || "(open space)"}`,
+        ]
+      : [
+          `[bounce logic: OFF]: direct resonance only (0 bounces, no bounce-formed words)`,
+        ];
+
+    const bouncedIds = bounce
+      ? rayData.rayWords.map((w) => w.toLowerCase()).filter((id) => this.gaussians.has(id)).slice(0, 4)
+      : [];
+    const activeIds = [...new Set([...chain.map((c) => c.id), ...bouncedIds])];
 
     const final = [
       `[DREAM / CONTROLLED HALLUCINATION T=${temperature.toFixed(2)}] seed="${seedText}" (${letters.length} letter Gaussians)`,
       `[per-letter formulas]:`,
       formulaPreview,
       `[resonance chain]: ${chainStr}`,
-      raySummary,
+      ...bounceLines,
       `[thought stream]: ${dreamLine}`,
       `[drift]: total_energy=${totalEnergy.toFixed(3)}, centroid=(${centroid.join(", ")}), spread=${spread}, sdf=${shape}`,
     ].join("\n");
@@ -1035,12 +1151,16 @@ export class GaussianBrain {
       verdict: "DREAM",
       path: spontaneous ? "gaussian:alive_pulse" : "gaussian:resonate",
       final,
+      bounce,
       letters,
       chain,
       arcs,
       rays: rayData.rays,
       rayWords: rayData.rayWords,
-      activeIds: chain.map((c) => c.id),
+      bounceChains: rayData.bounceChains,
+      bounceSentence: rayData.bounceSentence,
+      coinedWords: rayData.coinedWords,
+      activeIds,
       neighbors: chain.slice(0, 3).map((c) => ({ id: c.id, label: c.label, d2: 0, overlap: Number(c.energy.toFixed(3)) })),
       overlays: [],
       shape,

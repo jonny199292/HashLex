@@ -78,7 +78,7 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readJson(req);
       if (body.resonate === true) {
-        return sendJson(res, 200, brain.resonate(body.prompt || "", { temperature: body.temperature, steps: body.steps }));
+        return sendJson(res, 200, brain.resonate(body.prompt || "", { temperature: body.temperature, steps: body.steps, bounce: body.bounce }));
       }
       return sendJson(res, 200, brain.answer(body.prompt || ""));
     } catch (e) {
@@ -93,6 +93,7 @@ const server = http.createServer(async (req, res) => {
         temperature: body.temperature,
         steps: body.steps,
         spontaneous: body.spontaneous,
+        bounce: body.bounce,
       }));
     } catch (e) {
       return sendJson(res, 400, { error: String(e) });
