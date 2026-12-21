@@ -153,4 +153,25 @@ test("normal words to 3D Gaussian & greetings", () => {
   assert.equal(adv.overlays.length, 1);
 });
 
+test("per-letter 3D Gaussian resonance & controlled hallucination", () => {
+  const ch = brain.charToGaussian("A", 0, 5);
+  assert.equal(ch.mu.length, 3);
+  assert.equal(ch.scale.length, 3);
+  assert.ok(ch.formula.includes("G_0('A')"));
+
+  const r = brain.resonate("hello cosmos", { temperature: 1.1, steps: 4 });
+  assert.equal(r.verdict, "DREAM");
+  assert.equal(r.letters.length, 11);
+  assert.equal(r.chain.length, 4);
+  assert.equal(r.arcs.length, 11);
+  assert.ok(r.final.includes("G_0('h')"));
+  assert.ok(r.final.includes("CONTROLLED HALLUCINATION"));
+
+  const pulse = brain.resonate("", { spontaneous: true, temperature: 1.2 });
+  assert.equal(pulse.verdict, "DREAM");
+  assert.equal(pulse.path, "gaussian:alive_pulse");
+  assert.ok(pulse.chain.length >= 2);
+  assert.ok(pulse.letters.length > 0);
+});
+
 console.log(`\nALL ${passed} TESTS PASSED`);

@@ -28,6 +28,11 @@ export class SdfSplatRenderer {
     this.gaussians = [];
     this.activeIds = new Set();
     this.overlays = [];
+    this.letterSplats = [];
+    this.resonanceArcs = [];
+    this.thoughtPath = [];
+    this.pulsePhase = 0;
+    this.alive = false;
     this.sdfShape = "sphere";
     this.mode = "hybrid"; // "splats" | "sdf" | "hybrid"
     this.selectedId = null;
@@ -99,9 +104,18 @@ export class SdfSplatRenderer {
     this._sdfDirty = true;
   }
 
-  setState({ activeIds = [], overlays = [], shape = null }) {
+  setState({ activeIds = [], overlays = [], shape = null, letters = null, arcs = null, chain = null, alive = null }) {
     this.activeIds = new Set(activeIds);
     this.overlays = overlays || [];
+    if (letters !== null) {
+      this.letterSplats = letters.map((L) => ({
+        ...L,
+        cov3: L.cov3 || cov3d(L.scale || [0.18, 0.14, 0.14], L.quat || [1, 0, 0, 0]),
+      }));
+    }
+    if (arcs !== null) this.resonanceArcs = arcs;
+    if (chain !== null) this.thoughtPath = chain;
+    if (alive !== null) this.alive = Boolean(alive);
     if (shape) {
       this.sdfShape = shape;
       this._sdfDirty = true;
@@ -222,6 +236,7 @@ export class SdfSplatRenderer {
       this.yaw += 0.004;
       this._sdfDirty = true;
     }
+    this.pulsePhase += 0.045;
     const cam = buildOrbitCamera(this.yaw, this.pitch, this.dist);
     const focal = Math.min(cw, ch) * 0.92;
     const cx = cw * 0.5;
@@ -271,16 +286,18 @@ export class SdfSplatRenderer {
       }
 
       // Draw each 3D Gaussian as a soft rotated radial ellipse (Σ_2d)
-      for (const item of projected) {
+      for (let gi = 0; gi < projected.length; gi++) {
+        const item = projected[gi];
         const g = item.g;
         const isActive = this.activeIds.has(g.id) || this.selectedId === g.id;
         const [r, gr, b] = g.color || [45, 212, 191];
+        const breath = (isActive || this.alive) ? (1.12 + 0.22 * Math.sin(this.pulsePhase + gi * 0.7)) : 1.0;
         const alpha = Math.min(0.95, (g.opacity ?? 0.8) * (isActive ? 1.0 : 0.72));
 
         ctx.save();
         ctx.translate(item.sx, item.sy);
         ctx.rotate(item.theta);
-        ctx.scale(Math.max(2, item.rx * (isActive ? 1.25 : 1)), Math.max(2, item.ry * (isActive ? 1.25 : 1)));
+        ctx.scale(Math.max(2, item.rx * breath), Math.max(2, item.ry * breath));
         const grad = ctx.createRadialGradient(0, 0, 0.02, 0, 0, 1.0);
         grad.addColorStop(0.0, `rgba(${r}, ${gr}, ${b}, ${alpha})`);
         grad.addColorStop(0.45, `rgba(${r}, ${gr}, ${b}, ${alpha * 0.48})`);
@@ -296,6 +313,108 @@ export class SdfSplatRenderer {
           ctx.font = isActive ? "bold 11px ui-monospace, monospace" : "10px ui-monospace, monospace";
           ctx.fillText(g.label, item.sx + 7, item.sy + 3);
         }
+      }
+    }
+
+    // Draw glowing resonance arcs + animated photons from per-letter splats to brain Gaussians
+    const unitCov = cov3d([0.1, 0.1, 0.1], [1, 0, 0, 0]);
+    if (this.resonanceArcs.length) {
+      for (let i = 0; i < this.resonanceArcs.length; i++) {
+        const arc = this.resonanceArcs[i];
+        const pFrom = projectGaussian2D(arc.fromMu, unitCov, cam, focal, cx, cy);
+        const pTo = projectGaussian2D(arc.toMu, unitCov, cam, focal, cx, cy);
+        if (!pFrom || !pTo) continue;
+        const [r, gr, b] = arc.color || [232, 121, 249];
+        ctx.strokeStyle = `rgba(${r}, ${gr}, ${b}, 0.34)`;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(pFrom.sx, pFrom.sy);
+        ctx.lineTo(pTo.sx, pTo.sy);
+        ctx.stroke();
+
+        const t = (this.pulsePhase * 0.28 + i * 0.17) % 1;
+        const px = pFrom.sx + (pTo.sx - pFrom.sx) * t;
+        const py = pFrom.sy + (pTo.sy - pFrom.sy) * t;
+        ctx.fillStyle = `rgba(${r}, ${gr}, ${b}, 0.95)`;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Draw orbiting per-letter 3D Gaussian splats with glowing character labels
+    if (this.letterSplats.length) {
+      for (let i = 0; i < this.letterSplats.length; i++) {
+        const L = this.letterSplats[i];
+        const orbitMu = [
+          L.mu[0] + 0.05 * Math.sin(this.pulsePhase + i),
+          L.mu[1] + 0.05 * Math.cos(this.pulsePhase * 0.8 + i),
+          L.mu[2],
+        ];
+        const p = projectGaussian2D(orbitMu, L.cov3, cam, focal, cx, cy);
+        if (!p) continue;
+        const [r, gr, b] = L.color || [56, 189, 248];
+        const alpha = Math.min(0.95, (L.alpha ?? 0.8) * (0.85 + 0.15 * Math.sin(this.pulsePhase * 1.4 + i)));
+
+        ctx.save();
+        ctx.translate(p.sx, p.sy);
+        ctx.rotate(p.theta);
+        ctx.scale(Math.max(5, p.rx * 1.15), Math.max(5, p.ry * 1.15));
+        const grad = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1.0);
+        grad.addColorStop(0.0, `rgba(${r}, ${gr}, ${b}, ${alpha})`);
+        grad.addColorStop(0.5, `rgba(${r}, ${gr}, ${b}, ${alpha * 0.42})`);
+        grad.addColorStop(1.0, `rgba(${r}, ${gr}, ${b}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(L.ch, p.sx, p.sy);
+      }
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    // Draw thought trajectory polyline + traveling head orb across chain nodes
+    if (this.thoughtPath.length >= 2) {
+      const pts = [];
+      for (const node of this.thoughtPath) {
+        const p = projectGaussian2D(node.mu, unitCov, cam, focal, cx, cy);
+        if (p) pts.push(p);
+      }
+      if (pts.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(240, 171, 252, 0.85)";
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pts[0].sx, pts[0].sy);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const segCount = pts.length - 1;
+        const rawT = (this.pulsePhase * 0.22) % segCount;
+        const sIdx = Math.floor(rawT);
+        const f = rawT - sIdx;
+        const a = pts[sIdx];
+        const b = pts[Math.min(segCount, sIdx + 1)];
+        const hx = a.sx + (b.sx - a.sx) * f;
+        const hy = a.sy + (b.sy - a.sy) * f;
+        const orb = ctx.createRadialGradient(hx, hy, 1, hx, hy, 14);
+        orb.addColorStop(0.0, "rgba(255, 251, 235, 1)");
+        orb.addColorStop(0.4, "rgba(240, 171, 252, 0.85)");
+        orb.addColorStop(1.0, "rgba(240, 171, 252, 0)");
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
 
@@ -332,6 +451,6 @@ export class SdfSplatRenderer {
     }
     ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
     ctx.font = "11px ui-monospace, monospace";
-    ctx.fillText(`${this.mode.toUpperCase()} | ${this.gaussians.length} gaussians | sdf=${this.sdfShape} | ${this.fps} fps`, 10, 18);
+    ctx.fillText(`${this.mode.toUpperCase()} | ${this.gaussians.length} gaussians | letters=${this.letterSplats.length} | sdf=${this.sdfShape}${this.alive ? " | ALIVE" : ""} | ${this.fps} fps`, 10, 18);
   }
 }

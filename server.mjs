@@ -77,7 +77,23 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && urlPath === "/api/chat") {
     try {
       const body = await readJson(req);
+      if (body.resonate === true) {
+        return sendJson(res, 200, brain.resonate(body.prompt || "", { temperature: body.temperature, steps: body.steps }));
+      }
       return sendJson(res, 200, brain.answer(body.prompt || ""));
+    } catch (e) {
+      return sendJson(res, 400, { error: String(e) });
+    }
+  }
+
+  if (req.method === "POST" && urlPath === "/api/resonate") {
+    try {
+      const body = await readJson(req);
+      return sendJson(res, 200, brain.resonate(body.prompt || "", {
+        temperature: body.temperature,
+        steps: body.steps,
+        spontaneous: body.spontaneous,
+      }));
     } catch (e) {
       return sendJson(res, 400, { error: String(e) });
     }

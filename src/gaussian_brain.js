@@ -74,6 +74,26 @@ const STOP_WORDS = new Set([
   "and", "or", "with", "what", "how", "why", "who",
 ]);
 
+function hslToRgb(h, s, l) {
+  const hue = ((h % 1) + 1) % 1;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const conv = (t) => {
+    let x = t;
+    if (x < 0) x += 1;
+    if (x > 1) x -= 1;
+    if (x < 1 / 6) return p + (q - p) * 6 * x;
+    if (x < 1 / 2) return q;
+    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+    return p;
+  };
+  return [
+    Math.round(conv(hue + 1 / 3) * 255),
+    Math.round(conv(hue) * 255),
+    Math.round(conv(hue - 1 / 3) * 255),
+  ];
+}
+
 function parseVec3List(text) {
   const out = [];
   const re = /\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/g;
@@ -706,6 +726,219 @@ export class GaussianBrain {
       }
     }
     return removed;
+  }
+
+  // Per-letter 3D Gaussian encoder: maps a single character to a full anisotropic ellipsoid + formula
+  charToGaussian(ch, idx = 0, total = 1) {
+    const code = ch.charCodeAt(0);
+    const theta = code * 0.41 + idx * 0.68;
+    const phi = (((code % 17) / 17) - 0.5) * 2.1;
+    const r = 0.85 + 0.65 * Math.sin(idx * 0.9 + code * 0.13);
+    const mu = [
+      Number((r * Math.cos(phi) * Math.cos(theta)).toFixed(4)),
+      Number((r * Math.sin(phi)).toFixed(4)),
+      Number((r * Math.cos(phi) * Math.sin(theta)).toFixed(4)),
+    ];
+    const scale = [
+      Number((0.16 + (code % 7) * 0.025).toFixed(4)),
+      Number((0.12 + (code % 5) * 0.02).toFixed(4)),
+      Number((0.14 + (idx % 4) * 0.02).toFixed(4)),
+    ];
+    const qw = Math.cos(theta * 0.5);
+    const qx = Math.sin(theta * 0.5) * 0.58;
+    const qy = Math.sin(phi * 0.5) * 0.58;
+    const qz = Math.cos(phi * 0.5) * 0.58;
+    const qn = Math.hypot(qw, qx, qy, qz) || 1;
+    const quat = [
+      Number((qw / qn).toFixed(4)),
+      Number((qx / qn).toFixed(4)),
+      Number((qy / qn).toFixed(4)),
+      Number((qz / qn).toFixed(4)),
+    ];
+    let alpha = 0.74;
+    if (/[AEIOUaeiouA-Z]/.test(ch)) alpha = 0.86;
+    else if (!/[a-z]/.test(ch)) alpha = 0.55;
+    const color = hslToRgb(((code * 19 + idx * 29) % 360) / 360, 0.82, 0.62);
+    const safeCh = ch.replace(/'/g, "\\'");
+    const formula = `G_${idx}('${safeCh}') = ${alpha} * exp(-0.5 * (x - (${mu.map(fmtNum).join(",")}))^T * diag(${scale.map(fmtNum).join(",")})^-2 * (x - mu))`;
+    return { ch, idx, total, code, mu, scale, quat, alpha, color, formula };
+  }
+
+  // Living per-letter Gaussian resonance + 1-step activation spreading + controlled hallucination dream chain
+  resonate(prompt = "", opts = {}) {
+    this.turn++;
+    const t0 = performance.now();
+    const temperature = Math.max(0.1, Math.min(2.0, Number(opts.temperature ?? 0.95)));
+    const steps = Math.max(2, Math.min(6, Number(opts.steps ?? 4)));
+    const spontaneous = Boolean(opts.spontaneous);
+
+    const allNodes = [...this.gaussians.values()];
+    let seedText = String(prompt || "").trim();
+    if (spontaneous || !seedText) {
+      const pool = allNodes.filter((g) => g.opacity > 0.15);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || allNodes[0];
+      seedText = pick ? pick.label : "ai-gaussian";
+    }
+
+    const chars = [...seedText].filter((c) => !/\s/.test(c)).slice(0, 32);
+    const letters = chars.map((ch, idx) => this.charToGaussian(ch, idx, chars.length));
+
+    // Direct Mahalanobis interference energy from every letter ellipsoid onto every brain Gaussian
+    const energyMap = new Map();
+    const arcs = [];
+    const spreadDenom = 1 + 0.65 * temperature;
+    for (const g of allNodes) energyMap.set(g.id, 0);
+
+    for (const L of letters) {
+      let bestG = null;
+      let bestE = -1;
+      for (const g of allNodes) {
+        if (!g.invCov3) continue;
+        const d2 = mahalanobisSq(L.mu, g.mu, g.invCov3);
+        const e = L.alpha * (g.opacity ?? 0.8) * Math.exp((-0.5 * d2) / spreadDenom);
+        energyMap.set(g.id, (energyMap.get(g.id) || 0) + e);
+        if (e > bestE) {
+          bestE = e;
+          bestG = g;
+        }
+      }
+      if (bestG) {
+        arcs.push({
+          fromMu: L.mu,
+          toId: bestG.id,
+          toMu: bestG.mu,
+          ch: L.ch,
+          energy: Number(bestE.toFixed(4)),
+          color: L.color,
+        });
+      }
+    }
+
+    // Lexical resonance boost for exact word matches in the seed text
+    const lowWords = new Set(seedText.toLowerCase().match(/[a-z0-9][a-z0-9\-]*/g) || []);
+    for (const g of allNodes) {
+      if (lowWords.has(g.id)) {
+        energyMap.set(g.id, (energyMap.get(g.id) || 0) + 1.2);
+      }
+    }
+
+    // 1-step activation spreading along controlled graph links (max_links=5)
+    const delta = new Map();
+    for (const g of allNodes) {
+      const srcE = energyMap.get(g.id) || 0;
+      if (srcE <= 0) continue;
+      for (const ln of (g.links || []).slice(0, MAX_LINKS)) {
+        if (!energyMap.has(ln.target)) continue;
+        const add = 0.38 * (ln.weight ?? 0.5) * srcE;
+        delta.set(ln.target, (delta.get(ln.target) || 0) + add);
+      }
+    }
+    for (const [id, add] of delta) {
+      energyMap.set(id, (energyMap.get(id) || 0) + add);
+    }
+
+    const ranked = allNodes
+      .map((g) => ({ g, e: energyMap.get(g.id) || 0 }))
+      .sort((a, b) => b.e - a.e);
+    const totalEnergy = ranked.reduce((acc, r) => acc + r.e, 0);
+
+    // Temperature-scaled softmax sampling over top 24 resonating Gaussians without immediate repeats
+    const topK = ranked.slice(0, Math.min(24, ranked.length));
+    const chain = [];
+    const usedIds = new Set();
+    for (let s = 0; s < steps; s++) {
+      const avail = topK.filter((item) => !usedIds.has(item.g.id));
+      const pool = avail.length ? avail : topK;
+      if (!pool.length) break;
+      const maxE = Math.max(...pool.map((x) => x.e));
+      const weights = pool.map((x) => Math.exp((x.e - maxE) / Math.max(0.08, temperature * 0.85)));
+      const wSum = weights.reduce((a, b) => a + b, 0) || 1;
+      let roll = Math.random() * wSum;
+      let chosen = pool[0];
+      for (let i = 0; i < pool.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) {
+          chosen = pool[i];
+          break;
+        }
+      }
+      usedIds.add(chosen.g.id);
+      chain.push({
+        id: chosen.g.id,
+        label: chosen.g.label,
+        category: chosen.g.category,
+        mu: [...chosen.g.mu],
+        energy: Number(chosen.e.toFixed(3)),
+        text: chosen.g.text || "",
+      });
+    }
+
+    // Geometric drift statistics across the chain
+    const centroid = chain.length
+      ? [
+          Number((chain.reduce((a, c) => a + c.mu[0], 0) / chain.length).toFixed(3)),
+          Number((chain.reduce((a, c) => a + c.mu[1], 0) / chain.length).toFixed(3)),
+          Number((chain.reduce((a, c) => a + c.mu[2], 0) / chain.length).toFixed(3)),
+        ]
+      : [0, 0, 0];
+    const spread = chain.length
+      ? Number(
+          Math.sqrt(
+            chain.reduce(
+              (a, c) => a + (c.mu[0] - centroid[0]) ** 2 + (c.mu[1] - centroid[1]) ** 2 + (c.mu[2] - centroid[2]) ** 2,
+              0
+            ) / chain.length
+          ).toFixed(3)
+        )
+      : 0;
+
+    // Synthesize a clearly-labeled controlled hallucination stream from the chain
+    const snippet = (node) => {
+      if (!node.text) return `echoes of "${node.label}"`;
+      const cleaned = node.text.replace(/^(?:is|are|refers to)\s+/i, "").replace(/\.$/, "");
+      return cleaned.split(/[;,]/)[0].trim().slice(0, 68);
+    };
+    const bridgeVerbs = ["drifts into", "bends toward", "crystallizes as", "interferes with", "sparks"];
+    const dreamParts = [];
+    for (let i = 0; i < chain.length; i++) {
+      if (i === 0) dreamParts.push(`${chain[i].label} (${snippet(chain[i])})`);
+      else dreamParts.push(`${bridgeVerbs[(i + Math.floor(totalEnergy * 3)) % bridgeVerbs.length]} ${chain[i].label} (${snippet(chain[i])})`);
+    }
+    const dreamLine = dreamParts.join(" ");
+
+    const formulaPreview = letters
+      .slice(0, 6)
+      .map((l) => `  ${l.formula}`)
+      .join("\n") + (letters.length > 6 ? `\n  ... (+${letters.length - 6} more letter Gaussians)` : "");
+    const chainStr = chain.map((c) => `${c.label}(${c.energy})`).join(" ↝ ");
+    const shapes = ["sphere", "torus", "cone", "capsule", "box"];
+    const shape = shapes[Math.floor(totalEnergy * 7) % shapes.length];
+
+    const final = [
+      `[DREAM / CONTROLLED HALLUCINATION T=${temperature.toFixed(2)}] seed="${seedText}" (${letters.length} letter Gaussians)`,
+      `[per-letter formulas]:`,
+      formulaPreview,
+      `[resonance chain]: ${chainStr}`,
+      `[thought stream]: ${dreamLine}`,
+      `[drift]: total_energy=${totalEnergy.toFixed(3)}, centroid=(${centroid.join(", ")}), spread=${spread}, sdf=${shape}`,
+    ].join("\n");
+
+    return {
+      verdict: "DREAM",
+      path: spontaneous ? "gaussian:alive_pulse" : "gaussian:resonate",
+      final,
+      letters,
+      chain,
+      arcs,
+      activeIds: chain.map((c) => c.id),
+      neighbors: chain.slice(0, 3).map((c) => ({ id: c.id, label: c.label, d2: 0, overlap: Number(c.energy.toFixed(3)) })),
+      overlays: [],
+      shape,
+      energy: Number(totalEnergy.toFixed(3)),
+      temperature,
+      ms: Number((performance.now() - t0).toFixed(3)),
+      votes: "form+ conf~ dream* (resonance)",
+    };
   }
 
   answer(prompt) {
