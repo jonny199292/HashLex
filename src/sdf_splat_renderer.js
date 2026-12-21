@@ -31,6 +31,8 @@ export class SdfSplatRenderer {
     this.letterSplats = [];
     this.resonanceArcs = [];
     this.thoughtPath = [];
+    this.rays = [];
+    this.showRays = true;
     this.pulsePhase = 0;
     this.alive = false;
     this.sdfShape = "sphere";
@@ -104,7 +106,7 @@ export class SdfSplatRenderer {
     this._sdfDirty = true;
   }
 
-  setState({ activeIds = [], overlays = [], shape = null, letters = null, arcs = null, chain = null, alive = null }) {
+  setState({ activeIds = [], overlays = [], shape = null, letters = null, arcs = null, chain = null, rays = null, showRays = null, alive = null }) {
     this.activeIds = new Set(activeIds);
     this.overlays = overlays || [];
     if (letters !== null) {
@@ -115,6 +117,8 @@ export class SdfSplatRenderer {
     }
     if (arcs !== null) this.resonanceArcs = arcs;
     if (chain !== null) this.thoughtPath = chain;
+    if (rays !== null) this.rays = rays;
+    if (showRays !== null) this.showRays = Boolean(showRays);
     if (alive !== null) this.alive = Boolean(alive);
     if (shape) {
       this.sdfShape = shape;
@@ -342,6 +346,56 @@ export class SdfSplatRenderer {
       }
     }
 
+    // Draw additive 3D letter rays with energy-decaying bounces & traveling light pulses
+    if (this.showRays && this.rays.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < this.rays.length; i++) {
+        const seg = this.rays[i];
+        const p1 = projectGaussian2D(seg.from, unitCov, cam, focal, cx, cy);
+        const p2 = projectGaussian2D(seg.to, unitCov, cam, focal, cx, cy);
+        if (!p1 || !p2) continue;
+        const [r, gr, b] = seg.color || [56, 189, 248];
+        const baseA = Math.min(0.95, seg.energy * (seg.escaped ? 0.35 : 0.68));
+        const gStroke = ctx.createLinearGradient(p1.sx, p1.sy, p2.sx, p2.sy);
+        gStroke.addColorStop(0.0, `rgba(${r}, ${gr}, ${b}, ${baseA})`);
+        gStroke.addColorStop(1.0, `rgba(${r}, ${gr}, ${b}, ${seg.escaped ? 0 : baseA * 0.55})`);
+        ctx.strokeStyle = gStroke;
+        ctx.lineWidth = 1.0 + seg.energy * 1.6;
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+
+        const t = (this.pulsePhase * 0.36 + i * 0.13) % 1;
+        const px = p1.sx + (p2.sx - p1.sx) * t;
+        const py = p1.sy + (p2.sy - p1.sy) * t;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, seg.energy)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!seg.escaped) {
+          const flareR = 4 + seg.energy * 6;
+          const flare = ctx.createRadialGradient(p2.sx, p2.sy, 0.5, p2.sx, p2.sy, flareR);
+          flare.addColorStop(0.0, `rgba(255, 251, 235, ${Math.min(0.9, seg.energy)})`);
+          flare.addColorStop(0.45, `rgba(${r}, ${gr}, ${b}, ${Math.min(0.65, seg.energy * 0.7)})`);
+          flare.addColorStop(1.0, `rgba(${r}, ${gr}, ${b}, 0)`);
+          ctx.fillStyle = flare;
+          ctx.beginPath();
+          ctx.arc(p2.sx, p2.sy, flareR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (seg.hitKind === "word" && seg.energy > 0.35 && seg.hitLabel) {
+            ctx.fillStyle = `rgba(${r}, ${gr}, ${b}, 0.65)`;
+            ctx.font = "9.5px ui-monospace, monospace";
+            ctx.fillText(seg.hitLabel, p2.sx + 5, p2.sy - 3);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     // Draw orbiting per-letter 3D Gaussian splats with glowing character labels
     if (this.letterSplats.length) {
       for (let i = 0; i < this.letterSplats.length; i++) {
@@ -451,6 +505,6 @@ export class SdfSplatRenderer {
     }
     ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
     ctx.font = "11px ui-monospace, monospace";
-    ctx.fillText(`${this.mode.toUpperCase()} | ${this.gaussians.length} gaussians | letters=${this.letterSplats.length} | sdf=${this.sdfShape}${this.alive ? " | ALIVE" : ""} | ${this.fps} fps`, 10, 18);
+    ctx.fillText(`${this.mode.toUpperCase()} | ${this.gaussians.length} gaussians | letters=${this.letterSplats.length} | rays=${this.showRays ? this.rays.length : "OFF"} | sdf=${this.sdfShape}${this.alive ? " | ALIVE" : ""} | ${this.fps} fps`, 10, 18);
   }
 }

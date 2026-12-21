@@ -10,10 +10,13 @@ import {
   cov3d,
   inv3x3,
   mahalanobisSq,
+  rayHitEllipsoid,
+  vAdd,
   vCross,
   vDot,
   vLen,
   vNorm,
+  vScale,
 } from "./math3d.js";
 
 const MAX_LINKS = 5;
@@ -764,6 +767,107 @@ export class GaussianBrain {
     return { ch, idx, total, code, mu, scale, quat, alpha, color, formula };
   }
 
+  // 3D letter raycasting: every letter radiates rays that bounce off other letters and word Gaussians until energy decays
+  raycastLetters(letters, opts = {}) {
+    const srcLetters = (letters || []).slice(0, 18);
+    const letterTargets = srcLetters.map((L) => ({
+      kind: "letter",
+      id: `L_${L.idx}`,
+      label: L.ch,
+      mu: L.mu,
+      invCov3: inv3x3(cov3d(L.scale, L.quat)),
+      opacity: L.alpha ?? 0.75,
+    })).filter((t) => Boolean(t.invCov3));
+
+    const wordTargets = [];
+    for (const g of this.gaussians.values()) {
+      if (!g.invCov3) continue;
+      wordTargets.push({
+        kind: "word",
+        id: g.id,
+        label: g.label,
+        mu: g.mu,
+        invCov3: g.invCov3,
+        opacity: g.opacity ?? 0.8,
+      });
+    }
+    const targets = [...letterTargets, ...wordTargets];
+
+    const rays = [];
+    const rayWordsSet = new Set();
+    let letterHits = 0;
+    let wordHits = 0;
+
+    for (const L of srcLetters) {
+      const dir0 = vNorm([
+        Math.cos(L.code * 0.7 + L.idx),
+        Math.sin(L.code * 0.3 - L.idx * 0.5),
+        Math.sin(L.code * 0.9 + L.idx * 0.4),
+      ]);
+      const dir1 = vNorm([-dir0[2], dir0[0] * 0.6 + 0.3, dir0[1]]);
+
+      for (const initDir of [dir0, dir1]) {
+        let ro = [...L.mu];
+        let rd = initDir;
+        let energy = L.alpha ?? 0.75;
+        let lastId = `L_${L.idx}`;
+        let guard = 0;
+
+        while (energy > 0.14 && guard < 18) {
+          guard++;
+          let best = null;
+          let bestTgt = null;
+          let bestT = 6.5;
+
+          for (const tgt of targets) {
+            if (tgt.id === lastId) continue;
+            const rSq = tgt.kind === "letter" ? 3.2 : 2.2;
+            const hit = rayHitEllipsoid(ro, rd, tgt.mu, tgt.invCov3, rSq);
+            if (hit && hit.t < bestT) {
+              bestT = hit.t;
+              best = hit;
+              bestTgt = tgt;
+            }
+          }
+
+          if (best && bestTgt) {
+            rays.push({
+              from: ro,
+              to: best.hit,
+              energy: Number(energy.toFixed(3)),
+              color: L.color,
+              hitLabel: bestTgt.label,
+              hitKind: bestTgt.kind,
+              escaped: false,
+            });
+            if (bestTgt.kind === "letter") letterHits++;
+            else {
+              wordHits++;
+              rayWordsSet.add(bestTgt.label);
+            }
+            ro = vAdd(best.hit, vScale(best.normal, 0.025));
+            rd = best.refl;
+            lastId = bestTgt.id;
+            energy *= 0.48 + 0.34 * (1 - Math.min(1, bestTgt.opacity) * 0.5);
+          } else {
+            rays.push({
+              from: ro,
+              to: vAdd(ro, vScale(rd, 0.9 + energy * 1.4)),
+              energy: Number((energy * 0.65).toFixed(3)),
+              color: L.color,
+              hitLabel: "",
+              hitKind: "space",
+              escaped: true,
+            });
+            break;
+          }
+        }
+      }
+    }
+
+    return { rays, rayWords: [...rayWordsSet], letterHits, wordHits };
+  }
+
   // Living per-letter Gaussian resonance + 1-step activation spreading + controlled hallucination dream chain
   resonate(prompt = "", opts = {}) {
     this.turn++;
@@ -914,11 +1018,15 @@ export class GaussianBrain {
     const shapes = ["sphere", "torus", "cone", "capsule", "box"];
     const shape = shapes[Math.floor(totalEnergy * 7) % shapes.length];
 
+    const rayData = this.raycastLetters(letters, { temperature });
+    const raySummary = `[letter rays]: ${rayData.rays.length} rays (${rayData.letterHits} letter×letter, ${rayData.wordHits} word hits) -> ${rayData.rayWords.slice(0, 10).join(" · ") || "(open space)"}`;
+
     const final = [
       `[DREAM / CONTROLLED HALLUCINATION T=${temperature.toFixed(2)}] seed="${seedText}" (${letters.length} letter Gaussians)`,
       `[per-letter formulas]:`,
       formulaPreview,
       `[resonance chain]: ${chainStr}`,
+      raySummary,
       `[thought stream]: ${dreamLine}`,
       `[drift]: total_energy=${totalEnergy.toFixed(3)}, centroid=(${centroid.join(", ")}), spread=${spread}, sdf=${shape}`,
     ].join("\n");
@@ -930,6 +1038,8 @@ export class GaussianBrain {
       letters,
       chain,
       arcs,
+      rays: rayData.rays,
+      rayWords: rayData.rayWords,
       activeIds: chain.map((c) => c.id),
       neighbors: chain.slice(0, 3).map((c) => ({ id: c.id, label: c.label, d2: 0, overlap: Number(c.energy.toFixed(3)) })),
       overlays: [],

@@ -52,6 +52,7 @@
     <button id="mHybrid" class="active">Hybrid</button>
     <button id="bDream" class="active">Dream: ON</button>
     <button id="bAlive" class="btn-alive">Alive: OFF</button>
+    <button id="bRays" class="active">Rays: ON</button>
     <button id="bPrune">Prune (&alpha;&lt;0.1)</button>
   </div>
 </header>
@@ -96,6 +97,7 @@ const $ = (id) => document.getElementById(id);
 const renderer = new SdfSplatRenderer($("scene"), (g) => showInspector(g));
 let selectedGaussian = null;
 let dreamMode = true;
+let showRays = true;
 let aliveTimer = null;
 
 function getTemp() {
@@ -163,6 +165,8 @@ async function sendPrompt() {
       letters: res.letters || [],
       arcs: res.arcs || [],
       chain: res.chain || [],
+      rays: res.rays || [],
+      showRays,
     });
   } else {
     renderer.setState({
@@ -172,6 +176,8 @@ async function sendPrompt() {
       letters: [],
       arcs: [],
       chain: [],
+      rays: [],
+      showRays,
     });
   }
 }
@@ -190,8 +196,17 @@ async function triggerPulse(spontaneous = true) {
     letters: res.letters || [],
     arcs: res.arcs || [],
     chain: res.chain || [],
+    rays: res.rays || [],
+    showRays,
   });
 }
+
+$("bRays").onclick = () => {
+  showRays = !showRays;
+  $("bRays").textContent = showRays ? "Rays: ON" : "Rays: OFF";
+  $("bRays").classList.toggle("active", showRays);
+  renderer.setState({ showRays });
+};
 
 $("temp").oninput = () => { $("tempVal").textContent = Number($("temp").value).toFixed(2); };
 $("bPulse").onclick = () => triggerPulse(true);

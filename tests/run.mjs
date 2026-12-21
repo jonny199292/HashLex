@@ -8,6 +8,7 @@ import {
   mahalanobisSq,
   mat3Mul,
   projectGaussian2D,
+  rayHitEllipsoid,
   sdfBox,
   sdfSphere,
   smin,
@@ -172,6 +173,21 @@ test("per-letter 3D Gaussian resonance & controlled hallucination", () => {
   assert.equal(pulse.path, "gaussian:alive_pulse");
   assert.ok(pulse.chain.length >= 2);
   assert.ok(pulse.letters.length > 0);
+});
+
+test("3D letter raycasting & rayHitEllipsoid", () => {
+  const invUnit = inv3x3(cov3d([1, 1, 1], [1, 0, 0, 0]));
+  const hit = rayHitEllipsoid([-3, 0, 0], [1, 0, 0], [0, 0, 0], invUnit, 1.0);
+  assert.ok(hit);
+  assert.ok(Math.abs(hit.t - 2) < 1e-6);
+  assert.ok(Math.abs(hit.hit[0] - (-1)) < 1e-6);
+  assert.ok(Math.abs(hit.refl[0] - (-1)) < 1e-6);
+
+  const r = brain.resonate("hello light cosmos", { temperature: 1.0 });
+  assert.ok(Array.isArray(r.rays));
+  assert.ok(r.rays.length > 0);
+  assert.ok(Array.isArray(r.rayWords));
+  assert.ok(r.final.includes("[letter rays]"));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED`);

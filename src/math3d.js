@@ -196,3 +196,26 @@ export function smin(a, b, k = 0.25) {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.min(a, b) - h * h * k * 0.25;
 }
+
+// Ray vs. 3D Gaussian ellipsoid intersection: (p - mu)^T * invCov3 * (p - mu) = radiusSq
+export function rayHitEllipsoid(ro, rd, mu, invCov3, radiusSq = 2.6) {
+  if (!invCov3) return null;
+  const oc = vSub(ro, mu);
+  const Mrd = mat3MulVec(invCov3, rd);
+  const Moc = mat3MulVec(invCov3, oc);
+  const a = vDot(rd, Mrd);
+  if (a <= 1e-12) return null;
+  const b = 2 * vDot(oc, Mrd);
+  const c = vDot(oc, Moc) - radiusSq;
+  const disc = b * b - 4 * a * c;
+  if (disc < 0) return null;
+  const sd = Math.sqrt(disc);
+  let t = (-b - sd) / (2 * a);
+  if (t < 0.04) t = (-b + sd) / (2 * a);
+  if (t < 0.04) return null;
+  const hit = vAdd(ro, vScale(rd, t));
+  let n = vNorm(mat3MulVec(invCov3, vSub(hit, mu)));
+  if (vDot(n, rd) > 0) n = vScale(n, -1);
+  const refl = vNorm(vSub(rd, vScale(n, 2 * vDot(rd, n))));
+  return { t, hit, normal: n, refl };
+}
