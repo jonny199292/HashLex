@@ -1,0 +1,321 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "device": "AMD Radeon RX 9070 XT",
+  "variants": [
+    {
+      "variant": "baseline_bf16",
+      "elapsed_sec": 26.57,
+      "verdicts": {
+        "ACCEPT": 12,
+        "ABSTAIN": 6,
+        "REVISE": 2
+      },
+      "ACCEPT": 12,
+      "ABSTAIN": 6,
+      "REVISE": 2,
+      "REJECT": 0,
+      "invalid_json": 2,
+      "json_repaired": 4,
+      "repeat_loops": 0,
+      "mean_p": 0.756,
+      "min_p": 0.313,
+      "H_mean": 1.528,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.55,min=0.02); entropy_early_stop",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.55,min=0.08)",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "DNS (Domain Name System) resolves the name of a domain name to its corresponding IP address."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "entropy_early_stop",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ]
+    },
+    {
+      "variant": "act_5bit_naive_L16",
+      "elapsed_sec": 13.48,
+      "verdicts": {
+        "ABSTAIN": 12,
+        "ACCEPT": 6,
+        "REVISE": 2
+      },
+      "ACCEPT": 6,
+      "ABSTAIN": 12,
+      "REVISE": 2,
+      "REJECT": 0,
+      "invalid_json": 2,
+      "json_repaired": 0,
+      "repeat_loops": 0,
+      "mean_p": 0.452,
+      "min_p": 0.129,
+      "H_mean": 5.345,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "low_confidence(mean=0.32,min=0.01); abstain_low_conf(mean=0.32,min=0.01)",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "bad_morphology:theredplanplan(cluster3_dpl,cluster3_npl); low_confidence(mean=0.24,min=0.02); entropy_early_stop",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "1.5.5.25.0.9.6.8.4.2.7.3.4.2.8.4.0.6.8.4.2.7.3.4.2.8.4.0.6.8.4.2.7.3.4.2.8.4.0.6.8.4.2.7.3.4.2.8."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "low_confidence(mean=0.33,min=0.15)",
+          "repaired": false,
+          "final": "- **HTTP** is a web protocol."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "low_confidence(mean=0.24,min=0.03); abstain_low_conf(mean=0.24,min=0.03); entropy_early_stop",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "low_confidence(mean=0.28,min=0.03); abstain_low_conf(mean=0.28,min=0.03)",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ]
+    },
+    {
+      "variant": "act_5bit_absmax_L16",
+      "elapsed_sec": 27.12,
+      "verdicts": {
+        "ACCEPT": 11,
+        "ABSTAIN": 6,
+        "REVISE": 3
+      },
+      "ACCEPT": 11,
+      "ABSTAIN": 6,
+      "REVISE": 3,
+      "REJECT": 0,
+      "invalid_json": 3,
+      "json_repaired": 3,
+      "repeat_loops": 0,
+      "mean_p": 0.733,
+      "min_p": 0.29,
+      "H_mean": 1.674,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "1 bit = 2 bytes, so 8 bits = 4 bytes."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.54,min=0.08)",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "DNS (Domain Name System) resolves the name of a domain name to its corresponding IP address."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "Recursion is a technique where the same or smaller version of the problem is solved within the same program. It involves"
+        }
+      ]
+    },
+    {
+      "variant": "weight_5bit_g128_L16",
+      "elapsed_sec": 41.07,
+      "verdicts": {
+        "ACCEPT": 13,
+        "ABSTAIN": 5,
+        "REVISE": 2
+      },
+      "ACCEPT": 13,
+      "ABSTAIN": 5,
+      "REVISE": 2,
+      "REJECT": 0,
+      "invalid_json": 2,
+      "json_repaired": 4,
+      "repeat_loops": 0,
+      "mean_p": 0.763,
+      "min_p": 0.326,
+      "H_mean": 1.484,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.55,min=0.02); entropy_early_stop",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.55,min=0.09)",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "DNS (Domain Name System) resolves the name of a domain name to its corresponding IP address."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "Recursion is a technique that defines the solution of a problem in terms of its smaller sub-problems. It involves two st"
+        }
+      ]
+    },
+    {
+      "variant": "weight_5bit_g128_L10_17",
+      "elapsed_sec": 18.75,
+      "verdicts": {
+        "ACCEPT": 11,
+        "ABSTAIN": 6,
+        "REVISE": 3
+      },
+      "ACCEPT": 11,
+      "ABSTAIN": 6,
+      "REVISE": 3,
+      "REJECT": 0,
+      "invalid_json": 2,
+      "json_repaired": 4,
+      "repeat_loops": 0,
+      "mean_p": 0.755,
+      "min_p": 0.328,
+      "H_mean": 1.469,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "One byte contains 8 bits."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.57,min=0.10)",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "repaired": false,
+          "final": "DNS (Domain Name System) resolves the name of a domain name to its corresponding IP address."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.58,min=0.09); entropy_early_stop",
+          "repaired": false,
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ]
+    }
+  ]
+}

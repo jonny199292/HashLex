@@ -273,6 +273,24 @@ We replaced `model.model.layers[16]` in-memory with a 10-bit SimHash binary resi
 
 **Mathematical takeaway:** A discrete binary hash table (`10-bit SimHash` or `5-byte / 40-bit` key) maps known discrete inputs to stored outputs; it **cannot approximate continuous high-dimensional transformations** across a 128k-token vocabulary. Replacing multiple layers without quantization-aware training (QAT) or distillation compounds bucket/phase errors exponentially into `lm_head`.
 
+### 8.4 Follow-Up: 5-Bit Activations vs. 5-Bit Per-Group Weights + Inference-Time JSON Refiner
+
+To separate *untrained activation quantization* from *real weight quantization* (`Q5_0`/`Q5_K_M`-style per-group scaling), we ran an in-memory 5-variant ablation (`exp_lfm_5bit_ablation.py` / `.json`) alongside a deterministic post-processing JSON refiner (`repair_json_blocks()` + `_JsonStoppingCriteria`, strictly gated by `json.loads()`):
+
+| Variant | `ACCEPT` | `ABSTAIN` | `REVISE` | `bad_json` | `rep_json` | `mean_p` | `min_p` | `H_mean` | Time |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| *Previous BF16 baseline (no JSON refiner)* | *`8`* | *`6`* | *`6`* | *`6`* | *`0`* | *`0.756`* | *`0.313`* | *`1.528`* | *`22.27 s`* |
+| **`baseline_bf16` (+ JSON refiner)** | **`12`** | `6` | **`2`** | **`2`** | **`4`** | **`0.756`** | **`0.313`** | **`1.528`** | `26.57 s` |
+| `act_5bit_naive_L16` *(uniform, no scale)* | **`6`** | **`12`** | `2` | `2` | `0` | **`0.452`** | **`0.129`** | **`5.345`** | `13.48 s` |
+| `act_5bit_absmax_L16` *(per-token scale)* | `11` | `6` | `3` | `3` | `3` | `0.733` | `0.290` | `1.674` | `27.12 s` |
+| `weight_5bit_g128_L16` *(PTQ `g=128`)* | `13` | `5` | `2` | `2` | `4` | `0.763` | `0.326` | `1.484` | `41.07 s` |
+| **`weight_5bit_g128_L10_17`** *(8 layers PTQ)* | **`11`** | **`6`** | **`3`** | **`2`** | **`4`** | **`0.755`** | **`0.328`** | **`1.469`** | **`18.75 s`** |
+
+- **Naive 5-bit activations collapse:** `H_mean` surged **`1.528 -> 5.345`** and *"How many bits are in one byte?"* degenerated into `"1.5.5.25.0.9.6.8.4.2.7.3..."` (Red Planet produced `theredplanplan`).
+- **Per-token absmax 5-bit activations fail silently:** `H_mean` stayed modest (`1.674`), yet produced `"1 bit = 2 bytes, so 8 bits = 4 bytes."` (`ACCEPT`).
+- **Per-group 5-bit weights (`g=128`) match BF16 across 8 middle layers (`L10..L17`):** `mean_p = 0.755`, `H_mean = 1.469`, `"One byte contains 8 bits."`.
+- **Deterministic JSON refiner works with zero calibration drift:** repaired `4/6` broken JSON blocks (`bad_json: 6 -> 2`, `ACCEPT: 8 -> 12`) while leaving `mean_p`, `min_p`, and `H_mean` completely unchanged.
+
 ---
 
 ## 9. Limitations & Future Work
@@ -300,6 +318,7 @@ All code and benchmark artifacts live inside `G:\ai-model-test` (the base model 
 | `exp_lfm_fts5_kb.py` / `.json` | SQLite FTS5 dual-index & anti-pollution tests |
 | `exp_lfm_30m_soak.py` / `*_summary.json` / `*.jsonl` | 30-minute endurance soak (`1,664` turns) + 3-min verify & tuned A/B runs |
 | `exp_lfm_binary_table_ablation.py` / `.json` | Residual scan + `L16` 10-bit SimHash binary-table ablation |
+| `exp_lfm_5bit_ablation.py` / `.json` | 5-bit naive vs. absmax activations vs. `g=128` weight PTQ (`L16`, `L10..L17`) + JSON refiner A/B |
 | `exp_lfm_graph_5byte.py` / `.json` | 5-byte binary index & `max_links=5` controlled-chaos graph unit tests |
 | `exp_lfm_contextual_test.py` / `.json` | Multi-turn dialogue, typo lookup, and adversarial guard suite (`15/15 PASS`) |
 | `LFM3_HASHLEX_LOG.md` | Chronological engineering log |

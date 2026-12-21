@@ -138,3 +138,32 @@ Implemented in `G:\ai-models\LFM3-1.7B-HashLex\hashlex_graph.py` and wired into 
 
 **Total contextual verification:** **`15/15 PASS`**.
 
+---
+
+## 8. Inference-Time JSON Refiner & 5-Bit Quantization Ablation (`exp_lfm_5bit_ablation.py` / `.json`)
+
+### Part B — Deterministic JSON Refiner (Zero Retraining)
+
+Implemented without touching weights or probability calibration:
+- **`repair_json_blocks()`** in `hashlex_voice.py`: fixes missing opening quotes on keys (`\n weight": 0.15`), strips trailing commas, closes up to 2 unclosed `{`/`[` brackets (LIFO, ignoring strings), adds missing closing fence, and applies the edit **only if `json.loads()` succeeds**.
+- **`_JsonStoppingCriteria`** in `modeling_lfm3.py`: when a prompt requests JSON, checks every 4 tokens for a closed valid ```` ```json ... ``` ```` block and stops immediately.
+- **Effect on `baseline_bf16` (20 prompts):** **`4/6` broken JSON blocks repaired**, `bad_json`: **`6 -> 2`**, `ACCEPT`: **`8 -> 12`**, with **zero distortion** to `mean_p` (`0.756`), `min_p` (`0.313`), or `H_mean` (`1.528`).
+
+### Part A — In-Memory 5-Bit Ablation: Activations vs. Per-Group Weights
+
+All 5 variants ran strictly in-memory on the 20 prompts (`max_new_tokens=96`, `allow_retry=False`; weights restored after each run, disk untouched):
+
+| Variant | `ACCEPT` | `ABSTAIN` | `REVISE` | `bad_json` | `rep_json` | `mean_p` | `min_p` | `H_mean` | Time |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| *Prev baseline (no JSON refiner)* | *`8`* | *`6`* | *`6`* | *`6`* | *`0`* | *`0.756`* | *`0.313`* | *`1.528`* | *`22.27 s`* |
+| **`baseline_bf16`** *(+ JSON refiner)* | **`12`** | `6` | **`2`** | **`2`** | **`4`** | **`0.756`** | **`0.313`** | **`1.528`** | `26.57 s` |
+| **`act_5bit_naive_L16`** *(no scale)* | **`6`** | **`12`** | `2` | `2` | `0` | **`0.452`** | **`0.129`** | **`5.345`** | `13.48 s` |
+| **`act_5bit_absmax_L16`** *(per-token scale)* | `11` | `6` | `3` | `3` | `3` | `0.733` | `0.290` | `1.674` | `27.12 s` |
+| **`weight_5bit_g128_L16`** *(PTQ `g=128`)* | `13` | `5` | `2` | `2` | `4` | `0.763` | `0.326` | `1.484` | `41.07 s` |
+| **`weight_5bit_g128_L10_17`** *(8 layers PTQ)* | **`11`** | **`6`** | **`3`** | **`2`** | **`4`** | **`0.755`** | **`0.328`** | **`1.469`** | **`18.75 s`** |
+
+- **`act_5bit_naive_L16` collapsed:** `H_mean` exploded **`1.528 -> 5.345`**, `mean_p` dropped **`0.756 -> 0.452`**, `"How many bits are in one byte?"` emitted `"1.5.5.25.0.9.6.8.4.2.7.3..."`, and Red Planet emitted `theredplanplan`.
+- **`act_5bit_absmax_L16` degraded silently:** kept `H_mean` near `1.674`, yet turned `"How many bits are in one byte?"` into `"1 bit = 2 bytes, so 8 bits = 4 bytes."` (`ACCEPT`).
+- **`weight_5bit_g128_L10_17` (8 layers quantized) held up cleanly:** matched `BF16` closely (`mean_p = 0.755`, `H_mean = 1.469`, `"One byte contains 8 bits."`).
+
+

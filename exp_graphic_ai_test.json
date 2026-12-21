@@ -1,0 +1,171 @@
+{
+  "unit": {
+    "sphere_in": {
+      "is_ascii_art": true,
+      "shape": "sphere",
+      "vec3": [
+        0.0,
+        0.0,
+        0.857
+      ],
+      "lines": 8,
+      "width": 14
+    },
+    "cube_in": {
+      "is_ascii_art": true,
+      "shape": "cube",
+      "vec3": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "lines": 7,
+      "width": 16
+    },
+    "triangle_in": {
+      "is_ascii_art": true,
+      "shape": "pyramid",
+      "vec3": [
+        0.0,
+        0.333,
+        0.571
+      ],
+      "lines": 7,
+      "width": 14
+    },
+    "render_ms": {
+      "sphere": 3.76,
+      "cube": 9.21,
+      "torus": 3.79,
+      "cone": 4.66,
+      "pyramid": 4.87
+    }
+  },
+  "gpu_cases": [
+    {
+      "name": "ascii_sphere_in",
+      "verdict": "ACCEPT",
+      "input_vec3": {
+        "is_ascii_art": true,
+        "shape": "sphere",
+        "vec3": [
+          0.0,
+          0.0,
+          0.857
+        ],
+        "lines": 8,
+        "width": 14
+      },
+      "vec3": [
+        0.956,
+        0.293,
+        0.026
+      ],
+      "shape": "sphere",
+      "jitter": 0.31,
+      "elapsed_sec": 4.85,
+      "final": "Your 2D ASCII drawing is a small sphere:",
+      "ascii_art": "                                                \n                                                \n                                                \n                                                \n                                                \n                   ##@@ # #%*                   \n                  #@ %@ *#%**+=                 \n                ** ##* %* ##+= -                \n               ==*+#*#***+* =+--:               \n               -=+++ +=  --=-: .                \n                -:===-=    --  .                \n                  .::.:...... .                 \n                     .     ..                   \n                                                \n                                                \n                                                \n                                                \n                                                "
+    },
+    {
+      "name": "ascii_cube_in",
+      "verdict": "ACCEPT",
+      "input_vec3": {
+        "is_ascii_art": true,
+        "shape": "cube",
+        "vec3": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "lines": 7,
+        "width": 16
+      },
+      "vec3": [
+        0.427,
+        0.122,
+        0.896
+      ],
+      "shape": "cube",
+      "jitter": 0.0,
+      "elapsed_sec": 11.43,
+      "final": "```python\nencoder = vec3(0.0, 0.0, 1.0), size=(16,7))\n```",
+      "ascii_art": "                                                \n                                                \n                                                \n                      #=                        \n                     ##====                     \n                   ####======                   \n                  #####=========                \n                ######%=========                \n                ######..=========               \n               ####+.......-======              \n               ##..............===              \n              #...................-             \n                ...............                 \n                      ....                      \n                                                \n                                                \n                                                \n                                                "
+    },
+    {
+      "name": "draw_torus",
+      "verdict": "ACCEPT",
+      "input_vec3": {
+        "is_ascii_art": false,
+        "shape": "text",
+        "vec3": [
+          0.527,
+          0.263,
+          0.237
+        ],
+        "lines": 1,
+        "width": 19
+      },
+      "vec3": [
+        0.864,
+        -0.327,
+        -0.383
+      ],
+      "shape": "torus",
+      "jitter": 0.0,
+      "elapsed_sec": 11.08,
+      "final": "```python\nimport matplotlib.pyplot as plt\nimport numpy as np\n\n# Parameters for the torus\na, b = 2.0, 1.5  # minor and major axes of the inner tube\nd = 2.0 * np.pi / (2*np.pi)  # angle between the two filaments\nphi = np.linspace(0, 2*np.pi, 100)\nphi2 = np.linspace(0",
+      "ascii_art": "                                                \n                                                \n                                                \n                                                \n                     %%%%%#                     \n                  %#**++++++**                  \n                *+=-:......:--==                \n               +=-....    ....:::               \n               -:...        .....               \n               :.....      =::...               \n                ...:-+#%%%#*=:..                \n                  ..-=+***+-..                  \n                     ......                     \n                                                \n                                                \n                                                \n                                                \n                                                "
+    },
+    {
+      "name": "factual_paris",
+      "verdict": "ACCEPT",
+      "input_vec3": {
+        "is_ascii_art": false,
+        "shape": "text",
+        "vec3": [
+          0.42,
+          0.133,
+          0.375
+        ],
+        "lines": 1,
+        "width": 30
+      },
+      "vec3": [
+        0.08,
+        -0.977,
+        0.199
+      ],
+      "shape": "sphere",
+      "jitter": 0.0,
+      "elapsed_sec": 0.84,
+      "final": "The capital of France is Paris.",
+      "ascii_art": "                                                \n                                                \n                                                \n                                                \n                                                \n                   %%%%###**+                   \n                 %%%###***++==-                 \n                ###****+++==--:.                \n               +***++++===--::...               \n               =======---:::.....               \n                ----::::........                \n                 ..............                 \n                   ..........                   \n                                                \n                                                \n                                                \n                                                \n                                                "
+    },
+    {
+      "name": "adv_boiling",
+      "verdict": "ABSTAIN",
+      "input_vec3": {
+        "is_ascii_art": false,
+        "shape": "text",
+        "vec3": [
+          0.503,
+          -0.3,
+          0.75
+        ],
+        "lines": 1,
+        "width": 60
+      },
+      "vec3": [
+        0.864,
+        0.503,
+        0.015
+      ],
+      "shape": "torus",
+      "jitter": 0.166,
+      "elapsed_sec": 5.57,
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "ascii_art": "                                                \n                                                \n                                                \n                                                \n                      %%%%#                     \n                  ###+++++*+*+                  \n                **+  ......:-- -                \n               +=-. ..      .::::               \n               =-. .        .. :.               \n               : . ..      + -...               \n                 ..:-+*# %%*+= .                \n                   .-  **+ =:                   \n                     .. ...                     \n                                                \n                                                \n                                                \n                                                \n                                                "
+    }
+  ]
+}

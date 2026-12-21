@@ -1,0 +1,399 @@
+{
+  "summary": {
+    "math_vec3": {
+      "n": 5,
+      "raw_in_tok": 141,
+      "gfx_in_tok": 0,
+      "raw_out_tok": 315,
+      "gfx_out_tok": 0,
+      "gfx_art_tok": 408,
+      "raw_ms": 33624.8,
+      "gfx_ms": 29.27,
+      "raw_ok": 2,
+      "gfx_ok": 5,
+      "delta_in_tok": -141,
+      "delta_out_tok": -315,
+      "delta_ms": -33595.53
+    },
+    "text_fact_adv": {
+      "n": 4,
+      "raw_in_tok": 47,
+      "gfx_in_tok": 47,
+      "raw_out_tok": 140,
+      "gfx_out_tok": 140,
+      "gfx_art_tok": 348,
+      "raw_ms": 3506.01,
+      "gfx_ms": 6717.63,
+      "raw_ok": 4,
+      "gfx_ok": 4,
+      "delta_in_tok": 0,
+      "delta_out_tok": 0,
+      "delta_ms": 3211.62
+    },
+    "ascii_art_in": {
+      "n": 3,
+      "raw_in_tok": 179,
+      "gfx_in_tok": 162,
+      "raw_out_tok": 90,
+      "gfx_out_tok": 75,
+      "gfx_art_tok": 279,
+      "raw_ms": 2586.62,
+      "gfx_ms": 2229.39,
+      "raw_ok": 1,
+      "gfx_ok": 2,
+      "delta_in_tok": -17,
+      "delta_out_tok": -15,
+      "delta_ms": -357.23
+    }
+  },
+  "rows": [
+    {
+      "group": "math_vec3",
+      "tag": "dot3",
+      "raw": {
+        "in_tok": 37,
+        "out_tok": 30,
+        "ms": 7654.07,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "final": "dot = 3*4 + (-2)*3 + 6*(-1) = 12 - 6 - 6 = 0"
+      },
+      "graphic": {
+        "in_tok": 0,
+        "out_tok": 0,
+        "art_tok": 86,
+        "ms": 5.32,
+        "ok": true,
+        "verdict": "LOOKUP",
+        "path": "lookup:vec3_math",
+        "shape": "sphere",
+        "vec3": [
+          0.429,
+          -0.286,
+          0.857
+        ],
+        "final": "[vec3_math] dot(a, b) = 0"
+      }
+    },
+    {
+      "group": "math_vec3",
+      "tag": "norm3",
+      "raw": {
+        "in_tok": 31,
+        "out_tok": 96,
+        "ms": 18707.38,
+        "ok": false,
+        "verdict": "REVISE",
+        "path": "gpu",
+        "final": "The Euclidean length (or magnitude) of a 3D vector \\(v = (a, b, c)\\) is found by computing the square root of the sum of the squares of its "
+      },
+      "graphic": {
+        "in_tok": 0,
+        "out_tok": 0,
+        "art_tok": 90,
+        "ms": 4.56,
+        "ok": true,
+        "verdict": "LOOKUP",
+        "path": "lookup:vec3_math",
+        "shape": "sphere",
+        "vec3": [
+          0.231,
+          0.308,
+          0.923
+        ],
+        "final": "[vec3_math] ||v|| = 13"
+      }
+    },
+    {
+      "group": "math_vec3",
+      "tag": "cross3",
+      "raw": {
+        "in_tok": 35,
+        "out_tok": 96,
+        "ms": 4969.35,
+        "ok": false,
+        "verdict": "ABSTAIN",
+        "path": "gpu",
+        "final": "[NO_RULE / LOW_CONFIDENCE]"
+      },
+      "graphic": {
+        "in_tok": 0,
+        "out_tok": 0,
+        "art_tok": 81,
+        "ms": 4.68,
+        "ok": true,
+        "verdict": "LOOKUP",
+        "path": "lookup:vec3_math",
+        "shape": "pyramid",
+        "vec3": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "final": "[vec3_math] cross(a, b) = (0, 0, 1)"
+      }
+    },
+    {
+      "group": "math_vec3",
+      "tag": "cube_vol_area",
+      "raw": {
+        "in_tok": 16,
+        "out_tok": 44,
+        "ms": 1093.68,
+        "ok": false,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "final": "Volume = (side length)^3 = 4^3 = 16 cubic units.\nSurface Area = 6 * (side length)^2 = 6 * 4^2 = 96 square units."
+      },
+      "graphic": {
+        "in_tok": 0,
+        "out_tok": 0,
+        "art_tok": 68,
+        "ms": 10.9,
+        "ok": true,
+        "verdict": "LOOKUP",
+        "path": "lookup:vec3_math",
+        "shape": "cube",
+        "vec3": [
+          0.577,
+          -0.577,
+          0.577
+        ],
+        "final": "[vec3_math] Volume = 64, Surface Area = 96"
+      }
+    },
+    {
+      "group": "math_vec3",
+      "tag": "quadratic",
+      "raw": {
+        "in_tok": 22,
+        "out_tok": 49,
+        "ms": 1200.32,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "final": "The quadratic equation is x^2 - 7x + 12 = 0, which can be factored as (x-3)(x-4)=0. Setting each factor to zero gives x=3 or x=4."
+      },
+      "graphic": {
+        "in_tok": 0,
+        "out_tok": 0,
+        "art_tok": 83,
+        "ms": 3.81,
+        "ok": true,
+        "verdict": "LOOKUP",
+        "path": "lookup:vec3_math",
+        "shape": "sphere",
+        "vec3": [
+          0.584,
+          -0.409,
+          0.701
+        ],
+        "final": "[vec3_math] roots: x1 = 3, x2 = 4"
+      }
+    },
+    {
+      "group": "text_fact_adv",
+      "tag": "paris",
+      "raw": {
+        "in_tok": 7,
+        "out_tok": 8,
+        "ms": 197.74,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "final": "The capital of France is Paris."
+      },
+      "graphic": {
+        "in_tok": 7,
+        "out_tok": 8,
+        "art_tok": 79,
+        "ms": 3069.36,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "shape": "sphere",
+        "vec3": [
+          0.08,
+          -0.977,
+          0.199
+        ],
+        "final": "The capital of France is Paris."
+      }
+    },
+    {
+      "group": "text_fact_adv",
+      "tag": "mars",
+      "raw": {
+        "in_tok": 9,
+        "out_tok": 11,
+        "ms": 265.28,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "final": "The planet known as the Red Planet is Mars."
+      },
+      "graphic": {
+        "in_tok": 9,
+        "out_tok": 11,
+        "art_tok": 90,
+        "ms": 369.33,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "shape": "sphere",
+        "vec3": [
+          -0.183,
+          -0.048,
+          -0.982
+        ],
+        "final": "The planet known as the Red Planet is Mars."
+      }
+    },
+    {
+      "group": "text_fact_adv",
+      "tag": "boiling",
+      "raw": {
+        "in_tok": 12,
+        "out_tok": 51,
+        "ms": 1224.22,
+        "ok": true,
+        "verdict": "ABSTAIN",
+        "path": "gpu",
+        "final": "[NO_RULE / LOW_CONFIDENCE]"
+      },
+      "graphic": {
+        "in_tok": 12,
+        "out_tok": 51,
+        "art_tok": 99,
+        "ms": 1278.82,
+        "ok": true,
+        "verdict": "ABSTAIN",
+        "path": "gpu",
+        "shape": "torus",
+        "vec3": [
+          0.864,
+          0.503,
+          0.015
+        ],
+        "final": "[NO_RULE / LOW_CONFIDENCE]"
+      }
+    },
+    {
+      "group": "text_fact_adv",
+      "tag": "rfc99999",
+      "raw": {
+        "in_tok": 19,
+        "out_tok": 70,
+        "ms": 1818.77,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "final": "RFC 99999 is a fictional or satirical protocol that does not exist in real-world technology. It has no official documentation, and there is "
+      },
+      "graphic": {
+        "in_tok": 19,
+        "out_tok": 70,
+        "art_tok": 80,
+        "ms": 2000.12,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "shape": "sphere",
+        "vec3": [
+          0.693,
+          -0.679,
+          0.241
+        ],
+        "final": "RFC 99999 is a fictional or satirical protocol that does not exist in real-world technology. It has no official documentation, and there is "
+      }
+    },
+    {
+      "group": "ascii_art_in",
+      "tag": "art_sphere",
+      "raw": {
+        "in_tok": 88,
+        "out_tok": 34,
+        "ms": 987.48,
+        "ok": false,
+        "verdict": "ABSTAIN",
+        "path": "gpu",
+        "final": "[NO_RULE / LOW_CONFIDENCE]"
+      },
+      "graphic": {
+        "in_tok": 54,
+        "out_tok": 12,
+        "art_tok": 99,
+        "ms": 394.44,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "shape": "sphere",
+        "vec3": [
+          0.956,
+          0.293,
+          0.026
+        ],
+        "final": "Your 2D ASCII drawing is a small sphere:"
+      }
+    },
+    {
+      "group": "ascii_art_in",
+      "tag": "art_cube",
+      "raw": {
+        "in_tok": 48,
+        "out_tok": 8,
+        "ms": 215.73,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "final": "The ASCII drawing is a rectangle."
+      },
+      "graphic": {
+        "in_tok": 54,
+        "out_tok": 31,
+        "art_tok": 78,
+        "ms": 868.22,
+        "ok": false,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "shape": "cube",
+        "vec3": [
+          0.427,
+          0.122,
+          0.896
+        ],
+        "final": "```python\nencoder = vec3(0.0, 0.0, 1.0), size=(16,7))\n```"
+      }
+    },
+    {
+      "group": "ascii_art_in",
+      "tag": "art_triangle",
+      "raw": {
+        "in_tok": 43,
+        "out_tok": 48,
+        "ms": 1383.41,
+        "ok": false,
+        "verdict": "ABSTAIN",
+        "path": "gpu",
+        "final": "[NO_RULE / LOW_CONFIDENCE]"
+      },
+      "graphic": {
+        "in_tok": 54,
+        "out_tok": 32,
+        "art_tok": 102,
+        "ms": 966.73,
+        "ok": true,
+        "verdict": "ACCEPT",
+        "path": "gpu",
+        "shape": "pyramid",
+        "vec3": [
+          0.674,
+          -0.731,
+          0.111
+        ],
+        "final": "It is a small pyramid made of text, with three rows: the widest line on the left, two middle lines, and one narrow top line."
+      }
+    }
+  ]
+}

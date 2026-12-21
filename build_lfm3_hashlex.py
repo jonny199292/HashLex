@@ -997,6 +997,84 @@ def validate_json_blocks(text: str) -> Optional[str]:
     return None
 
 
+def _repair_single_json(body: str) -> Optional[str]:
+    """Apply strictly mechanical syntax repairs; return repaired text ONLY if json.loads() succeeds."""
+    cand = body.strip()
+    if not cand:
+        return None
+    # 1. Fix missing opening quote on key (e.g. `\n weight": 0.15` -> `\n "weight": 0.15`)
+    cand = re.sub(r'([{\s,])([A-Za-z_][A-Za-z0-9_]*)"(\s*:)', r'\1"\2"\3', cand)
+    # 2. Remove trailing commas before } or ]
+    cand = re.sub(r",\s*([}\]])", r"\1", cand)
+    try:
+        json.loads(cand)
+        return cand
+    except Exception:
+        pass
+    # 3. Close up to 2 unclosed { / [ brackets in LIFO order (ignoring quoted strings)
+    stack: List[str] = []
+    in_str = False
+    esc = False
+    for ch in cand:
+        if esc:
+            esc = False
+            continue
+        if ch == "\\":
+            esc = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            continue
+        if in_str:
+            continue
+        if ch == "{":
+            stack.append("}")
+        elif ch == "[":
+            stack.append("]")
+        elif ch in ("}", "]") and stack and stack[-1] == ch:
+            stack.pop()
+    if 0 < len(stack) <= 2 and not in_str:
+        closed = re.sub(r",\s*([}\]])", r"\1", cand.rstrip().rstrip(",") + "".join(reversed(stack)))
+        try:
+            json.loads(closed)
+            return closed
+        except Exception:
+            pass
+    return None
+
+
+def repair_json_blocks(text: str) -> Tuple[str, bool]:
+    """Mechanically repair fenced ```json blocks only when json.loads() validates the result."""
+    repaired_any = False
+
+    def _repl(m: re.Match) -> str:
+        nonlocal repaired_any
+        body, closing = m.group(1), m.group(2)
+        stripped = body.strip()
+        if closing:
+            try:
+                json.loads(stripped)
+                return m.group(0)
+            except Exception:
+                pass
+        else:
+            # Already valid JSON, just missing closing fence
+            try:
+                json.loads(stripped)
+                repaired_any = True
+                return f"```json\n{stripped}\n```"
+            except Exception:
+                pass
+        fixed = _repair_single_json(stripped)
+        if fixed is not None:
+            repaired_any = True
+            return f"```json\n{fixed}\n```"
+        return m.group(0)
+
+    out = re.sub(r"```json\s*([\s\S]*?)(```|$)", _repl, text, flags=re.IGNORECASE)
+    return out, repaired_any
+
+
 def clean_draft(text: str) -> str:
     # Remove leaked template tags emitted after pruning layers (e.g. `</think>...`).
     for marker in ("</think>", "<|im_end|>", "<tool_call>", "<think>"):
@@ -1613,6 +1691,28 @@ THINK_AND_ANSWER_METHOD = r'''
                         self.early_stopped = True
                 return torch.full((input_ids.shape[0],), stop, dtype=torch.bool, device=input_ids.device)
 
+        wants_json = bool(_re.search(r"\bjson\b", prompt, _re.IGNORECASE))
+
+        class _JsonStoppingCriteria(StoppingCriteria):
+            def __init__(self, in_len: int):
+                self.in_len = in_len
+                self.steps = 0
+
+            def __call__(self, input_ids, scores, **kwargs):
+                self.steps += 1
+                stop = False
+                if self.steps >= 8 and self.steps % 4 == 0:
+                    import json as _json
+                    txt = tokenizer.decode(input_ids[0, self.in_len :], skip_special_tokens=True)
+                    m = _re.search(r"```json\s*([\s\S]*?)```", txt, flags=_re.IGNORECASE)
+                    if m:
+                        try:
+                            _json.loads(m.group(1).strip())
+                            stop = True
+                        except Exception:
+                            pass
+                return torch.full((input_ids.shape[0],), stop, dtype=torch.bool, device=input_ids.device)
+
         def _draft(text_prompt: str, tokens_budget: int, is_grounded: bool = False):
             try:
                 rendered = tokenizer.apply_chat_template(
@@ -1639,6 +1739,9 @@ THINK_AND_ANSWER_METHOD = r'''
                 )
             else:
                 ent_stop = _EntropyStoppingCriteria()
+            criteria = [ent_stop]
+            if wants_json:
+                criteria.append(_JsonStoppingCriteria(in_len))
             with torch.no_grad():
                 out = self.generate(
                     **inp,
@@ -1647,7 +1750,7 @@ THINK_AND_ANSWER_METHOD = r'''
                     use_cache=False,
                     return_dict_in_generate=True,
                     output_scores=True,
-                    stopping_criteria=StoppingCriteriaList([ent_stop]),
+                    stopping_criteria=StoppingCriteriaList(criteria),
                     pad_token_id=tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id,
                 )
             gen_ids = out.sequences[0, in_len:]
@@ -1738,7 +1841,15 @@ THINK_AND_ANSWER_METHOD = r'''
         draft, mean_p, min_p, n_tok, mean_ent, max_ent, early_stop = _draft(
             draft_prompt, max_new_tokens, is_grounded=bool(kb_hits)
         )
+        json_repaired = False
+        if wants_json and draft:
+            try:
+                from .hashlex_voice import repair_json_blocks as _repair_json_blocks
+            except ImportError:
+                from hashlex_voice import repair_json_blocks as _repair_json_blocks
+            draft, json_repaired = _repair_json_blocks(draft)
         trace = voice.evaluate(prompt, draft, mean_p, min_p, record_quarantine=False)
+        trace["json_repaired"] = json_repaired
         trace["attempts"] = 1
         trace["draft_tokens"] = n_tok
         trace["mean_entropy"] = mean_ent
