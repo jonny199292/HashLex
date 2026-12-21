@@ -1,4 +1,8 @@
-# ai-model-test: Hierarchical Logical Tables (experiment)
+# HashLex
+
+HashLex is a browser- and Node-friendly playground exploring Hierarchical Logical Tables as an alternative to dense neural generation. Instead of matrix multiplication, it stores sparse transition counts keyed by hashed context masks, computes weighted multi-order scores, converts them into temperature-scaled probabilities, and logs every decision step (MATCH, FALLBACK, AMBIGUOUS, NO_RULE). It is built to expose where table-based models break down—not to replace general LLMs.
+
+## Experiment: Hierarchical Logical Tables
 
 Banca de probă pentru ideile din `ai-model.md`: tabele logice pe nivele (`1` -> `11` -> `111`) cu chei hash deterministe, context, fallback și flux rezidual. Nu înlocuiește un LLM; arată cu teste unde ideea ține și unde crapă.
 Zero dependențe. Rulare: `node tests/run.mjs` (din acest folder).
