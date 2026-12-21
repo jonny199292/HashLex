@@ -64,3 +64,14 @@ ai-model-test\
 - Etapa 2: deschid `web/dots.html` și compar vizual pe o poză; testele de stabilitate rulează în Node.
 - Etapa 3: testul de hash independent de ordine.
 - După fiecare etapă: raport cu căi absolute și aștept „OK”.
+
+## Stadiu actual (după etapele 0–4 din plan)
+Planul inițial s-a încheiat cu etapele 0–4. Ce s-a adăugat apoi (detalii și rezultate în README.md, secțiunile Stage 5–20, scrise în engleză pentru repo-ul public):
+- Stage 5–12: model tabelar pe litere, buclă de gândire, model pe cuvinte, morfologie, index de șabloane, buclă interioară cu carantină; porturi Rust cu 0 diferențe față de JS.
+- Stage 13–15: chat, harta de neuroni (pomul de Crăciun), TTL + buget 15 % pentru carantină, curriculă (litere → silabe → cuvinte → propoziții), snapshot-uri.
+- Stage 16: port Rust pentru morfologie și curriculă.
+- Stage 17: snapshot static + replay pentru GitHub Pages; server Node cu serviciu systemd pe mașina de test (acces doar prin tunel SSH).
+- Stage 18: vocea interioară decide prin **trei voturi** (formă, tabele, context); portat în Rust (`cast_votes`, `tally`, `vote_candidate` în `rust/src/morphology.rs`), `node bench/compare_rust_school.mjs` → 306 linii, 0 diferențe.
+- Stage 19–20: RAG pe documente locale; rezultatele căutării pe web ca sursă RAG temporară (nu intră în memorie decât prin butonul „Remember this”, în carantină).
+- Teste: 142 trecute, 0 picate (`node tests/run.mjs`).
+- Rămas neportat în Rust: `innerLoop`, `template_index`, `morph`. Rămas neîncercat: surse DuckDuckGo/Reddit, expunere publică a serverului (necesită HTTPS, CORS, limitare pe IP real, moderare).

@@ -81,3 +81,40 @@ pub fn score_candidate(token: &str, ctx: &Ctx, resonance: Option<&dyn Fn(&str) -
     else if score >= PROMOTE { why = format!("good score but only {trials} trial(s): needs {TRIALS_TO_PROMOTE}"); }
     Cand { token: w, score, decision, why, form_ok: form, resonance: res, ctx_fit: cf, repeat, drift, length, morph: m }
 }
+
+// ---- three votes (port of castVotes / tally / votesText / voteCandidate) ----
+pub const VOTE_FORM: f64 = 0.6;
+pub const VOTE_RES: f64 = 0.45;
+pub const VOTE_YES: usize = 2;
+pub struct Vote { pub voter: &'static str, pub yes: Option<bool>, pub why: String } // None = abstain
+
+pub fn cast_votes(ok: bool, form_score: f64, resonance: f64, neighbors: Option<usize>) -> Vec<Vote> {
+    vec![
+        Vote { voter: "form", yes: Some(ok && form_score >= VOTE_FORM), why: if ok { format!("shape score {:.2} (needs {})", form_score, VOTE_FORM) } else { "no valid word shape".into() } },
+        Vote { voter: "tables", yes: Some(resonance >= VOTE_RES), why: format!("resonance {:.2} (needs {})", resonance, VOTE_RES) },
+        Vote { voter: "context", yes: neighbors.map(|n| n >= 1), why: match neighbors { None => "abstains: a lone word has no context".into(), Some(n) => format!("{n} known word(s) next to it") } },
+    ]
+}
+pub struct Tally { pub yes: usize, pub no: usize, pub abstain: usize, pub majority: &'static str }
+pub fn tally(v: &[Vote]) -> Tally {
+    let yes = v.iter().filter(|x| x.yes == Some(true)).count(); let no = v.iter().filter(|x| x.yes == Some(false)).count();
+    Tally { yes, no, abstain: v.len() - yes - no, majority: if yes >= VOTE_YES { "accept" } else if no >= VOTE_YES { "reject" } else { "tie" } }
+}
+pub fn votes_text(v: &[Vote]) -> String {
+    v.iter().map(|x| format!("{}{}", x.voter, match x.yes { None => "~", Some(true) => "+", Some(false) => "-" })).collect::<Vec<_>>().join(" ")
+}
+
+pub struct VoteCtx { pub words: Vec<String>, pub known: Vec<String> } // words: unique words of the message
+pub struct VoteResult { pub token: String, pub decision: &'static str, pub why: String, pub yes: usize, pub votes: Vec<Vote>, pub resonance: f64, pub neighbors: Option<usize> }
+
+pub fn vote_candidate(token: &str, ctx: &VoteCtx, resonance: Option<&dyn Fn(&str) -> f64>, trials: u32) -> VoteResult {
+    let w = token.to_lowercase(); let m = validate_morphology(&w);
+    let res = if m.ok { resonance.map_or(0.0, |f| f(&w)).min(1.0).max(0.0) } else { 0.0 };
+    let neighbors = if ctx.words.len() > 1 { Some(ctx.words.iter().filter(|x| **x != w && ctx.known.contains(x)).count()) } else { None };
+    let votes = cast_votes(m.ok, m.score, res, neighbors); let t = tally(&votes);
+    let mut decision = "stay";
+    let mut why = if t.majority == "tie" { format!("no majority ({} yes, {} no, {} abstain): stays in quarantine", t.yes, t.no, t.abstain) } else { format!("{}/3 yes: needs {} trials before promotion", t.yes, TRIALS_TO_PROMOTE) };
+    if t.majority == "reject" { decision = "reject"; why = format!("{}/3 voters say no ({})", t.no, votes.iter().filter(|v| v.yes == Some(false)).map(|v| v.voter).collect::<Vec<_>>().join(", ")); }
+    else if t.majority == "accept" && trials >= TRIALS_TO_PROMOTE { decision = "promote"; why = format!("{}/3 yes after {} trials -> provisional (only a human Accept makes it verified)", t.yes, trials); }
+    VoteResult { token: w, decision, why, yes: t.yes, votes, resonance: res, neighbors }
+}
