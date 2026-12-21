@@ -3,8 +3,8 @@
 export const VOWELS = new Set("aeiou"), THRESH = { promote: 0.6, reject: 0.3, trialsToPromote: 2 };
 export const WEIGHTS = { form: 0.35, res: 0.35, ctx: 0.15, pen: 1 };
 export const PREFIXES = ["un", "re", "pre", "dis", "over", "out", "mis"], SUFFIXES = ["able", "ness", "ment", "ing", "er", "ed", "ly", "s", "ion", "ful"];
-const CL2 = new Set("bl br ch cl cr dr fl fr gl gr ph pl pr sc sh sk sl sm sn sp st sw th tr tw wh wr ck ct ft ld lf lk lm lp lt mp nd ng nk nt pt rb rd rf rk rm rn rp rs rt sk sp st ss tt ll ff nn rr mm dd gg pp bb zz".split(" "));
-const CL3 = new Set("str spr spl scr thr shr chr squ nds nts ngs nks rst rts lds lts mps sts tch dge ght ngth rch rds rns".split(" "));
+const CL2 = new Set("bl br ch cl cr dr fl fr gl gr ph pl pr sc sh sk sl sm sn sp st sw th tr tw wh wr ck ct ft ld lf lk lm lp lt mp nd ng nk nt pt rb rd rf rk rm rn rp rs rt sk sp st ss tt ll ff nn rr mm dd gg pp bb zz cc kn lc ls nc ts xt".split(" "));
+const CL3 = new Set("str spr spl scr thr shr chr squ nds nts ngs nks rst rts lds lts mps sts tch dge ght ngth rch rds rns lph mpl ngl nsw ppl rpl sch ttl xpl".split(" "));
 
 // class of each letter: V vowel, C consonant (y is a vowel when not word-initial), S other
 export const classOf = (w) => [...w].map((c, i) => (VOWELS.has(c) || (c === "y" && i > 0) ? "V" : /[a-z]/.test(c) ? "C" : "S")).join("");

@@ -1,2 +1,4 @@
 rust/target/
 node_modules/
+data/
+server.log

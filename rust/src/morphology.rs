@@ -8,8 +8,8 @@ const W_CTX: f64 = 0.15;
 const W_PEN: f64 = 1.0;
 const PREFIXES: [&str; 7] = ["un", "re", "pre", "dis", "over", "out", "mis"];
 const SUFFIXES: [&str; 10] = ["able", "ness", "ment", "ing", "er", "ed", "ly", "s", "ion", "ful"];
-const CL2: &str = "bl br ch cl cr dr fl fr gl gr ph pl pr sc sh sk sl sm sn sp st sw th tr tw wh wr ck ct ft ld lf lk lm lp lt mp nd ng nk nt pt rb rd rf rk rm rn rp rs rt sk sp st ss tt ll ff nn rr mm dd gg pp bb zz";
-const CL3: &str = "str spr spl scr thr shr chr squ nds nts ngs nks rst rts lds lts mps sts tch dge ght ngth rch rds rns";
+const CL2: &str = "bl br ch cl cr dr fl fr gl gr ph pl pr sc sh sk sl sm sn sp st sw th tr tw wh wr ck ct ft ld lf lk lm lp lt mp nd ng nk nt pt rb rd rf rk rm rn rp rs rt sk sp st ss tt ll ff nn rr mm dd gg pp bb zz cc kn lc ls nc ts xt";
+const CL3: &str = "str spr spl scr thr shr chr squ nds nts ngs nks rst rts lds lts mps sts tch dge ght ngth rch rds rns lph mpl ngl nsw ppl rpl sch ttl xpl";
 
 fn in_set(set: &str, s: &str) -> bool { set.split(' ').any(|x| x == s) }
 fn is_vowel(c: char) -> bool { matches!(c, 'a' | 'e' | 'i' | 'o' | 'u') }

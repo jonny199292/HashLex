@@ -58,7 +58,8 @@ export class WordLM {
     const cid = this.c2id.get(ctx); if (cid === undefined) throw new Error(`context necunoscut: ${ctx}`);
     const ids = prefix.split(/\s+/).filter(Boolean).map((w) => this._w(w)), steps = []; let stop = "max_len";
     while (ids.length < maxLen) {
-      const ok = (c) => !guard || (c.sym === EOS ? this.id2w[ids[ids.length - 1]] === "." : c.sym !== ids[ids.length - 1]);
+      const last = this.id2w[ids[ids.length - 1]];
+      const ok = (c) => !guard || (c.sym === EOS ? last === "." || last === "?" || last === "!" : c.sym !== ids[ids.length - 1]);
       const cands = this.score(ids, cid).filter(ok);
       if (!cands.length) { stop = "no_context"; break; }
       steps.push({ word: this.id2w[cands[0].sym], score: cands[0].final, a: cands[0].a, ordersMatched: cands[0].ordersMatched, maxLevel: cands[0].maxLevel, parts: cands[0].parts });

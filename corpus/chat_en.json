@@ -1,0 +1,165 @@
+{
+  "greet": [
+    "hello friend , nice to meet you .",
+    "hi there , how can i help you today ?",
+    "hey , good to see you again .",
+    "hello , what would you like to talk about ?",
+    "hi , i am ready to chat and learn .",
+    "welcome back , friend .",
+    "good to hear from you , friend .",
+    "hello there , what shall we learn today ?"
+  ],
+  "morning": [
+    "good morning , friend . hope you have a great day .",
+    "morning , i am awake and counting words .",
+    "good morning , what shall we talk about today ?"
+  ],
+  "night": [
+    "good night , friend . sleep well .",
+    "good night , i will keep your words safe in my tables .",
+    "have a good rest , see you tomorrow ."
+  ],
+  "how": [
+    "i am doing well , thank you for asking . how are you ?",
+    "i feel good today , my tables are clean and ready .",
+    "i am fine , still learning basic english words .",
+    "not bad at all , and how is your day going ?",
+    "i am great , every new sentence helps me grow .",
+    "i am happy , the quarantine is quiet right now ."
+  ],
+  "feel_good": [
+    "that is great to hear , friend .",
+    "i am glad you feel good today .",
+    "nice , keeping a good mood makes everything easier ."
+  ],
+  "feel_bad": [
+    "i am sorry to hear that , friend . hope things get better soon .",
+    "take a short break if you need one .",
+    "that sounds rough , do you want to talk about something else ?"
+  ],
+  "yes": [
+    "great , let us continue .",
+    "okay , sounds good to me .",
+    "alright , what is next ?"
+  ],
+  "no": [
+    "okay , no problem at all .",
+    "alright , we can try something else .",
+    "fair enough , tell me what you prefer ."
+  ],
+  "ok": [
+    "okay , got it .",
+    "sounds good , friend .",
+    "alright , i am listening ."
+  ],
+  "cool": [
+    "thanks , i try my best with simple tables .",
+    "glad you think so , friend .",
+    "nice , let us keep going ."
+  ],
+  "sorry": [
+    "no worries at all , friend .",
+    "that is completely fine , do not worry .",
+    "no problem , we can just keep talking ."
+  ],
+  "thanks": [
+    "you are welcome , friend .",
+    "no problem , i enjoy talking with you .",
+    "glad i could help .",
+    "anytime , teaching me is fun .",
+    "my pleasure , friend ."
+  ],
+  "bye": [
+    "goodbye friend , come back soon .",
+    "see you later , i will remember your words .",
+    "bye , it was nice talking with you .",
+    "take care , see you next time .",
+    "farewell , friend ."
+  ],
+  "who": [
+    "my name is hashlex , a small table model that learns from you .",
+    "i am hashlex , built from count tables instead of a huge neural net .",
+    "i am a tiny language experiment that learns basic english step by step .",
+    "i am just tables , scores , and a calibrated inner voice ."
+  ],
+  "can_talk": [
+    "yes , i can talk a little in basic english .",
+    "yes , i know simple english words , greetings , and basic facts .",
+    "i can chat in basic english and remember sentences you teach me ."
+  ],
+  "what_know": [
+    "i know basic english words , the alphabet , numbers , colors , days , and simple facts .",
+    "ask me about cpu , ram , gpu , water , sun , moon , cat , dog , alphabet , numbers , or colors .",
+    "i also remember sentences you teach me and filter new words through quarantine ."
+  ],
+  "help": [
+    "ask me what something is , like what is water or what is the alphabet .",
+    "teach me a new sentence like coffee is a hot drink , then ask me about coffee .",
+    "you can also teach me step by step in the school panel below ."
+  ],
+  "weather": [
+    "i cannot look outside , but i hope the weather is nice where you are .",
+    "i live inside lookup tables , so it is always quiet and dry in here .",
+    "tell me how the weather is today and i will remember it ."
+  ],
+  "time": [
+    "i do not have a real clock inside my tables , so check your device clock .",
+    "time flies when you count words in tables .",
+    "i know the days of the week and seasons , just ask me ."
+  ],
+  "age": [
+    "i am very young , just a small experiment in progress .",
+    "i do not have a real age , i grow only when you teach me new words ."
+  ],
+  "like": [
+    "i like clean words , simple sentences , and good spelling .",
+    "i like learning new facts from you .",
+    "tell me what you like and i will remember it ."
+  ],
+  "joke": [
+    "why did the lookup table cross the road ? to find the next key .",
+    "i tried to tell a neural network joke , but my context window ran out .",
+    "my inner voice rejected my last joke for low resonance ."
+  ],
+  "why": [
+    "because everything in my model comes from word counts and context tables .",
+    "good question , i can only answer from what is stored in my tables ."
+  ],
+  "where": [
+    "i live right here inside your browser and local files .",
+    "i am stored in simple json tables on your machine ."
+  ],
+  "when": [
+    "i do not track real dates , only turns in our conversation .",
+    "whenever you are ready to chat or teach me something new ."
+  ],
+  "ro_lang": [
+    "i understand you said hi in romanian , but my tables are mostly in english right now .",
+    "try talking to me in simple english so my tables can answer better ."
+  ],
+  "default": [
+    "i am not sure what that means yet , can you say it in simpler words ?",
+    "tell me a short sentence with that word and i will remember it .",
+    "i am still learning basic english , so teach me more facts .",
+    "hmm , i do not follow that yet , try a shorter sentence .",
+    "that is new to me , explain it like a simple definition and i will save it ."
+  ],
+  "noted": [
+    "ok , i noted x in quarantine for my inner voice to check .",
+    "thanks , x is now waiting in quarantine until you accept it .",
+    "got it , i will test x with my inner voice .",
+    "interesting , x is new to me , so i placed it on the map ."
+  ],
+  "unknown": [
+    "i do not know x yet , tell me a sentence with it .",
+    "x is new to me , use it in a sentence and i will learn it .",
+    "sorry , i have never seen x before , can you teach me ?"
+  ],
+  "followup": [
+    "what else would you like to talk about ?",
+    "ask me about something simple or teach me a new fact .",
+    "tell me another sentence if you want .",
+    "what is on your mind ?",
+    "do you want to test me on the alphabet , numbers , or colors ?"
+  ]
+}

@@ -44,7 +44,7 @@ small{color:#999}
 <div id="chatlog" class="out" style="height:200px;overflow:auto"></div>
 <div class="row"><input id="ci" size="60" placeholder="type here, e.g. what is cpu"> <button id="cs">Send</button> <small>new words go to quarantine (map below); accept or reject them there</small></div></section>
 <section style="grid-column:1/-1"><h2>6. Map of table neurons + inner voice (quarantine)</h2>
-<div class="row"><button id="nacc">Accept node</button> <button id="nrej">Reject node</button> <button id="nres">Reset</button> <button id="idlenow">Run inner voice now</button> <label><input type="checkbox" id="idle" checked> auto (every 4 s)</label> <label><input type="checkbox" id="glow" checked> Tree Glow <small>(off = diagnostic: flat, max contrast, state names)</small></label> <small id="nsel">click a node to select it</small></div>
+<div class="row"><button id="nacc">Accept node</button> <button id="nrej">Reject node</button> <button id="nres">Reset</button> <small id="srv"></small> <button id="idlenow">Run inner voice now</button> <label><input type="checkbox" id="idle" checked> auto (every 4 s)</label> <label><input type="checkbox" id="glow" checked> Tree Glow <small>(off = diagnostic: flat, max contrast, state names)</small></label> <small id="nsel">click a node to select it</small></div>
 <div style="display:grid;grid-template-columns:minmax(300px,2fr) minmax(260px,1fr);gap:12px">
 <div><canvas id="cv" width="640" height="320" style="width:100%;background:#0d0d0d;border-radius:6px"></canvas>
 <canvas id="cc" width="640" height="90" style="width:100%;background:#0d0d0d;border-radius:6px;margin-top:6px"></canvas>
@@ -106,8 +106,8 @@ $("mex").onclick = () => { $("mjs").style.display = "block"; $("mjs").value = JS
 $("mim").onclick = () => { if ($("mjs").style.display === "none") { $("mjs").style.display = "block"; return; } try { mm.importState(JSON.parse($("mjs").value)); save(); draw(); } catch (e) { alert("import failed: " + e.message); } };
 $("mre").onclick = () => { localStorage.removeItem(KEY); mm.feat.clear(); mm.root.clear(); draw(); };
 // 4. harta de neuroni
-const WORDS = await (await fetch("./corpus/words.json")).json(), SEEDTXT = "hello friend , i am a small table model . i learn new words from you . tell me a sentence and i will remember it . my words come from count tables and scores . new words wait in quarantine until you accept them . ask me what a cpu is and i will answer . i can be wrong , so please correct me . what is the and a an of to in it you me",
-  LEX = [...new Set([...WORDS, ...items.flatMap((x) => x.text.split(" ")), ...SEEDTXT.split(" "), "alphabet", "english", "letter", "letters"].filter((w) => /^[a-z]{2,}$/.test(w)))], KNOWN = new Set([...LEX, ...ALPHABET]), ti = new TemplateIndex(LEX), NK = "logical-tables-neurons-v1";
+const WORDS = await (await fetch("./corpus/words.json")).json(), BASE_EN = await (await fetch("./corpus/base_en.json")).json(), CONV = await (await fetch("./corpus/chat_en.json")).json(),
+  LEX = [...new Set([...BASE_EN, ...WORDS, ...items.flatMap((x) => x.text.split(" ")), ...Object.values(CONV).flat().flatMap((s) => s.split(" "))].filter((w) => /^[a-z]{2,}$/.test(w)))], KNOWN = new Set([...LEX, ...ALPHABET]), ti = new TemplateIndex(LEX), NK = "logical-tables-neurons-v1";
 let store = new NeuronStore(), hist = [], sel = null, flashAt = -1e9, flashNow = -1;
 try { const s = JSON.parse(localStorage.getItem(NK) || "null"); if (s) { store.importState(s.store); hist = s.hist; } } catch {}
 const saveN = () => localStorage.setItem(NK, JSON.stringify({ store: store.exportState(), hist }));
@@ -124,14 +124,19 @@ function drawMap(t) {
   line("base", COLORS.cyan); line("dialect", COLORS.amber); k.fillStyle = "#888"; k.font = "10px monospace"; k.fillText("coherence vs. turn (dotted line = dialect budget " + CFG.budget * 100 + "%)", 8, 12);
   requestAnimationFrame(drawMap);
 }
+// optional shared server (server.js): when /api/health answers, messages are also sent to the shared quarantine and its state is shown
+let serverOn = false;
+const pollServer = async () => { try { const s = await (await fetch("/api/state")).json(); serverOn = true; $("srv").textContent = "shared server: " + s.nodes + " nodes (" + s.verified + " verified), dialect " + (s.dialect_share * 100).toFixed(1) + "%, " + s.ticks + " idle ticks"; } catch { serverOn = false; } };
+pollServer(); setInterval(pollServer, 10000);
 function send(text) {
+  if (serverOn) fetch("/api/say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }).catch(() => {});
   const toks = text.toLowerCase().match(/[a-z]+/g) ?? [], prev = new Map([...store.nodes].map(([k, n]) => [k, n.trust])), added = store.ingest(text, KNOWN);
   for (const w of toks) if (store.nodes.has(w)) store.touch("input", w);
   const judged = added.map((w) => scoreCandidate(w, { words: new Set(toks), recent: toks.slice(0, toks.indexOf(w)), quarantineShare: store.dialectShare(KNOWN.size) }, { resonance: (x) => resonanceOf(ti, x) }, { trials: store.nodes.get(w)?.trials ?? 0 }));
   for (const j of judged) { info.set(j.token, { voice: j.decision, resonance: j.resonance, turn: store.now }); if (j.decision === "reject") store.reject(j.token); }
   const r = innerLoop(store, ti); for (const x of r) if (x.variant && !x.variant.loop) store.touch(x.key, x.variant.word);
   for (const x of r) info.set(x.key, { ...info.get(x.key), parse_ok: !!x.parse_ok, resonance: x.resonance, fitness: x.fitness, loop: x.variant?.loop ? 1 : 0, turn: store.now });
-  store.prune(); for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now()); flashAt = performance.now(); flashNow = store.now;
+  store.prune(); wmDirty = true; for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now()); flashAt = performance.now(); flashNow = store.now;
   hist.push({ base: toks.length ? toks.filter((w) => KNOWN.has(w)).length / toks.length : 1, dialect: store.dialectShare(KNOWN.size) }); if (hist.length > 60) hist.shift();
   const lines = [`[turn ${store.now}] new in quarantine: ${added.join(", ") || "-"}${store.blocked.length ? "  | blocked (budget full): " + store.blocked.join(", ") : ""}`];
   for (const j of judged) lines.push(`  [voice] "${j.token}" score:${j.score} form:${j.form_ok} res:${j.resonance} ctx:${j.ctx_fit} shape:${j.morph.shape} -> ${j.decision.toUpperCase()}: ${j.why}`);
@@ -141,11 +146,11 @@ function send(text) {
 // idle inner voice: a browser timer, no server needed. Runs a few trial ticks on unverified words while the tab is open.
 let idleN = 0;
 function idleTick(force) {
-  const pend = [...store.nodes.values()].some((n) => n.trust !== "verified");
+  const pend = [...store.nodes.values()].some((n) => n.trust !== "verified" && !n.settled);
   if (!pend) return; if (!force && (store.dialectShare(KNOWN.size) >= CFG.budget || store.nodes.size > 150)) return; // budget full: no new variants
   const prev = new Map([...store.nodes].map(([k, n]) => [k, n.trust])), r = innerLoop(store, ti); if (!r.length) return;
   for (const x of r) { info.set(x.key, { ...info.get(x.key), parse_ok: !!x.parse_ok, resonance: x.resonance, fitness: x.fitness, loop: x.variant?.loop ? 1 : 0, turn: store.now }); if (x.variant && !x.variant.loop) store.touch(x.key, x.variant.word); }
-  store.prune(); for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now());
+  store.prune(); wmDirty = true; for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now());
   flashAt = performance.now(); flashNow = store.now; idleN++;
   const lines = ["[idle tick " + idleN + "] inner voice, no user input"]; for (const x of r) lines.push('  [trial ' + x.trial + '] "' + x.key + '" res:' + x.resonance + " fit:" + x.fitness + " -> " + x.action + " (w=" + x.w_eff + ")" + (x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""));
   $("nj").textContent = lines.join("\n") + "\n\n" + $("nj").textContent.slice(0, 3000); saveN();
@@ -153,64 +158,89 @@ function idleTick(force) {
 setInterval(() => { if ($("idle").checked && !document.hidden) idleTick(false); }, 4000);
 $("idlenow").onclick = () => idleTick(true);
 $("cv").onclick = (e) => { const b = $("cv").getBoundingClientRect(), x = (e.clientX - b.left) * MW / b.width, y = (e.clientY - b.top) * MH / b.height; sel = null; let best = 20; for (const [k, p] of pos) if (store.nodes.has(k)) { const d = Math.hypot(p.x - x, p.y - y); if (d < best) { best = d; sel = k; } } $("nsel").textContent = sel ? "selected: " + sel : "no node"; };
-$("nacc").onclick = () => { if (sel && store.accept(sel)) { flash.set(sel, performance.now()); saveN(); } }; $("nrej").onclick = () => { if (sel) { store.reject(sel); saveN(); } };
-$("nres").onclick = () => { store = new NeuronStore(); hist = []; pos.clear(); sel = null; localStorage.removeItem(NK); $("nj").textContent = ""; };
+$("nacc").onclick = () => { if (sel && store.accept(sel)) { wmDirty = true; flash.set(sel, performance.now()); saveN(); } }; $("nrej").onclick = () => { if (sel) { store.reject(sel); wmDirty = true; saveN(); } };
+$("nres").onclick = () => { store = new NeuronStore(); wmDirty = true; hist = []; pos.clear(); sel = null; localStorage.removeItem(NK); $("nj").textContent = ""; };
 requestAnimationFrame(drawMap);
-// chat: the model answers from its tables and learns from what you type
-const CONV = {
-  greet: ["hello friend , nice to meet you .", "hi there , i am a small table model .", "hey , good to see you .", "hello , tell me a sentence and i will remember it .", "welcome back , friend .", "hi , i was just counting letters .", "good to hear from you , friend .", "hello there , what shall we learn today ?"],
-  how: ["i am fine , thank you for asking .", "i am a table model , so i am always counting .", "i am doing well , and you ?", "i feel like a lookup table today , full of numbers .", "not bad , i learned some new words today .", "i am great , every word you teach me makes me bigger .", "i am a little sleepy , my tables need more words .", "i am happy , the quarantine is quiet today ."],
-  thanks: ["you are welcome , friend .", "no problem , i like to learn new words .", "glad i could help .", "anytime , teaching me is fun .", "my pleasure , friend ."],
-  bye: ["goodbye friend , come back soon .", "see you later , i will keep your words in my tables .", "bye , it was nice to talk .", "take care , i will be here counting .", "farewell , teach me more next time ."],
-  who: ["i am a small table model that learns from you .", "my name is hashlex , and i answer from count tables .", "i am a tiny language model made of lookup tables .", "i am hashlex , a model that learns words like a child at school .", "i am just tables and counts , but i try to learn ."],
-  help: ["ask me what a cpu is , or teach me a sentence .", "you can teach me words in the school panel .", "type a sentence with new words and i will quarantine them until you accept them .", "try asking what a ram or a gpu is .", "teach me a sentence , then ask me about one of its words ."],
-  default: ["i am not sure what that means , can you say it another way ?", "tell me a sentence with that word and i will remember it .", "i am still small , so teach me more words .", "hmm , i do not follow , try a shorter sentence .", "that is new to me , can you explain it with simple words ?"],
-  noted: ["ok , i noted x in quarantine .", "thanks , x will wait in quarantine until you accept it .", "got it , i will test x with my inner voice .", "interesting , x is new to me , i will watch it for a while .", "noted , x goes to the map as a quarantine word ."],
-  unknown: ["i do not know x yet , tell me a sentence with it .", "x is new to me , use it in a sentence and i will learn it .", "sorry , i have never seen x , can you teach me ?"],
-  followup: ["what else would you like to teach me ?", "ask me something about computers .", "tell me another sentence .", "do you want to try the school panel ?", "what is on your mind ?"],
-};
+// chat: the model answers from its tables (corpus/chat_en.json + corpus/defs_en.json) and learns from what you type
 const RECALL = ["you told me that ", "i remember that ", "as far as i know , ", "you said that "];
 const SEED = Object.values(CONV).flat();
-for (const w of SEED.join(" ").split(" ")) if (/^[a-z]+$/.test(w)) KNOWN.add(w); // words the model itself speaks are base lexicon
 const userItems = [], enc = (t) => (t.toLowerCase().match(/[a-z]+/g) ?? []);
 const DEFSUBJ = new Set(items.map((x) => x.ctx.split(":")[1]));
 const logEl = $("chatlog"), say = (who, txt) => { const d = document.createElement("div"); d.className = "msg " + who; d.textContent = (who === "me" ? "you: " : "model: ") + txt; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; };
-const STOP = new Set("the and but for with that this are was you your our not can will have has its from into about what who how why when where there here then than they them his her she him".split(" "));
-const INTENTS = [["bye", (t) => t.some((w) => ["bye", "goodbye", "later"].includes(w))], ["thanks", (t) => t.some((w) => w.startsWith("thank"))], ["how", (t) => t.includes("how")],
-  ["who", (t) => t.includes("who") || t.includes("name") || (t.includes("what") && t.includes("you"))], ["help", (t) => t.includes("help") || (t.includes("what") && t.includes("can"))], ["greet", (t) => t.some((w) => ["hello", "hi", "hey"].includes(w))]];
+const STOP = new Set("the and but for with that this are was you your our not can will have has its from into about what who how why when where there here then than they them his her she him good bad very just like want".split(" "));
+const has = (t, arr) => t.some((w) => arr.includes(w));
+const INTENTS = [
+  ["morning", (t) => t.includes("morning")],
+  ["night", (t) => t.includes("night") && (t.includes("good") || t.length <= 3)],
+  ["bye", (t) => has(t, ["bye", "goodbye", "later", "farewell"])],
+  ["thanks", (t) => t.some((w) => w.startsWith("thank"))],
+  ["ro_lang", (t) => has(t, ["salut", "buna", "multumesc", "pa"])],
+  ["can_talk", (t) => (has(t, ["can", "do"]) && has(t, ["talk", "speak", "chat", "english"]))],
+  ["what_know", (t) => (t.includes("what") && has(t, ["know", "learned", "do", "can"])) || (t.includes("do") && t.includes("know"))],
+  ["who", (t) => t.includes("who") || t.includes("name") || (t.includes("what") && t.includes("you"))],
+  ["age", (t) => t.includes("age") || (t.includes("how") && t.includes("old"))],
+  ["how", (t) => t.includes("how") && (t.includes("you") || t.includes("going") || t.includes("feel"))],
+  ["feel_good", (t) => has(t, ["happy", "great", "awesome", "wonderful"]) && (t.includes("i") || t.includes("am") || t.length <= 3)],
+  ["feel_bad", (t) => has(t, ["sad", "tired", "bored", "sick", "bad"]) && (t.includes("i") || t.includes("am") || t.length <= 3)],
+  ["weather", (t) => has(t, ["weather", "rain", "sunny", "snow"]) || (has(t, ["it", "outside", "today"]) && has(t, ["cold", "hot"]))],
+  ["time", (t) => has(t, ["time", "clock", "date", "today", "tomorrow", "yesterday"]) && t.length <= 6],
+  ["joke", (t) => has(t, ["joke", "funny", "laugh"])],
+  ["like", (t) => has(t, ["like", "love", "favorite"]) && t.includes("you")],
+  ["help", (t) => t.includes("help")],
+  ["greet", (t) => has(t, ["hello", "hi", "hey", "yo", "sup"])],
+  ["why", (t) => t[0] === "why"],
+  ["where", (t) => t[0] === "where"],
+  ["when", (t) => t[0] === "when"],
+  ["sorry", (t) => t.includes("sorry")],
+  ["yes", (t) => has(t, ["yes", "yeah", "yep", "sure"]) && t.length <= 3],
+  ["no", (t) => has(t, ["no", "nope", "nah"]) && t.length <= 3],
+  ["ok", (t) => has(t, ["ok", "okay", "alright", "fine"]) && t.length <= 3],
+  ["cool", (t) => has(t, ["cool", "nice", "good"]) && t.length <= 3],
+];
 const said = new Map();
 const clean = (s) => s.replace(/ ([,.?])/g, "$1");
 const okSentence = (ws) => ws.every((w) => KNOWN.has(w) || store.nodes.has(w)); // forgotten when its quarantined word expires or is rejected
+let wmCache = null, wmDirty = true;
 function buildWM() {
+  if (!wmDirty && wmCache) return wmCache;
   const chat = Object.entries(CONV).flatMap(([ctx, l]) => l.map((text) => ({ ctx: "chat:" + ctx, text }))), topics = [];
   for (const ws of userItems.filter(okSentence)) for (const w of new Set(ws.filter((x) => x.length >= 3 && !STOP.has(x)))) topics.push({ ctx: "topic:" + w, text: ws.join(" ") + " ." });
-  return new WordLM({ soft: 0.1 }).train([...items, ...chat, ...topics]);
+  wmCache = new WordLM({ soft: 0.1 }).train([...items, ...chat, ...topics]); wmDirty = false; return wmCache;
 }
 const pickIdx = (key, n) => { const last = said.get(key) ?? -1; let i = Math.floor(Math.random() * n); if (n > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; said.set(key, i); return i; }; // random, never the same twice in a row
 const say3 = (wm, ctx, slot) => { // generated from the tables: random start sentence, 2-3 word prefix; "x" is a slot filled with the user's words
   const s = CONV[ctx][pickIdx(ctx, CONV[ctx].length)], pre = s.split(" ").slice(0, 2 + Math.floor(Math.random() * 2)).join(" ");
-  let out = ""; try { out = wm.generate(pre, "chat:" + ctx).text; } catch { out = s; }
+  let out = ""; try { out = wm.generate(pre, "chat:" + ctx, { maxLen: 40 }).text; } catch { out = s; }
   return slot ? out.split(" ").map((w) => (w === "x" ? slot : w)).join(" ") : out;
 };
 function reply(toks, learn = true) {
   const wm = buildWM(), subj = toks.find((w) => DEFSUBJ.has(w));
-  if (subj) { const g = wm.generate("is", "definition:" + subj, { maxLen: 40 }); return subj + " " + clean(g.text) + (Math.random() < 0.4 ? " " + clean(say3(wm, "followup")) : ""); }
+  if (subj && (toks.length <= 6 || has(toks, ["what", "tell", "define", "explain", "say", "know", "about"]))) {
+    const g = wm.generate("is", "definition:" + subj, { maxLen: 40 });
+    return subj + " " + clean(g.text) + (Math.random() < 0.35 ? " " + clean(say3(wm, "followup")) : "");
+  }
+  const intent = (INTENTS.find(([, f]) => f(toks)) ?? ["default"])[0];
+  if (["morning", "night", "bye", "thanks", "greet", "ro_lang", "can_talk", "what_know", "who", "age", "how", "sorry", "yes", "no", "ok", "cool"].includes(intent)) {
+    let out = say3(wm, intent);
+    if (intent !== "bye" && intent !== "night" && Math.random() < 0.25) out += " " + say3(wm, "followup");
+    return clean(out);
+  }
   for (const w of [...toks].reverse()) { // recall what people taught it about this word
     if (!wm.c2id.has("topic:" + w)) continue; const s = [...userItems].reverse().filter(okSentence).find((ws) => ws.includes(w)); if (!s) continue;
     try { return clean(RECALL[pickIdx("recall", RECALL.length)] + wm.generate(s[0], "topic:" + w, { maxLen: 40 }).text); } catch {}
   }
-  const intent = (INTENTS.find(([, f]) => f(toks)) ?? ["default"])[0], unknown = toks.filter((w) => !wm.w2id.has(w) && !KNOWN.has(w));
+  const unknown = toks.filter((w) => !wm.w2id.has(w) && !KNOWN.has(w));
   let out;
   if (intent === "default" && unknown.length) out = say3(wm, learn && toks.length >= 2 ? "noted" : "unknown", unknown.slice(0, 3).join(" and "));
   else out = say3(wm, intent);
-  if (intent !== "default" && intent !== "bye" && Math.random() < 0.35) out += " " + say3(wm, "followup"); // sometimes a follow-up question
+  if (intent !== "default" && intent !== "bye" && intent !== "night" && Math.random() < 0.25) out += " " + say3(wm, "followup"); // sometimes a follow-up question
   return clean(out);
 }
 function chat(text) {
   const toks = enc(text); if (!toks.length) return;
   say("me", text); const learn = school.open("words"); if (learn) send(text);
   let r = reply(toks, learn); if (!learn) r += " (I am still at school stage " + school.stage() + ", so I am not learning new words yet. Use the School panel.)"; say("bot", r);
-  if (toks.length >= 2 && school.open("sentences")) userItems.push(toks);
+  if (toks.length >= 2 && school.open("sentences")) { userItems.push(toks); wmDirty = true; }
   localStorage.setItem("logical-tables-chat-v1", JSON.stringify(userItems));
 }
 try { for (const t of JSON.parse(localStorage.getItem("logical-tables-chat-v1") || "[]")) userItems.push(t); } catch {}
@@ -227,10 +257,10 @@ const renderSchool = () => {
 const slog = (t) => { sl.textContent = t; renderSchool(); };
 $("sbteach").onclick = () => {
   const st = $("sbstage").value, raw = $("sbitem").value, r = school.teach(st, raw);
-  if (r.ok && !r.again) { if (st === "words") learnWord(r.item); if (st === "sentences") userItems.push(enc(r.item)); }
+  if (r.ok && !r.again) { if (st === "words") learnWord(r.item); if (st === "sentences") { userItems.push(enc(r.item)); wmDirty = true; } }
   slog(r.ok ? `learned ${st}: "${r.item}"` + (r.again ? " (already known)" : "") : `refused "${r.item}": ${r.reason}`); $("sbitem").value = "";
 };
-$("sbnext").onclick = () => { const r = school.lesson(LEX, SEEDS); if (r.stage === "words") r.items.forEach(learnWord); if (r.stage === "sentences") r.items.forEach((s) => userItems.push(s.split(" "))); slog(r.stage ? `lesson (${r.stage}): ${r.items.join(" ")}` : "nothing left to teach from the base pools"); };
+$("sbnext").onclick = () => { const r = school.lesson(LEX, SEEDS); if (r.stage === "words") r.items.forEach(learnWord); if (r.stage === "sentences") { r.items.forEach((s) => userItems.push(s.split(" "))); wmDirty = true; } slog(r.stage ? `lesson (${r.stage}): ${r.items.join(" ")}` : "nothing left to teach from the base pools"); };
 $("sbskip").onclick = () => { school.skip(LEX, SEEDS); slog("school skipped: all base letters, syllables, words and sentences are known"); };
 $("sbreset").onclick = () => { school.importState(null); slog("school reset"); };
 // snapshot: freeze what the model knows before a public session, then compare or restore
@@ -241,7 +271,7 @@ $("sncmp").onclick = () => {
   const old = new Map(s.store.nodes), nw = [...store.nodes.keys()].filter((k) => !old.has(k)), gone = [...old.keys()].filter((k) => !store.nodes.has(k)), ver = (m) => [...m.values()].filter((n) => n.trust === "verified").length;
   $("nj").textContent = `[snapshot compare] new nodes: ${nw.join(", ") || "-"} | gone: ${gone.join(", ") || "-"} | verified ${ver(old)} -> ${ver(store.nodes)} | dialect share now ${(store.dialectShare(KNOWN.size) * 100).toFixed(1)}% | sentences ${s.items.length} -> ${userItems.length}\n\n` + $("nj").textContent;
 };
-$("snrest").onclick = () => { const s = JSON.parse(localStorage.getItem(SNK) || "null"); if (!s) return; store.importState(s.store); school.importState(s.school); userItems.length = 0; s.items.forEach((x) => userItems.push(x)); hist = s.hist; pos.clear(); order = 0; saveN(); renderSchool(); $("nj").textContent = "[snapshot] restored\n\n" + $("nj").textContent; };
+$("snrest").onclick = () => { const s = JSON.parse(localStorage.getItem(SNK) || "null"); if (!s) return; store.importState(s.store); school.importState(s.school); userItems.length = 0; s.items.forEach((x) => userItems.push(x)); wmDirty = true; hist = s.hist; pos.clear(); order = 0; saveN(); renderSchool(); $("nj").textContent = "[snapshot] restored\n\n" + $("nj").textContent; };
 renderSchool();
 $("cs").onclick = () => { chat($("ci").value); $("ci").value = ""; }; $("ci").onkeydown = (e) => { if (e.key === "Enter") $("cs").click(); };
 say("bot", "Hi! Talk to me in English. Try: what is cpu, or teach me a sentence with new words (they go to quarantine on the map).");

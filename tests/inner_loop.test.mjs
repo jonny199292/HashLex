@@ -148,3 +148,51 @@ test("curricula: lectia aleasa pe etape, cade pe etapa de jos cand nu exista ele
   const d = new Curriculum(); d.skip(lex, ["farmer window"]); assert.ok(d.open("sentences") === false); // thresholds default are larger than this tiny lex
   const e = new Curriculum(); e.importState(c.exportState()); assert.deepEqual(e.exportState(), c.exportState());
 });
+
+test("calibrare voce interioara: gunoi cu bigrame (qwrty, boooat, qazwsx) e respins si sters, fara variante", () => {
+  const s = new NeuronStore(), t = ti();
+  for (const bad of ["xqzvj", "qwrty", "boooat", "qazwsx", "aaaa"]) {
+    s.ingest(bad, known);
+    for (let i = 0; i < 4 && s.nodes.has(bad); i++) innerLoop(s, t, { maxTicks: 1 });
+    assert.ok(!s.nodes.has(bad), `${bad} nu a fost eliminat`);
+  }
+  assert.equal(s.nodes.size, 0, `au ramas variante din gunoi: ${[...s.nodes.keys()].join(", ")}`);
+});
+
+test("calibrare voce interioara: cuvintele reale supravietuiesc la 10 tick-uri idle; clusterele engleze trec", () => {
+  const t = ti();
+  for (const w of ["apple", "banana", "kitchen", "happy", "school", "simple", "little", "alphabet", "english"]) {
+    const sw = new NeuronStore(); sw.ingest(w, known);
+    for (let i = 0; i < 10; i++) innerLoop(sw, t, { maxTicks: 1 });
+    assert.ok(sw.nodes.has(w), `${w} a fost sters pe idle ticks`);
+    assert.equal(validateMorphology(w).score, 1, `${w} trebuia sa aiba scor morfologic 1`);
+  }
+  const sf = new NeuronStore(); sf.ingest("farmer", known);
+  for (let i = 0; i < 10; i++) innerLoop(sf, t, { maxTicks: 1 });
+  assert.equal(sf.nodes.get("farmer").trust, "provisional");
+});
+
+test("calibrare voce interioara: cuvinte reale rare (zebra, quiz) raman in carantina fara sa fie sterse", () => {
+  const t = ti();
+  for (const w of ["zebra", "quiz"]) {
+    const s = new NeuronStore(); s.ingest(w, known);
+    for (let i = 0; i < 10; i++) innerLoop(s, t, { maxTicks: 1 });
+    assert.ok(s.nodes.has(w), `${w} a fost sters gresit`);
+    assert.equal(s.nodes.get(w).trust, "quarantine", `${w} trebuia sa ramana in carantina`);
+  }
+});
+
+test("anti-loop: innerLoop se opreste cand nodurile sunt rezolvate si nu face lanturi de variante (nepoti)", () => {
+  const t = ti(), s = new NeuronStore();
+  s.ingest("farmer planter gardner winters zebra quiz", known);
+  let ticks = 0, last = [];
+  for (let i = 0; i < 20; i++) {
+    const r = innerLoop(s, t);
+    if (!r.length) break;
+    ticks++; last = r;
+    for (const x of r) assert.ok(!x.variant || !x.variant.loop, `loop repetat pe ${x.key} -> ${x.variant?.word}`);
+  }
+  assert.ok(ticks < 20, `innerLoop a rulat la infinit (${ticks} ticks)`);
+  assert.deepEqual(innerLoop(s, t), [], "dupa rezolvare innerLoop trebuie sa returneze []");
+  for (const n of s.nodes.values()) if (n.auto) assert.ok(!s.nodes.get(n.parent)?.auto, `varianta nepot: ${n.parent} -> ${n.key}`);
+});

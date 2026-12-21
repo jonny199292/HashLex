@@ -90,7 +90,7 @@ impl WordLM {
         let (mut steps, mut stop) = (vec![], "max_len");
         while ids.len() < max_len {
             let last = ids.last().copied();
-            let ok = |c: &Cand| if c.sym == EOS { last.map_or(false, |l| self.id2w[l as usize] == ".") } else { Some(c.sym) != last };
+            let ok = |c: &Cand| if c.sym == EOS { last.map_or(false, |l| matches!(self.id2w[l as usize].as_str(), "." | "?" | "!")) } else { Some(c.sym) != last };
             let cands: Vec<Cand> = self.score(&ids, cid).into_iter().filter(|c| ok(c)).collect();
             let Some(top) = cands.first() else { stop = "no_context"; break };
             steps.push(Step { word: self.id2w[top.sym as usize].clone(), score: top.fin, a: top.a, matched: top.matched, level: top.level });
