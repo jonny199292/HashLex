@@ -156,14 +156,18 @@ $("nres").onclick = () => { store = new NeuronStore(); hist = []; pos.clear(); s
 requestAnimationFrame(drawMap);
 // chat: the model answers from its tables and learns from what you type
 const CONV = {
-  greet: ["hello friend , nice to meet you .", "hi there , i am a small table model .", "hey , good to see you .", "hello , tell me a sentence and i will remember it ."],
-  how: ["i am fine , thank you for asking .", "i am a table model , so i am always counting .", "i am doing well , and you ?", "i feel like a lookup table today , full of numbers ."],
-  thanks: ["you are welcome , friend .", "no problem , i like to learn new words .", "glad i could help ."],
-  bye: ["goodbye friend , come back soon .", "see you later , i will keep your words in my tables .", "bye , it was nice to talk ."],
-  who: ["i am a small table model that learns from you .", "my name is hashlex , and i answer from count tables .", "i am a tiny language model made of lookup tables ."],
-  help: ["ask me what a cpu is , or teach me a sentence .", "you can teach me words in the school panel .", "type a sentence with new words and i will quarantine them until you accept them ."],
-  default: ["i am not sure what that means , can you say it another way ?", "tell me a sentence with that word and i will remember it .", "i am still small , so teach me more words ."],
+  greet: ["hello friend , nice to meet you .", "hi there , i am a small table model .", "hey , good to see you .", "hello , tell me a sentence and i will remember it .", "welcome back , friend .", "hi , i was just counting letters .", "good to hear from you , friend .", "hello there , what shall we learn today ?"],
+  how: ["i am fine , thank you for asking .", "i am a table model , so i am always counting .", "i am doing well , and you ?", "i feel like a lookup table today , full of numbers .", "not bad , i learned some new words today .", "i am great , every word you teach me makes me bigger .", "i am a little sleepy , my tables need more words .", "i am happy , the quarantine is quiet today ."],
+  thanks: ["you are welcome , friend .", "no problem , i like to learn new words .", "glad i could help .", "anytime , teaching me is fun .", "my pleasure , friend ."],
+  bye: ["goodbye friend , come back soon .", "see you later , i will keep your words in my tables .", "bye , it was nice to talk .", "take care , i will be here counting .", "farewell , teach me more next time ."],
+  who: ["i am a small table model that learns from you .", "my name is hashlex , and i answer from count tables .", "i am a tiny language model made of lookup tables .", "i am hashlex , a model that learns words like a child at school .", "i am just tables and counts , but i try to learn ."],
+  help: ["ask me what a cpu is , or teach me a sentence .", "you can teach me words in the school panel .", "type a sentence with new words and i will quarantine them until you accept them .", "try asking what a ram or a gpu is .", "teach me a sentence , then ask me about one of its words ."],
+  default: ["i am not sure what that means , can you say it another way ?", "tell me a sentence with that word and i will remember it .", "i am still small , so teach me more words .", "hmm , i do not follow , try a shorter sentence .", "that is new to me , can you explain it with simple words ?"],
+  noted: ["ok , i noted x in quarantine .", "thanks , x will wait in quarantine until you accept it .", "got it , i will test x with my inner voice .", "interesting , x is new to me , i will watch it for a while .", "noted , x goes to the map as a quarantine word ."],
+  unknown: ["i do not know x yet , tell me a sentence with it .", "x is new to me , use it in a sentence and i will learn it .", "sorry , i have never seen x , can you teach me ?"],
+  followup: ["what else would you like to teach me ?", "ask me something about computers .", "tell me another sentence .", "do you want to try the school panel ?", "what is on your mind ?"],
 };
+const RECALL = ["you told me that ", "i remember that ", "as far as i know , ", "you said that "];
 const SEED = Object.values(CONV).flat();
 for (const w of SEED.join(" ").split(" ")) if (/^[a-z]+$/.test(w)) KNOWN.add(w); // words the model itself speaks are base lexicon
 const userItems = [], enc = (t) => (t.toLowerCase().match(/[a-z]+/g) ?? []);
@@ -180,19 +184,25 @@ function buildWM() {
   for (const ws of userItems.filter(okSentence)) for (const w of new Set(ws.filter((x) => x.length >= 3 && !STOP.has(x)))) topics.push({ ctx: "topic:" + w, text: ws.join(" ") + " ." });
   return new WordLM({ soft: 0.1 }).train([...items, ...chat, ...topics]);
 }
+const pickIdx = (key, n) => { const last = said.get(key) ?? -1; let i = Math.floor(Math.random() * n); if (n > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; said.set(key, i); return i; }; // random, never the same twice in a row
+const say3 = (wm, ctx, slot) => { // generated from the tables: random start sentence, 2-3 word prefix; "x" is a slot filled with the user's words
+  const s = CONV[ctx][pickIdx(ctx, CONV[ctx].length)], pre = s.split(" ").slice(0, 2 + Math.floor(Math.random() * 2)).join(" ");
+  let out = ""; try { out = wm.generate(pre, "chat:" + ctx).text; } catch { out = s; }
+  return slot ? out.split(" ").map((w) => (w === "x" ? slot : w)).join(" ") : out;
+};
 function reply(toks, learn = true) {
   const wm = buildWM(), subj = toks.find((w) => DEFSUBJ.has(w));
-  if (subj) { const g = wm.generate("is", "definition:" + subj); return subj + " " + clean(g.text); }
+  if (subj) { const g = wm.generate("is", "definition:" + subj); return subj + " " + clean(g.text) + (Math.random() < 0.4 ? " " + clean(say3(wm, "followup")) : ""); }
   for (const w of [...toks].reverse()) { // recall what people taught it about this word
     if (!wm.c2id.has("topic:" + w)) continue; const s = [...userItems].reverse().filter(okSentence).find((ws) => ws.includes(w)); if (!s) continue;
-    try { return clean(wm.generate(s[0], "topic:" + w).text); } catch {}
+    try { return clean(RECALL[pickIdx("recall", RECALL.length)] + wm.generate(s[0], "topic:" + w).text); } catch {}
   }
   const intent = (INTENTS.find(([, f]) => f(toks)) ?? ["default"])[0], unknown = toks.filter((w) => !wm.w2id.has(w) && !KNOWN.has(w));
-  const sents = CONV[intent], k = said.get(intent) ?? 0; said.set(intent, k + 1); let out = "";
-  try { out = clean(wm.generate(sents[k % sents.length].split(" ").slice(0, 3).join(" "), "chat:" + intent).text); } catch {}
-  if (intent === "default" && unknown.length && learn && toks.length >= 2) out = "ok , i noted " + unknown.slice(0, 3).join(" , ") + " . they wait in quarantine until you accept them on the map .";
-  else if (intent === "default" && unknown.length) out = "i do not know " + unknown.slice(0, 3).join(", ") + " yet . tell me a sentence with " + (unknown.length > 1 ? "them" : "it") + " and i will remember it .";
-  return clean(out || "i am still small , so teach me more words .");
+  let out;
+  if (intent === "default" && unknown.length) out = say3(wm, learn && toks.length >= 2 ? "noted" : "unknown", unknown.slice(0, 3).join(" and "));
+  else out = say3(wm, intent);
+  if (intent !== "default" && intent !== "bye" && Math.random() < 0.35) out += " " + say3(wm, "followup"); // sometimes a follow-up question
+  return clean(out);
 }
 function chat(text) {
   const toks = enc(text); if (!toks.length) return;
