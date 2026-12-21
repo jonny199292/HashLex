@@ -1,0 +1,14 @@
+[
+ {"ctx":"definition:cpu","text":"is the central processor that executes the instructions of programs ."},
+ {"ctx":"definition:ram","text":"is the fast memory that holds the data of open programs ."},
+ {"ctx":"definition:gpu","text":"is the graphics processor that draws the image on the screen ."},
+ {"ctx":"definition:ssd","text":"is a disk without moving parts that stores files ."},
+ {"ctx":"definition:hdd","text":"is a disk with spinning platters that stores files ."},
+ {"ctx":"definition:bios","text":"is the startup program that boots the motherboard ."},
+ {"ctx":"definition:cache","text":"is a small and fast memory located next to the processor ."},
+ {"ctx":"definition:rom","text":"is the memory that keeps the data after power off ."},
+ {"ctx":"definition:os","text":"is the system that starts and controls the programs ."},
+ {"ctx":"definition:bus","text":"is the path through which data travels between components ."},
+ {"ctx":"definition:psu","text":"is the unit that supplies power to the components of the computer ."},
+ {"ctx":"definition:lan","text":"is the network through which computers exchange data ."}
+]

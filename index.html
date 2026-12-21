@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Logical Tables: laborator interactiv</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logical Tables: interactive lab</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#141414;color:#eee;margin:0}
 header{background:#2a2110;border-bottom:1px solid #5a4a20;padding:10px 16px;font-size:14px}
@@ -15,31 +15,54 @@ button{cursor:pointer}button:hover{background:#333}
 .bar i{display:block;height:10px;background:#4a90e2;border-radius:2px}
 pre{background:#101010;border-radius:5px;padding:8px;max-height:260px;overflow:auto;font-size:11px;margin:6px 0 0}
 small{color:#999}
+.msg{margin:3px 0}.msg.me{color:#9cf}.msg.bot{color:#cfc}
 @media(max-width:800px){main{grid-template-columns:1fr}}
 </style></head><body>
-<header><b>Experimental lookup-table demo</b>: nu este un LLM general. Poate da <code>no_context</code> sau fraze rupte. Tot ce vezi vine din tabele de numaratori si scoruri, cu trace vizibil.</header>
+<header><b>Experimental lookup-table demo</b>: this is not a general LLM. It can return <code>no_context</code> or broken sentences. Everything you see comes from count tables and scores, with a visible trace.</header>
 <main>
 <div>
-<section><h2>1. Model pe litere (n-gram 1-3, 5 variante) + procente</h2>
-<div class="row"><input id="lp" value="he" size="10"> T <input id="lt" type="range" min="0.05" max="1.5" step="0.05" value="0.15"> <b id="ltv">0.15</b> <button id="lgo">Genereaza</button></div>
+<section><h2>1. Letter model (n-gram 1-3, 5 variants) + percentages</h2>
+<div class="row"><input id="lp" value="he" size="10"> T <input id="lt" type="range" min="0.05" max="1.5" step="0.05" value="0.15"> <b id="ltv">0.15</b> <button id="lgo">Generate</button></div>
 <div class="out" id="lout"></div><div id="lbars"></div></section>
-<section style="margin-top:14px"><h2>2. Model pe cuvinte + context (subiect)</h2>
-<div class="row"><select id="wc"></select> prefix <input id="wp" value="este" size="8"> atentie moale <select id="ws"><option value="off">oprita</option><option value="0.1" selected>0.1</option><option value="0">taiere dura</option></select> <button id="wgo">Genereaza</button></div>
+<section style="margin-top:14px"><h2>2. Word model + context (subject)</h2>
+<div class="row"><select id="wc"></select> prefix <input id="wp" value="is" size="8"> soft attention <select id="ws"><option value="off">off</option><option value="0.1" selected>0.1</option><option value="0">hard cut</option></select> <button id="wgo">Generate</button></div>
 <div class="out" id="wout"></div></section>
-<section style="margin-top:14px"><h2>3. Tu inveti modelul: radacina + sufix (accept / reject / fix)</h2>
-<div class="row"><select id="mr"></select> <button id="mp">Propune forma</button> <span class="out" id="mf" style="min-height:0">-</span></div>
-<div class="row"><button id="ma">👍 bun</button> <button id="mj">👎 aberant</button> <select id="mx"></select> <button id="mfix">✏️ corecteaza</button></div>
+<section style="margin-top:14px"><h2>3. You teach the model: root + suffix (accept / reject / fix)</h2>
+<div class="row"><select id="mr"></select> <button id="mp">Propose form</button> <span class="out" id="mf" style="min-height:0">-</span></div>
+<div class="row"><button id="ma">👍 good</button> <button id="mj">👎 wrong</button> <select id="mx"></select> <button id="mfix">✏️ fix it</button></div>
 <div id="mbars"></div>
-<div class="row"><button id="mex">Export JSON</button> <button id="mim">Import JSON</button> <button id="mre">Reset</button> <small>starea se pastreaza in localStorage</small></div>
+<div class="row"><button id="mex">Export JSON</button> <button id="mim">Import JSON</button> <button id="mre">Reset</button> <small>state is kept in localStorage</small></div>
 <textarea id="mjs" rows="3" style="width:100%;display:none;background:#101010;color:#eee"></textarea></section>
 </div>
-<section><h2>Inspector (ultimul pas)</h2><pre id="insp">Apasa un buton.</pre></section>
+<section><h2>Inspector (last step)</h2><pre id="insp">Press a button.</pre></section>
+<section style="grid-column:1/-1"><h2>4. School: letters, syllables, words, sentences</h2>
+<div id="schoolbars"></div>
+<div class="row"><select id="sbstage"><option>letters</option><option>syllables</option><option>words</option><option>sentences</option></select> <input id="sbitem" size="30" placeholder="item to teach, e.g. b / far / farmer"> <button id="sbteach">Teach</button> <button id="sbnext">Next lesson</button> <button id="sbskip">Skip school</button> <button id="sbreset">Reset school</button></div>
+<div class="row"><small>Snapshot (isolate before a public session):</small> <button id="snsave">Save snapshot</button> <button id="sncmp">Compare</button> <button id="snrest">Restore</button></div>
+<div class="out" id="schoollog">A stage unlocks when the one below has enough items. An item is accepted only if its parts were learned first (a syllable needs known letters, a word needs known syllables, a sentence needs known words). Chat learns new words only after stage 3 is open; use Skip school to try everything at once.</div></section>
+<section style="grid-column:1/-1"><h2>5. Chat: talk to the model (it learns from your words)</h2>
+<div id="chatlog" class="out" style="height:200px;overflow:auto"></div>
+<div class="row"><input id="ci" size="60" placeholder="type here, e.g. what is cpu"> <button id="cs">Send</button> <small>new words go to quarantine (map below); accept or reject them there</small></div></section>
+<section style="grid-column:1/-1"><h2>6. Map of table neurons + inner voice (quarantine)</h2>
+<div class="row"><button id="nacc">Accept node</button> <button id="nrej">Reject node</button> <button id="nres">Reset</button> <label><input type="checkbox" id="glow" checked> Tree Glow <small>(off = diagnostic: flat, max contrast, state names)</small></label> <small id="nsel">click a node to select it</small></div>
+<div style="display:grid;grid-template-columns:minmax(300px,2fr) minmax(260px,1fr);gap:12px">
+<div><canvas id="cv" width="640" height="320" style="width:100%;background:#0d0d0d;border-radius:6px"></canvas>
+<canvas id="cc" width="640" height="90" style="width:100%;background:#0d0d0d;border-radius:6px;margin-top:6px"></canvas>
+<small><span style="color:#3ec6e0">cyan</span> = verified/base · <span style="color:#5fd068">green</span> = parse OK + high resonance · <span style="color:#f0a830">amber</span> = quarantine (small budget) · <span style="color:#d85ae8">magenta</span> = just promoted/fixed · <span style="color:#f04b4b">red</span> = parse FAIL / loop penalty / voice reject · <span style="color:#7a7a7a">gray</span> = close to TTL. Labels only on lit nodes. Chart: base share (cyan) vs. dialect weight (amber).</small></div>
+<pre id="nj" style="max-height:420px">inner-voice journal</pre></div></section>
 </main>
 <script type="module">
 import { TabularLM, DEMO_CORPUS, EOS } from "./src/tabular.js";
 import { WordLM } from "./src/word_tabular.js";
 import { MorphLM } from "./src/morph.js";
-const $ = (i) => document.getElementById(i), show = (o) => ($("insp").textContent = JSON.stringify(o, null, 1));
+import { TemplateIndex } from "./src/template_index.js";
+import { NeuronStore, innerLoop, CFG, resonanceOf } from "./src/inner_loop.js";
+import { scoreCandidate } from "./src/morphology.js";
+import { Curriculum, STAGES } from "./src/curriculum.js";
+import { drawChristmasTreeMap, COLORS } from "./src/treemap.js";
+const $ = (i) => document.getElementById(i), show = (o) => ($("insp").textContent = JSON.stringify(ren(o), null, 1)),
+  KEYS = { pasi: "steps", cuvant: "word", scor: "score", atentie: "attention", tabele_de_acord: "tables_matched", nivel: "level", urmatoarea_litera: "next_letter", simbol: "symbol", varianta: "variant", tabele: "tables", propunere: "proposal", probabilitati: "probabilities", forma: "form", corect: "correct", actualizari: "updates", tabela: "table", cheie: "key", sufix: "suffix" },
+  ren = (v) => Array.isArray(v) ? v.map(ren) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [KEYS[k] ?? k, ren(x)])) : v;
 const bars = (el, items) => ($(el).innerHTML = items.map(([n, p]) => `<div class="bar"><span style="width:70px">${n}</span><i style="width:${Math.round(p * 220)}px"></i>${(p * 100).toFixed(1)}%</div>`).join(""));
 
 // 1. litere
@@ -48,25 +71,25 @@ $("lt").oninput = () => ($("ltv").textContent = $("lt").value);
 $("lgo").onclick = () => {
   try {
     const T = +$("lt").value, g = lm.generate($("lp").value), ids = [...$("lp").value].map((c) => lm._enc(c)); let pos = 0; for (const i of ids) pos = lm._adv(pos, i);
-    $("lout").textContent = g.text + "  [oprire: " + g.stop + "]";
+    $("lout").textContent = g.text + "  [stop: " + g.stop + "]";
     const ps = lm.probs(ids, pos, T).slice(0, 5); bars("lbars", ps.map((p) => [p.symbol === "<eos>" ? "EOS" : JSON.stringify(p.symbol), p.prob]));
-    show({ model: "litere", prefix: $("lp").value, T, urmatoarea_litera: ps.map((p) => ({ simbol: p.symbol, prob: +p.prob.toFixed(4) })), pasi: g.steps.map((s) => ({ simbol: s.symbol, scor: +s.score.toFixed(3), varianta: s.variant, tabele: s.parts.map((p) => `o${p.order}:${p.contrib.toFixed(2)}`) })) });
-  } catch (e) { $("lout").textContent = "eroare: " + e.message; }
+    show({ model: "letters", prefix: $("lp").value, T, urmatoarea_litera: ps.map((p) => ({ simbol: p.symbol, prob: +p.prob.toFixed(4) })), pasi: g.steps.map((s) => ({ simbol: s.symbol, scor: +s.score.toFixed(3), varianta: s.variant, tabele: s.parts.map((p) => `o${p.order}:${p.contrib.toFixed(2)}`) })) });
+  } catch (e) { $("lout").textContent = "error: " + e.message; }
 };
 
 // 2. cuvinte
-const items = await (await fetch("./corpus/defs.json")).json();
+const items = await (await fetch("./corpus/defs_en.json")).json();
 $("wc").innerHTML = [...new Set(items.map((x) => x.ctx))].map((c) => `<option>${c}</option>`).join("");
 $("wgo").onclick = () => {
   try {
     const s = $("ws").value, wm = new WordLM({ soft: s === "off" ? null : Number(s) }).train(items), g = wm.generate($("wp").value, $("wc").value);
-    $("wout").textContent = g.text + "  [oprire: " + g.stop + "]";
-    show({ model: "cuvinte", ctx: $("wc").value, pasi: g.steps.map((x) => ({ cuvant: x.word, scor: +x.score.toFixed(3), atentie: x.a, tabele_de_acord: x.ordersMatched, nivel: x.maxLevel, parts: x.parts.map((p) => `${p.table}:${p.contrib.toFixed(2)}`) })) });
-  } catch (e) { $("wout").textContent = "eroare: " + e.message; }
+    $("wout").textContent = g.text + "  [stop: " + g.stop + "]";
+    show({ model: "words", ctx: $("wc").value, pasi: g.steps.map((x) => ({ cuvant: x.word, scor: +x.score.toFixed(3), atentie: x.a, tabele_de_acord: x.ordersMatched, nivel: x.maxLevel, parts: x.parts.map((p) => `${p.table}:${p.contrib.toFixed(2)}`) })) });
+  } catch (e) { $("wout").textContent = "error: " + e.message; }
 };
 
 // 3. feedback uman
-const SUF = ["abil", "ator", "are"], ROOTS = ["lucr", "manc", "cant", "plimb", "dorm", "cumb", "corm", "cit", "ofer"], KEY = "logical-tables-morph-v1";
+const SUF = ["able", "er", "ing"], ROOTS = ["work", "walk", "read", "teach", "sing", "play", "bake", "dance", "write"], KEY = "logical-tables-morph-en-v1";
 const mm = new MorphLM({ suffixes: SUF });
 try { const s = localStorage.getItem(KEY); if (s) mm.importState(JSON.parse(s)); } catch {}
 const save = () => localStorage.setItem(KEY, JSON.stringify(mm.exportState()));
@@ -78,7 +101,100 @@ $("mp").onclick = () => { cur = mm.propose($("mr").value, Math.random); $("mf").
 const fb = (kind, correct) => { if (!cur) return; const u = mm.feedback(cur.root, cur.suffix, kind, correct); save(); draw(); show({ feedback: kind, forma: cur.form, corect: correct ?? null, actualizari: u.map((x) => ({ tabela: x.table, cheie: x.key, sufix: x.suffix, delta: +x.delta.toFixed(3) })) }); };
 $("ma").onclick = () => fb("accept"); $("mj").onclick = () => fb("reject"); $("mfix").onclick = () => fb("fix", $("mx").value);
 $("mex").onclick = () => { $("mjs").style.display = "block"; $("mjs").value = JSON.stringify(mm.exportState()); };
-$("mim").onclick = () => { if ($("mjs").style.display === "none") { $("mjs").style.display = "block"; return; } try { mm.importState(JSON.parse($("mjs").value)); save(); draw(); } catch (e) { alert("import esuat: " + e.message); } };
+$("mim").onclick = () => { if ($("mjs").style.display === "none") { $("mjs").style.display = "block"; return; } try { mm.importState(JSON.parse($("mjs").value)); save(); draw(); } catch (e) { alert("import failed: " + e.message); } };
 $("mre").onclick = () => { localStorage.removeItem(KEY); mm.feat.clear(); mm.root.clear(); draw(); };
+// 4. harta de neuroni
+const WORDS = await (await fetch("./corpus/words.json")).json(), SEEDTXT = "hello friend , i am a small table model . i learn new words from you . tell me a sentence and i will remember it . my words come from count tables and scores . new words wait in quarantine until you accept them . ask me what a cpu is and i will answer . i can be wrong , so please correct me . what is the and a an of to in it you me",
+  LEX = [...new Set([...WORDS, ...items.flatMap((x) => x.text.split(" ")), ...SEEDTXT.split(" ")].filter((w) => /^[a-z]+$/.test(w)))], KNOWN = new Set(LEX), ti = new TemplateIndex(LEX), NK = "logical-tables-neurons-v1";
+let store = new NeuronStore(), hist = [], sel = null, flashAt = -1e9, flashNow = -1;
+try { const s = JSON.parse(localStorage.getItem(NK) || "null"); if (s) { store.importState(s.store); hist = s.hist; } } catch {}
+const saveN = () => localStorage.setItem(NK, JSON.stringify({ store: store.exportState(), hist }));
+const hue = (k) => { let h = 7; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const pos = new Map(), MW = 640, MH = 320, info = new Map(), flash = new Map(); let order = 0;
+const place = (n) => { if (pos.has(n.key)) return; const i = order++, a = i * 2.39996, r = (n.trust === "verified" ? 55 : 95) + (i % 4) * 22; pos.set(n.key, { x: Math.max(24, Math.min(MW - 24, MW / 2 + Math.cos(a) * r * 1.7)), y: Math.max(16, Math.min(MH - 16, MH / 2 + Math.sin(a) * r * 0.95)) }); };
+function drawMap(t) {
+  const g = store.graph(150), nodes = g.nodes.map((n) => ({ ...n, created: store.nodes.get(n.key).created })); nodes.forEach(place);
+  const edges = g.edges.map((e) => { const k = e.k.split(">")[1], i = info.get(k); return { ...e, label: i?.fitness !== undefined ? (i.loop ? "pen:-0.60" : "+" + i.fitness) : "" }; });
+  drawChristmasTreeMap($("cv").getContext("2d"), { nodes, edges, turn: store.now, ttl: CFG.ttl, tMs: t, flashAt, flashTurn: store.now, pos, info, flash, sel, glow: $("glow").checked, W: MW, H: MH });
+  const k = $("cc").getContext("2d"); k.clearRect(0, 0, MW, 90); k.strokeStyle = "#333"; k.strokeRect(0, 0, MW, 90);
+  const bud = 80 - CFG.budget * 70; k.strokeStyle = "#665"; k.setLineDash([4, 4]); k.beginPath(); k.moveTo(0, bud); k.lineTo(MW, bud); k.stroke(); k.setLineDash([]);
+  const line = (key, col) => { k.strokeStyle = col; k.lineWidth = 2; k.beginPath(); hist.forEach((h, i) => { const x = 10 + (i / Math.max(1, hist.length - 1)) * (MW - 20), y = 80 - h[key] * 70; i ? k.lineTo(x, y) : k.moveTo(x, y); }); k.stroke(); };
+  line("base", COLORS.cyan); line("dialect", COLORS.amber); k.fillStyle = "#888"; k.font = "10px monospace"; k.fillText("coherence vs. turn (dotted line = dialect budget " + CFG.budget * 100 + "%)", 8, 12);
+  requestAnimationFrame(drawMap);
+}
+function send(text) {
+  const toks = text.toLowerCase().match(/[a-z]+/g) ?? [], prev = new Map([...store.nodes].map(([k, n]) => [k, n.trust])), added = store.ingest(text, KNOWN);
+  for (const w of toks) if (store.nodes.has(w)) store.touch("input", w);
+  const judged = added.map((w) => scoreCandidate(w, { words: new Set(toks), recent: toks.slice(0, toks.indexOf(w)), quarantineShare: store.dialectShare(KNOWN.size) }, { resonance: (x) => resonanceOf(ti, x) }, { trials: store.nodes.get(w)?.trials ?? 0 }));
+  for (const j of judged) { info.set(j.token, { voice: j.decision, resonance: j.resonance, turn: store.now }); if (j.decision === "reject") store.reject(j.token); }
+  const r = innerLoop(store, ti); for (const x of r) if (x.variant && !x.variant.loop) store.touch(x.key, x.variant.word);
+  for (const x of r) info.set(x.key, { ...info.get(x.key), parse_ok: !!x.parse_ok, resonance: x.resonance, fitness: x.fitness, loop: x.variant?.loop ? 1 : 0, turn: store.now });
+  store.prune(); for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now()); flashAt = performance.now(); flashNow = store.now;
+  hist.push({ base: toks.length ? toks.filter((w) => KNOWN.has(w)).length / toks.length : 1, dialect: store.dialectShare(KNOWN.size) }); if (hist.length > 60) hist.shift();
+  const lines = [`[turn ${store.now}] new in quarantine: ${added.join(", ") || "-"}${store.blocked.length ? "  | blocked (budget full): " + store.blocked.join(", ") : ""}`];
+  for (const j of judged) lines.push(`  [voice] "${j.token}" score:${j.score} form:${j.form_ok} res:${j.resonance} ctx:${j.ctx_fit} shape:${j.morph.shape} -> ${j.decision.toUpperCase()}: ${j.why}`);
+  for (const x of r) lines.push(`  [trial ${x.trial}] "${x.key}" parse:${x.parse_ok ? "OK" : "FAIL"} res:${x.resonance} nov:${x.novelty} fit:${x.fitness} -> ${x.action} (w=${x.w_eff})${x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""}`);
+  $("nj").textContent = lines.join("\n") + "\n\n" + $("nj").textContent.slice(0, 3000); saveN();
+}
+$("cv").onclick = (e) => { const b = $("cv").getBoundingClientRect(), x = (e.clientX - b.left) * MW / b.width, y = (e.clientY - b.top) * MH / b.height; sel = null; let best = 20; for (const [k, p] of pos) if (store.nodes.has(k)) { const d = Math.hypot(p.x - x, p.y - y); if (d < best) { best = d; sel = k; } } $("nsel").textContent = sel ? "selected: " + sel : "no node"; };
+$("nacc").onclick = () => { if (sel && store.accept(sel)) { flash.set(sel, performance.now()); saveN(); } }; $("nrej").onclick = () => { if (sel) { store.reject(sel); saveN(); } };
+$("nres").onclick = () => { store = new NeuronStore(); hist = []; pos.clear(); sel = null; localStorage.removeItem(NK); $("nj").textContent = ""; };
+requestAnimationFrame(drawMap);
+// chat: the model answers from its tables and learns from what you type
+const SEED = ["hello friend , i am a small table model .", "i learn new words from you .", "tell me a sentence and i will remember it .", "my words come from count tables and scores .", "new words wait in quarantine until you accept them .", "ask me what a cpu is and i will answer .", "i can be wrong , so please correct me ."];
+const userItems = [], enc = (t) => (t.toLowerCase().match(/[a-z]+/g) ?? []);
+const DEFSUBJ = new Set(items.map((x) => x.ctx.split(":")[1]));
+const logEl = $("chatlog"), say = (who, txt) => { const d = document.createElement("div"); d.className = "msg " + who; d.textContent = (who === "me" ? "you: " : "model: ") + txt; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; };
+function buildWM() {
+  const ok = (ws) => ws.every((w) => KNOWN.has(w) || store.nodes.has(w)); // a sentence is forgotten when its quarantined word expires or is rejected
+  const chat = [...SEED, ...userItems.filter(ok).map((ws) => ws.join(" ") + " .")].map((t) => ({ ctx: "chat", text: t }));
+  return new WordLM({ soft: 0.1 }).train([...items, ...chat]);
+}
+function reply(toks) {
+  const wm = buildWM(), subj = toks.find((w) => DEFSUBJ.has(w));
+  if (subj) { const g = wm.generate("is", "definition:" + subj); return subj + " " + g.text.replace(/ \.$/, "") + "."; }
+  const known = toks.filter((w) => wm.w2id.has(w));
+  for (const p of [...known].reverse().concat(["hello", "i"])) { try { const g = wm.generate(p, "chat"); if (g.steps.length) return g.text.replace(/ \.$/, "") + "."; } catch {} }
+  return "I do not know these words yet. They are in quarantine on the map: click a node and press Accept, or keep talking and I will learn them.";
+}
+function chat(text) {
+  const toks = enc(text); if (!toks.length) return;
+  say("me", text); const learn = school.open("words"); if (learn) send(text);
+  let r = reply(toks); if (!learn) r += " (I am still at school stage " + school.stage() + ", so I am not learning new words yet. Use the School panel.)"; say("bot", r);
+  if (toks.length >= 2 && school.open("sentences")) userItems.push(toks);
+  localStorage.setItem("logical-tables-chat-v1", JSON.stringify(userItems));
+}
+try { for (const t of JSON.parse(localStorage.getItem("logical-tables-chat-v1") || "[]")) userItems.push(t); } catch {}
+// school: letters -> syllables -> words -> sentences (see src/curriculum.js)
+const SEEDS = SEED.map((s) => enc(s).join(" ")), SK = "logical-tables-school-v1", school = new Curriculum(), sl = $("schoollog");
+try { school.importState(JSON.parse(localStorage.getItem(SK) || "null")); } catch {}
+const learnWord = (w) => { if (!KNOWN.has(w)) { store._node(w, "quarantine", null); store.accept(w); KNOWN.add(w); flash.set(w, performance.now()); } };
+const renderSchool = () => {
+  $("schoolbars").innerHTML = STAGES.map((s, i) => { const open = school.open(s), n = school.count(s), need = isFinite(school.need(s)) ? school.need(s) : null;
+    return `<div class="bar"><span style="width:110px">${i + 1}. ${s}</span><i style="width:${Math.round(Math.min(1, need ? n / need : n / 5) * 160)}px;${open ? "" : "background:#555"}"></i>${n}${need ? "/" + need : ""} ${open ? "OPEN" : "LOCKED"}</div>`; }).join("");
+  localStorage.setItem(SK, JSON.stringify(school.exportState()));
+};
+const slog = (t) => { sl.textContent = t; renderSchool(); };
+$("sbteach").onclick = () => {
+  const st = $("sbstage").value, raw = $("sbitem").value, r = school.teach(st, raw);
+  if (r.ok && !r.again) { if (st === "words") learnWord(r.item); if (st === "sentences") userItems.push(enc(r.item)); }
+  slog(r.ok ? `learned ${st}: "${r.item}"` + (r.again ? " (already known)" : "") : `refused "${r.item}": ${r.reason}`); $("sbitem").value = "";
+};
+$("sbnext").onclick = () => { const r = school.lesson(LEX, SEEDS); if (r.stage === "words") r.items.forEach(learnWord); if (r.stage === "sentences") r.items.forEach((s) => userItems.push(s.split(" "))); slog(r.stage ? `lesson (${r.stage}): ${r.items.join(" ")}` : "nothing left to teach from the base pools"); };
+$("sbskip").onclick = () => { school.skip(LEX, SEEDS); slog("school skipped: all base letters, syllables, words and sentences are known"); };
+$("sbreset").onclick = () => { school.importState(null); slog("school reset"); };
+// snapshot: freeze what the model knows before a public session, then compare or restore
+const SNK = "logical-tables-snapshot-v1", snap = () => ({ store: store.exportState(), school: school.exportState(), items: userItems.slice(), hist: hist.slice() });
+$("snsave").onclick = () => { localStorage.setItem(SNK, JSON.stringify(snap())); $("nj").textContent = "[snapshot] saved: " + store.nodes.size + " nodes, " + userItems.length + " sentences\n\n" + $("nj").textContent; };
+$("sncmp").onclick = () => {
+  const s = JSON.parse(localStorage.getItem(SNK) || "null"); if (!s) { $("nj").textContent = "[snapshot] none saved yet\n\n" + $("nj").textContent; return; }
+  const old = new Map(s.store.nodes), nw = [...store.nodes.keys()].filter((k) => !old.has(k)), gone = [...old.keys()].filter((k) => !store.nodes.has(k)), ver = (m) => [...m.values()].filter((n) => n.trust === "verified").length;
+  $("nj").textContent = `[snapshot compare] new nodes: ${nw.join(", ") || "-"} | gone: ${gone.join(", ") || "-"} | verified ${ver(old)} -> ${ver(store.nodes)} | dialect share now ${(store.dialectShare(KNOWN.size) * 100).toFixed(1)}% | sentences ${s.items.length} -> ${userItems.length}\n\n` + $("nj").textContent;
+};
+$("snrest").onclick = () => { const s = JSON.parse(localStorage.getItem(SNK) || "null"); if (!s) return; store.importState(s.store); school.importState(s.school); userItems.length = 0; s.items.forEach((x) => userItems.push(x)); hist = s.hist; pos.clear(); order = 0; saveN(); renderSchool(); $("nj").textContent = "[snapshot] restored\n\n" + $("nj").textContent; };
+renderSchool();
+$("cs").onclick = () => { chat($("ci").value); $("ci").value = ""; }; $("ci").onkeydown = (e) => { if (e.key === "Enter") $("cs").click(); };
+say("bot", "Hi! Talk to me in English. Try: what is cpu, or teach me a sentence with new words (they go to quarantine on the map).");
+if (location.hash === "#map-demo") { school.skip(LEX, SEEDS); renderSchool(); chat("what is cpu"); chat("the farmer is a gardner of winters"); chat("xqzvj farmer planter"); chat("hello gardner"); store.accept("gardner"); sel = "gardner"; flash.set("gardner", performance.now() + 4000); }
 draw(); $("lgo").click(); $("wgo").click();
 </script></body></html>
