@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><title>Poza -> dots -> chei L1/L2/L3</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#141414;color:#eee;margin:16px}
+.c{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
+canvas{background:#000;border:1px solid #333;max-width:100%}
+pre{background:#1e1e1e;padding:10px;border-radius:6px;max-height:200px;overflow:auto;font-size:12px}
+</style></head><body>
+<div class="c">
+<input type="file" id="f" accept="image/*"><button id="demo">Demo sintetic</button>
+<label>Pas <input type="range" id="step" min="4" max="20" value="8"> <b id="sv">8</b></label>
+<label>Trepte <input type="range" id="lev" min="2" max="12" value="4"> <b id="lv">4</b></label>
+<label>Prag <input type="range" id="min" min="0" max="120" value="18"> <b id="mv">18</b></label>
+</div>
+<div class="c"><canvas id="src"></canvas><canvas id="out"></canvas></div>
+<p id="stats">Incarca o imagine sau apasa Demo sintetic.</p><pre id="keys"></pre>
+<script src="../src/dots.js"></script>
+<script>
+const $=(i)=>document.getElementById(i), src=$("src"), out=$("out");
+const sc=src.getContext("2d",{willReadFrequently:true}), oc=out.getContext("2d");
+let cur=null;
+const COL=["#888","#e0a030","#ff4040"];
+function process(){
+  if(!cur)return;
+  const step=+$("step").value, levels=+$("lev").value, minEdge=+$("min").value;
+  $("sv").textContent=step;$("lv").textContent=levels;$("mv").textContent=minEdge;
+  const w=Math.min(480,cur.width), h=Math.round(cur.height*w/cur.width);
+  src.width=out.width=w;src.height=out.height=h;
+  sc.drawImage(cur,0,0,w,h);
+  const img=sc.getImageData(0,0,w,h);
+  const res=Dots.extractDots(img,{step,levels,minEdge}), keys=Dots.buildKeys(res), b=res.buf;
+  oc.fillStyle="#000";oc.fillRect(0,0,w,h);
+  for(let i=0;i<b.count;i++){
+    const v=b.rgba[i], a=(v>>>24)/255, l=b.layer[i];
+    oc.fillStyle=`rgba(${v&255},${(v>>>8)&255},${(v>>>16)&255},${a})`;
+    oc.beginPath();oc.arc(b.pos[i*3],b.pos[i*3+1],step*(0.24+0.12*l),0,7);oc.fill();
+    oc.strokeStyle=keys[i].pattern==="corner"?"#0f0":"#666";oc.lineWidth=keys[i].pattern==="corner"?2:1;oc.stroke();
+  }
+  const counts=Dots.countPatterns(keys);
+  $("stats").textContent=`${w}x${h} | dots: ${b.count} | tipare: ${JSON.stringify(counts)} | clasificare: ${Dots.classify(counts)} | chei L1 unice: ${new Set(keys.map(k=>k.l1)).size}, L3 unice: ${new Set(keys.map(k=>k.l3)).size}`;
+  $("keys").textContent=JSON.stringify(keys.slice(0,6),null,1);
+}
+function demo(){
+  const c=document.createElement("canvas");c.width=240;c.height=160;const g=c.getContext("2d");
+  g.fillStyle="#1e1e28";g.fillRect(0,0,240,160);
+  g.fillStyle="#c83c3c";g.fillRect(24,30,80,80);
+  g.beginPath();g.arc(170,80,40,0,7);g.fill();
+  cur=c;process();
+}
+$("f").onchange=(e)=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{cur=im;process()};im.src=URL.createObjectURL(f)};
+$("demo").onclick=demo;
+["step","lev","min"].forEach((i)=>$(i).oninput=process);
+if(location.hash==="#demo")demo();
+</script></body></html>

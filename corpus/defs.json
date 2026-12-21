@@ -1,0 +1,14 @@
+[
+ {"ctx":"definitie:cpu","text":"este procesorul central care executa instructiunile programelor ."},
+ {"ctx":"definitie:ram","text":"este memoria rapida in care se tin datele programelor deschise ."},
+ {"ctx":"definitie:gpu","text":"este procesorul grafic care deseneaza imaginea pe ecran ."},
+ {"ctx":"definitie:ssd","text":"este un disc fara piese mobile care pastreaza fisierele ."},
+ {"ctx":"definitie:hdd","text":"este un disc cu platane care pastreaza fisierele ."},
+ {"ctx":"definitie:bios","text":"este programul de pornire care porneste placa de baza ."},
+ {"ctx":"definitie:cache","text":"este o memorie mica si rapida aflata langa procesor ."},
+ {"ctx":"definitie:rom","text":"este memoria care pastreaza datele si dupa oprire ."},
+ {"ctx":"definitie:os","text":"este sistemul care porneste si controleaza programele ."},
+ {"ctx":"definitie:bus","text":"este calea prin care circula datele intre componente ."},
+ {"ctx":"definitie:psu","text":"este sursa care da curent componentelor calculatorului ."},
+ {"ctx":"definitie:lan","text":"este reteaua prin care calculatoarele schimba date ."}
+]

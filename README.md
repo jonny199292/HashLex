@@ -1,0 +1,125 @@
+# ai-model-test: Hierarchical Logical Tables (experiment)
+
+Banca de probă pentru ideile din `ai-model.md`: tabele logice pe nivele (`1` -> `11` -> `111`) cu chei hash deterministe, context, fallback și flux rezidual. Nu înlocuiește un LLM; arată cu teste unde ideea ține și unde crapă.
+Zero dependențe. Rulare: `node tests/run.mjs` (din acest folder).
+
+## Etape
+- [x] Etapa 0: nucleu comun (`src/core.js`)
+- [x] Etapa 1: matematică cu context (`src/mathctx.js`)
+- [x] Etapa 2: poză -> dots RGBA (`src/dots.js`, `web/dots.html`)
+- [x] Etapa 3: module 3D snap + addons (`src/modules3d.js`)
+- [x] Etapa 4: port Rust (`rust/`)
+
+## Etapa 0: nucleu
+- `LogicalTable.train(tokens, action, {priority, ctx, name})`: fiecare prefix devine nod (nivel 1..n, mască `1`, `11`, `111`).
+- `lookup`: cel mai lung match cu regulă, altfel fallback la nivel mai mic; conflict: prioritate, apoi `AMBIGUOUS`; fără regulă: `NO_RULE` (niciodată un răspuns inventat). `trace` arată lanțul de chei.
+- Interning exact: fiecare nod păstrează textul brut, deci o coliziune de hash se numără (`stats.collisions`) și nu amestecă regulile.
+- `runChain`: flux rezidual `stare + delta`, tabelă fără match = delta 0, oprire la încredere sub prag.
+
+Rezultate: 7/7 teste (determinism 1000x, fallback, NO_RULE, conflict, coliziune forțată la 4 biți, reziduu).
+Bench `node bench/collisions.mjs`, 1M chei `seq-N`: 32 biți = 30 coliziuni, 64 biți = 0. Cheile secvențiale dau mai puține coliziuni decât ar da hash-ul aleator (~116), deci cifra nu se generalizează; concluzia utilă: 32 biți nu e sigur la scară, de aceea există verificarea pe text brut.
+
+## Etapa 1: matematică cu context
+`src/mathctx.js`: tokenizer, normalizare (`12` -> `NUM`, `30 min` -> `QTY:time`), shift-reduce fără `eval()`. Precedența, conversiile de unități și regulile `NUM + NUM`, `QTY:d + QTY:d` etc. sunt reguli în `LogicalTable`, nu `if`-uri în parser.
+- Unități: `12 lei + 30 MB` = REJECT unit_mismatch; `1 h + 30 min` = 1.5 h prin regula de conversie; `1 luni + 3 zile` = NEEDS_CONVERSION (luna nu are conversie definită).
+- Intenție: `3 * 5 lei` fără context = 15 lei; în `budget` = 15 lei cu eticheta `cost`; `4 m * 250 cm` merge doar în `geometry` (10 m2, `arie`), altfel NO_RULE.
+- Expected-fail: unitate necunoscută, `%`, `lei * lei`, `5/0`, paranteze nepotrivite dau status explicit, nu un număr.
+Rezultate: 33/33 teste (24 cazuri din `tests/cases/math.json` + core). Rulare: `node tests/run.mjs`.
+
+## Etapa 2: poză -> dots RGBA -> chei L1/L2/L3
+`src/dots.js` (script clasic, fără import, ca să meargă și din `web/dots.html` deschis direct de pe disc; are propriul hash 2xFNV32) și pagina `web/dots.html` (poză sau buton "Demo sintetic", slidere pas/trepte/prag, tipare numărate, dots cu contur verde la colțuri).
+- `ShaderDotBuffer` (poziție, normală, rgba împachetat) e separat de cheia logică: pozițiile nu intră în chei.
+- Canalul A = importanță (muchie puternică 255 / medie 160 / plată 80). Normala se folosește doar dacă gradientul e clar, altfel bucket "diagonal" (altfel zgomotul schimba cheia).
+- L1 = atom (strat, normală, culoare cuantizată). L2 = L1 + relațiile cu vecinii. L3 = L2 + tipar (corner, line_h/v/d, bend, junction, end, isolated). Diagonalele se ignoră dacă vecinul de pe axă există (muchie de 1 dot lățime).
+- Teste (9 noi, 42/42 total): imagine plată = 0 dots; pătrat = exact 4 corner, clasificat rect; aceeași formă mutată cu multiplu de pas, luminozitate +5% sau zgomot ±2 = aceleași chei L1/L2/L3; cerc diferit de pătrat; determinism.
+- Verificat vizual: captură headless a paginii, pătratul iese ca inel cu 4 colțuri, cercul ca contur.
+
+## Etapa 3: module 3D snap + addons + out
+`src/modules3d.js` (importă `hashKey` din core.js). Niveluri: `1` porturi, `11` out_rules, `111` addons; fiecare modul are `hash` și `lookupKey` `mask:hash`.
+- `out_rules` sunt parsate (`camp op valoare`, ops > < >= <= == !=, număr/bool/text), nu `if` pe string fix; câmp lipsă din context = regula nu se declanșează; sintaxă greșită = eroare.
+- `Assembly.snap(părinte, port, copil, port, {gap, ctx})`: verifică, în ordine, buclă (`loop_detected` dacă copilul e strămoș, `already_attached` la închidere de inel), părinte atașat, port existent/liber, roluri opuse, axe opuse (`z+`/`z-`), tip acceptat de ambele porturi, clearance (limita e inclusivă), apoi `reject_snap` din out_rules. Fiecare respingere are `reason`.
+- Ancoră: una singură (`second_anchor` respins); fără ancoră nu se prinde nimic; `prune` refuză ancora (`anchor_protected`) și un modul cu descendenți (`orphan_risk`) dacă nu e `cascade`; porturile se eliberează la prune.
+- `tick(ctxOf)`: aplică `drop_addons` (LOD, păstrează `keep`) și `prune`.
+- `stateHash()`: sortat pe id și pe legături, deci același ansamblu construit în altă ordine dă același hash; se schimbă la un addon oprit sau un modul tăiat.
+- Teste: 9 noi, 51/51 total.
+
+## Etapa 4: port Rust (`rust/`, doar std, fără crate-uri)
+- `rust/src/core.rs`: `LogicalTable` cu cheie `(mask u64, hash u64)`, mască unară (`1`, `11`, `111`), tokeni `u32` (fără string-uri în cheie), aceeași regulă de lookup (cel mai lung match, fallback, prioritate, `Ambiguous`) și același interning exact (calea de tokeni se compară, coliziunile se numără).
+- `rust/src/mathctx.rs`: portul lui `mathctx.js` cu aceleași reguli; acțiunile sunt un `enum` în loc de closure-uri. `rust/src/json.rs`: parser JSON propriu, doar pentru `tests/cases/math.json`.
+- Rulare: `node bench/compare_rust.mjs` (compilează cu `cargo build --release`, rulează cele 24 de cazuri în ambele limbaje și compară status, valoare, unitate, etichetă, motiv).
+- Rezultat: **24 cazuri, 0 diferențe JS vs Rust**. Hash-urile diferă între limbaje (JS hash-uiește texte, Rust tokeni), deci se compară ieșirile, nu cheile.
+- Viteză (o singură rulare pe această mașină, doar orientativ): lookup `NUM + NUM` JS 1988 ns, Rust 113 ns (~17x); `evaluate("2 + 3 * 4")` JS 7405 ns, Rust 1009 ns (~7x). Rust-ul nu e optimizat (alocă un `Vec` la fiecare lookup), iar JS-ul face hash pe string cu BigInt, deci raportul e al acestor implementări, nu al limbajelor.
+- Etapele 2 și 3 sunt portate separat (vezi mai jos).
+
+### Port Rust pentru dots și module 3D
+- `rust/src/dots.rs` și `rust/src/modules3d.rs`, scenarii în `rust/src/scenario.rs` (`aimodel dots`, `aimodel scenario`). Aici hash-ul e identic cu cel din JS (2xFNV32 pe text pentru dots, FNV-1a 64 pe text pentru module), deci se compară chei și hash-uri exact, nu doar ieșiri.
+- Rulare: `node bench/compare_rust_all.mjs`. Rezultat: **dots 164 linii, 0 diferențe; modules3d 26 linii, 0 diferențe** (patru imagini sintetice: pătrat, pătrat mutat, luminozitate +5%, cerc; un scenariu de ansamblu cu snap, bucle, prune, tick și hash de stare, inclusiv același ansamblu construit în altă ordine).
+- Diferențe de design: în Rust, `out_rules` și contextul au tipuri (`Val::Num/Bool/Str`), `addons` e un `BTreeMap` (ordine sortată), iar ordinea de inserare a modulelor și a legăturilor se păstrează cu `Vec`, ca să dea aceeași ordine de parcurgere ca `Map` din JS.
+- Neportat: `web/dots.html` (vizualizare) și testele unitare JS (`tests/*.test.mjs`); în Rust verificarea e doar prin comparația cu JS. Imaginile reale nu se citesc în Rust (nu există decodor), doar cele sintetice.
+
+## Limite găsite până acum
+- Port Rust: comparația acoperă scenarii fixe, nu intrări aleatorii; o diferență în afara lor (de ex. valori exact la jumătate la rotunjirea luminozității) ar putea trece neobservată.
+- Etapa 4: mesajele `detail` din JS nu sunt portate (se compară doar `reason`); rotunjirea `Math.round` (jumătăți în sus) diferă de `round` din Rust (departe de zero) doar pe jumătăți negative exacte, neacoperite de cazuri.
+- Etapa 3: într-un singur `tick`, ordinea de parcurgere contează: un nod cu copii e refuzat dacă și copilul e tăiat în același tick, dar după tăierea copilului al doilea tick îl poate tăia. Nu e ordonat frunze-întâi.
+- Inelele (cameră închisă) sunt respinse ca `already_attached`; modelul e arbore de atașare, nu graf.
+- Axa se verifică doar ca literă + semn opus; nu există geometrie reală (poziții, rotații), deci `clearance` vine din `gap` dat de apelant.
+- Etapa 2: un cerc rasterizat pe grila de pas 8 produce multe "corner" (26 în demo), deci numărul de colțuri singur nu separă pătrat de cerc; clasificarea cerc rămâne "unknown". Pătratul se clasifică bine doar pentru muchii aliniate la axe.
+- Stabilitatea la mutare e garantată doar pentru deplasări multiple de pas; la alte deplasări dots-urile cad pe alte puncte de grilă. La luminozitate, o culoare aproape de granița unui bucket poate schimba cheia.
+- Etapa 1: regulile sunt scrise de mână per dimensiune (5 dimensiuni x operatori); o dimensiune nouă cere reguli noi. Fără generalizare la expresii formulate altfel (cuvinte, "plus").
+- Ordinea reducerii în `trace` e vizibilă, dar minusul unar e tratat simplu (`-(2+3)` dă SYNTAX).
+- Hash-ul dă identitate exactă, nu asemănare (`abc` vs `abd`).
+- Fără verificarea pe text brut, o coliziune ar fi tăcută.
+
+## Etapa 5: LLM tabelar (`src/tabular.js`)
+Model de limbaj la nivel de simbol, doar din tabele de context: ferestre de 1, 2 și 3 simboluri -> următorul simbol, cu 5 variante per simbol (varianta = poziția simbolului în cuvânt, 0..4+). Scor per candidat = suma peste tabele a `prior_k * lambda_k * P_k(simbol | fereastră, variantă)`; `lambda` = încrederea în context (`n/(n+c0)`); context necunoscut = tabela adaugă 0. Tie-break: id de simbol mai mic. `generate(prefix)` întoarce textul și trace-ul fiecărui pas (ordin, cheie întreagă, variantă, p, lambda, prior, contribuție, scor, locul doi).
+- Test de acceptare: din `he`, `hell`, `hello w` iese `hello world`, din `wor` iese `world`, doar prin tabele. Teste anti-hardcoding: sursa nu conține cuvintele, același cod cu alt corpus dă alt rezultat (`hexagon`), model gol nu inventează nimic, simbol necunoscut = eroare, ablație (doar ordinul 1 nu dă `hello world`), independență de ordinea corpusului. 61/61 teste.
+- Corpus demo: 18 rânduri (`DEMO_CORPUS`); celulele nenule pe ordine: 58 / 65 / 69, față de 2000 / 40000 / 800000 dense.
+- Limite: ferestrele pot include spațiul (granița de cuvânt), deci traversează cuvinte; modelul memorează statistici din corpus, nu generalizează la secvențe nevăzute.
+
+### Procente și temperatură (`probs`, `sample`)
+`probs(ids, pos, T)`: scorul se normalizează la [0,1] (împărțit la suma priorităților), apoi softmax cu temperatura `T`; suma procentelor = 100%. Fără normalizare, scorurile (până la ~7) făceau softmax-ul ~100% pe primul loc indiferent de `T`. `sample(prefix, {T, seed})`: eșantionare reproductibilă (PRNG cu seed); `T` mic = greedy. Demo: `node bench/tabular_demo.mjs he 0.15` (la `T=0.15`: `he` -> `l` 97.1%; la `T=1.2`: `l` 31.6%, spațiu 17.8%, `r` 17.1%). Teste: 64/64.
+
+## Etapa 6: bucla de gândire (`src/thinking.js`)
+`think(lm, prefix, {rules, T, K, minProb, maxExpansions, retryT})`: la fiecare pas propune până la `K` continuări cu probabilitate >= `minProb`, le verifică pe reguli, taie ramurile respinse, face backtrack dacă o ramură nu mai are ieșire, iar dacă nu iese nimic reia cu `T` mai mare (`retryT` = multiplicatori) ca să intre și alternativele mai puțin probabile. Rezultat: `OK` / `FAILED` (text = prefixul, nimic inventat) / `BUDGET`, plus trace (propuneri cu verdict și regula care a respins, backtrack, retry, accept_eos).
+- Regulile sunt date, nu `if`-uri în model: `max_run`, `no_cycle`, `forbid`, `max_word_len`, `min_len` (tip necunoscut = eroare). `verify(rules, text)` le re-verifică independent pe un text final.
+- Demo (`node bench/think_demo.mjs`): fără reguli modelul din `ha ha ha ...` repetă până la `max_len`; cu `no_cycle` iese `ha ha ha` (la `T=0.15` EOS are sub 5%, deci prima încercare eșuează, retry la `T=0.3` reușește).
+- Teste: 7 noi, 71/71 total (buclă tăiată, backtrack, retry cu T, reguli imposibile = FAILED, buget, min_len, determinism).
+- Limite: regulile verifică forma (repetiții, litere, lungimi), nu sensul; nu fac legătura cu `mathctx`/`modules3d` (fiecare are verificatorul lui). Căutarea e DFS cu buget, nu beam search.
+
+## Etapa 7: bucla de gândire legată de mathctx + modelul pe cuvinte
+**Regula `math_expr`** (`src/thinking.js`, folosește `evaluate` și `UNITS` din `mathctx.js`): un prefix rămâne viabil dacă `evaluate` dă `OK` sau `SYNTAX` doar „incomplet"; `unit_mismatch`, `division_by_zero`, `no_rule` taie ramura; la EOS expresia trebuie să evalueze `OK`. Un număr de la final poate încă primi o unitate, iar o literă de la final trebuie să poată deveni o unitate care completează valid expresia (`30 M` nu trece după `lei`, fiindcă `MB` dă `unit_mismatch`).
+- Modelul singur din `12 lei + 30 ` scoate `12 lei + 30 MB` (respins de mathctx); cu bucla iese `12 lei + 30 lei` = 42 lei. `5 / ` cu corpus plin de `5 / 0` iese `5 / 2` = 2.5 (retry cu T mai mare). Fără nicio expresie validă posibilă: `FAILED`, textul rămâne prefixul.
+- Constatare: mathctx taie expresiile greșite, dar nu și pe cele fără sfârșit (`12 lei + 30 lei + 30 lei + ...` e valid matematic); trebuie combinată cu `no_cycle`.
+- Prefixele parțiale de unitate sunt tratate explicit (altfel `M` din `MB` sau `m` din `min` ar fi tăiate greșit).
+
+**Modelul pe cuvinte** (`src/word_tabular.js`, `corpus/defs.json`, 12 definiții scurte): ferestre de 1-3 cuvinte + o tabelă de context `(subiect, cuvântul anterior)`, aceeași formulă de scor, 5 variante după poziția în propoziție, guard minim (fără cuvânt repetat, EOS doar după `.`). Textul din corpus nu conține subiectul; subiectul vine doar prin `ctx` (`definitie:ram`).
+- Din prefixul `este` + ctx se generează cele 12 definiții exacte; același prefix cu ctx diferit dă răspunsuri diferite; orice fereastră de 3 cuvinte din rezultat există în corpus.
+- Test A vs B pe aceleași 12 propoziții: modelul pe litere, fără context, din `es` / `este ` / `este pr` dă mereu `este programele .` (frază care nu e în corpus; nu are cum să aleagă subiectul), din `este m`: `este memoria care programele .`. Modelul pe cuvinte cu ctx reproduce corect 4 din 4 subiecte testate (și 12 din 12 în primul test).
+- Limite: variantele sunt poziții absolute în propoziție, deci un prefix care nu începe de la poziția 0 (de ex. `ram este` când corpusul nu are subiectul în text) nu găsește context; modelul recombină bucăți din corpus, nu generalizează; fără subiect necunoscut / cuvânt necunoscut dă eroare.
+Teste: 81/81.
+
+## Etapa 8: atenție moale, clasament în trepte, port Rust al modelului pe cuvinte
+- **Atenție moale** (`WordLM({soft})`): dacă tabela de context are un rând pentru contextul curent și candidatul nu apare în el, scorul se înmulțește cu `soft` (`null` = oprit, `0` = tăiere dură, `0.1` = penalizare); candidații cu scor final 0 dispar. Test pe corpusul `x x .` / `x y .` (guard-ul respinge cuvântul repetat): tăierea dură dă `no_context` (fundătură), penalizarea `0.1` ajunge la `x y .` cu EOS. Pe corpusul de definiții rezultatele sunt neschimbate.
+- **Clasament în trepte**: scor final (toleranță 1e-9), rezonanță (câte tabele susțin candidatul), specificitate (cel mai lung nivel), frecvență globală în corpus, id. Trace-ul fiecărui pas are `a`, `ordersMatched`, `maxLevel`.
+- **Port Rust**: `rust/src/word_tabular.rs` (aceeași formulă, atenție moale, clasament). Rulare: `node bench/compare_rust_words.mjs`. Rezultat: 5 configurații (definiții cu atenție oprită / 0.1, corpusul-capcană cu oprită / 0.1 / 0), **0 diferențe** la text, motiv de oprire și scorurile fiecărui pas (9 zecimale).
+- **Nemăsurat**: viteza cu mască pe biți față de fără ea (pe corpusul de 12 definiții scorarea e deja neglijabilă), deci afirmația „excluderea grăbește" rămâne neverificată aici; măsurat e doar riscul de fundătură al tăierii dure față de penalizare. Mască pe biți și filtru de vocabular/trie nu sunt implementate.
+Teste: 84/84 JS.
+
+## Etapa 9: port Rust pentru `tabular.js` și `thinking.js`
+`rust/src/tabular.rs` (train, score, probs cu softmax și temperatură, sample cu același PRNG pe 32 de biți, generate) și `rust/src/thinking.rs` (DFS cu backtrack și retry cu T, regulile `max_run`, `no_cycle`, `forbid`, `max_word_len`, `min_len` și `math_expr` care apelează `evaluate` din `rust/src/mathctx.rs`). Scenarii în `rust/src/tt_cases.rs` (`aimodel tt`). Rulare: `node bench/compare_rust_tt.mjs`.
+- Rezultat: **170 linii, 0 diferențe**: generare pe `he`/`hell`/`hello w`/`wor` (text, oprire, scor, poziție, variantă per pas), procente la T=0.05/0.15/1.2 (9 zecimale), 7 eșantioane cu seed, 11 scenarii de gândire cu tot trace-ul (propuneri cu verdict și regulă, backtrack, retry, accept_eos, status, T final, număr de expansiuni).
+- Limite: comparația e pe scenarii fixe; `exp` din Rust și `Math.exp` din JS pot diferi în ultima zecimală, deci scorurile se compară la 9 zecimale, nu bit cu bit; regulile din Rust sunt un `enum` (nu se încarcă din JSON ca în JS).
+
+## Etapa 10: învățare din feedback (`src/morph.js`) și demo live (`index.html`)
+**Morfologie din feedback uman**: `MorphLM` compune rădăcină + sufix; logit = pondere pe (ultima literă a rădăcinii) + pondere pe (rădăcină); `accept` / `reject` = gradient de politică cu recompensă +1/-1, `fix` = gradient de entropie încrucișată spre sufixul corect; fiecare feedback întoarce lista de actualizări (tabelă, cheie, sufix, delta). Modelul nu conține nicio formă validă; „profesorul" e o funcție în afara lui (în teste: `abil` nu merge la rădăcini terminate în `b`/`m`, o regulă de jucărie, nu morfologie reală a limbii).
+- Experiment (5 rădăcini, 3 sufixe, 20 pași de feedback, seed 5): masa de probabilitate pe forme valide la rădăcinile învățate 0.867 -> 0.991; la 4 rădăcini noi (nevăzute) 0.833 -> 0.948. Pe 8 seed-uri: 0.971-0.988 / 0.913-0.949, iar nicio rădăcină învățată nu pierde mai mult de 0.01 la un pas, deci nu uită.
+- Atenție: la pasul 3 masa e identică cu pasul 0 (primele 3 rădăcini erau deja valide pentru toate sufixele), deci „retenția de la pasul 3" e trivială; testul verifică în schimb că nicio etapă nu scade masa cu mai mult de 0.01.
+- `reject` lovește doar ramura vinovată: o rădăcină cu altă literă finală rămâne neschimbată, una nouă cu aceeași literă finală moștenește penalizarea (transferul). Export/import de stare pentru `localStorage`.
+**Demo live** (`index.html`, fără build, doar module ES și `fetch` relativ; trebuie servit prin http, nu deschis ca `file://`): model pe litere cu procente și temperatură, model pe cuvinte cu subiect și atenție moale, laborator de feedback (`👍` / `👎` / `✏️`, stare în `localStorage`, export/import JSON) și inspector cu trace-ul ultimului pas. `.nojekyll` inclus. Verificat local cu un server static și captură headless. Nepublicat nicăieri.
+Teste: 91/91.
+
+## Etapa 11: sabloane cu masca (`src/template_index.js`, `corpus/words.json`)
+`TemplateIndex`: `far%%%%%` / `Fr%%%%` (fara diferenta de majuscule, lungimea conta) filtreaza lexiconul pe schelet, cu masca de biti pentru litere obligatorii (`has`) si interzise (`forbid`). Pe sabloane fara potrivire sau cu masti care nu au cuvinte cunoscute, formeaza cuvinte noi prin beam search constrans: litera fixa e fortata, `%` ia litere din alfabet cu scorul modelului pe litere, rescorat si inapoi (`tabular.js` antrenat pe cuvinte inversate); atentia moale (probabilitate minima) face ca sablonul sa nu duca niciodata la fundatura. Rezultatele se ordoneaza: lexicon inainte de generat, frecventa, scor inainte+inapoi, alfabetic.
+- Invata si forme gresite (`learn("farewel")` intra in lexicon si in model fara validare, iar scorul ei creste). Tabelul de corectii (`correct(gresit, corect)`): forma gresita nu mai antreneaza modelul (scorul scade), cea corecta e intarita, iar corectia se aplica si pe cuvintele generate; export/import de stare.
+- Metrica pe lexiconul de 55 de cuvinte (prefix de 2 litere + literele din interior ca masca): top-1 = cuvantul corect in 54/55 cazuri, 1.05 candidati ramasi dupa masca in medie. Nemasurat: lexicon de 500-2000 de cuvinte, viteza.
+- Limite: lexicon mic si cu cuvinte engleze/romanesti amestecate; doar litere a-z; formele noi sunt plauzibile ca litere, nu verificate ca sens.

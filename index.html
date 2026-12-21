@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logical Tables: laborator interactiv</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#141414;color:#eee;margin:0}
+header{background:#2a2110;border-bottom:1px solid #5a4a20;padding:10px 16px;font-size:14px}
+main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(300px,1fr);gap:14px;padding:14px}
+section{background:#1c1c1c;border:1px solid #333;border-radius:8px;padding:12px}
+h2{font-size:15px;margin:0 0 8px}
+input,select,button{background:#262626;color:#eee;border:1px solid #444;border-radius:5px;padding:5px 8px;font:inherit}
+button{cursor:pointer}button:hover{background:#333}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.out{background:#101010;border-radius:5px;padding:8px;min-height:1.4em;font-family:ui-monospace,monospace;font-size:13px}
+.bar{display:flex;align-items:center;gap:6px;font-size:12px;font-family:ui-monospace,monospace}
+.bar i{display:block;height:10px;background:#4a90e2;border-radius:2px}
+pre{background:#101010;border-radius:5px;padding:8px;max-height:260px;overflow:auto;font-size:11px;margin:6px 0 0}
+small{color:#999}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><b>Experimental lookup-table demo</b>: nu este un LLM general. Poate da <code>no_context</code> sau fraze rupte. Tot ce vezi vine din tabele de numaratori si scoruri, cu trace vizibil.</header>
+<main>
+<div>
+<section><h2>1. Model pe litere (n-gram 1-3, 5 variante) + procente</h2>
+<div class="row"><input id="lp" value="he" size="10"> T <input id="lt" type="range" min="0.05" max="1.5" step="0.05" value="0.15"> <b id="ltv">0.15</b> <button id="lgo">Genereaza</button></div>
+<div class="out" id="lout"></div><div id="lbars"></div></section>
+<section style="margin-top:14px"><h2>2. Model pe cuvinte + context (subiect)</h2>
+<div class="row"><select id="wc"></select> prefix <input id="wp" value="este" size="8"> atentie moale <select id="ws"><option value="off">oprita</option><option value="0.1" selected>0.1</option><option value="0">taiere dura</option></select> <button id="wgo">Genereaza</button></div>
+<div class="out" id="wout"></div></section>
+<section style="margin-top:14px"><h2>3. Tu inveti modelul: radacina + sufix (accept / reject / fix)</h2>
+<div class="row"><select id="mr"></select> <button id="mp">Propune forma</button> <span class="out" id="mf" style="min-height:0">-</span></div>
+<div class="row"><button id="ma">👍 bun</button> <button id="mj">👎 aberant</button> <select id="mx"></select> <button id="mfix">✏️ corecteaza</button></div>
+<div id="mbars"></div>
+<div class="row"><button id="mex">Export JSON</button> <button id="mim">Import JSON</button> <button id="mre">Reset</button> <small>starea se pastreaza in localStorage</small></div>
+<textarea id="mjs" rows="3" style="width:100%;display:none;background:#101010;color:#eee"></textarea></section>
+</div>
+<section><h2>Inspector (ultimul pas)</h2><pre id="insp">Apasa un buton.</pre></section>
+</main>
+<script type="module">
+import { TabularLM, DEMO_CORPUS, EOS } from "./src/tabular.js";
+import { WordLM } from "./src/word_tabular.js";
+import { MorphLM } from "./src/morph.js";
+const $ = (i) => document.getElementById(i), show = (o) => ($("insp").textContent = JSON.stringify(o, null, 1));
+const bars = (el, items) => ($(el).innerHTML = items.map(([n, p]) => `<div class="bar"><span style="width:70px">${n}</span><i style="width:${Math.round(p * 220)}px"></i>${(p * 100).toFixed(1)}%</div>`).join(""));
+
+// 1. litere
+const lm = new TabularLM().train(DEMO_CORPUS);
+$("lt").oninput = () => ($("ltv").textContent = $("lt").value);
+$("lgo").onclick = () => {
+  try {
+    const T = +$("lt").value, g = lm.generate($("lp").value), ids = [...$("lp").value].map((c) => lm._enc(c)); let pos = 0; for (const i of ids) pos = lm._adv(pos, i);
+    $("lout").textContent = g.text + "  [oprire: " + g.stop + "]";
+    const ps = lm.probs(ids, pos, T).slice(0, 5); bars("lbars", ps.map((p) => [p.symbol === "<eos>" ? "EOS" : JSON.stringify(p.symbol), p.prob]));
+    show({ model: "litere", prefix: $("lp").value, T, urmatoarea_litera: ps.map((p) => ({ simbol: p.symbol, prob: +p.prob.toFixed(4) })), pasi: g.steps.map((s) => ({ simbol: s.symbol, scor: +s.score.toFixed(3), varianta: s.variant, tabele: s.parts.map((p) => `o${p.order}:${p.contrib.toFixed(2)}`) })) });
+  } catch (e) { $("lout").textContent = "eroare: " + e.message; }
+};
+
+// 2. cuvinte
+const items = await (await fetch("./corpus/defs.json")).json();
+$("wc").innerHTML = [...new Set(items.map((x) => x.ctx))].map((c) => `<option>${c}</option>`).join("");
+$("wgo").onclick = () => {
+  try {
+    const s = $("ws").value, wm = new WordLM({ soft: s === "off" ? null : Number(s) }).train(items), g = wm.generate($("wp").value, $("wc").value);
+    $("wout").textContent = g.text + "  [oprire: " + g.stop + "]";
+    show({ model: "cuvinte", ctx: $("wc").value, pasi: g.steps.map((x) => ({ cuvant: x.word, scor: +x.score.toFixed(3), atentie: x.a, tabele_de_acord: x.ordersMatched, nivel: x.maxLevel, parts: x.parts.map((p) => `${p.table}:${p.contrib.toFixed(2)}`) })) });
+  } catch (e) { $("wout").textContent = "eroare: " + e.message; }
+};
+
+// 3. feedback uman
+const SUF = ["abil", "ator", "are"], ROOTS = ["lucr", "manc", "cant", "plimb", "dorm", "cumb", "corm", "cit", "ofer"], KEY = "logical-tables-morph-v1";
+const mm = new MorphLM({ suffixes: SUF });
+try { const s = localStorage.getItem(KEY); if (s) mm.importState(JSON.parse(s)); } catch {}
+const save = () => localStorage.setItem(KEY, JSON.stringify(mm.exportState()));
+$("mr").innerHTML = ROOTS.map((r) => `<option>${r}</option>`).join(""); $("mx").innerHTML = SUF.map((s) => `<option>${s}</option>`).join("");
+let cur = null;
+const draw = () => bars("mbars", SUF.map((s, i) => [$("mr").value + s, mm.probs($("mr").value)[i]]));
+$("mr").onchange = draw;
+$("mp").onclick = () => { cur = mm.propose($("mr").value, Math.random); $("mf").textContent = cur.form; draw(); show({ propunere: cur.form, probabilitati: Object.fromEntries(SUF.map((s, i) => [s, +cur.probs[i].toFixed(4)])) }); };
+const fb = (kind, correct) => { if (!cur) return; const u = mm.feedback(cur.root, cur.suffix, kind, correct); save(); draw(); show({ feedback: kind, forma: cur.form, corect: correct ?? null, actualizari: u.map((x) => ({ tabela: x.table, cheie: x.key, sufix: x.suffix, delta: +x.delta.toFixed(3) })) }); };
+$("ma").onclick = () => fb("accept"); $("mj").onclick = () => fb("reject"); $("mfix").onclick = () => fb("fix", $("mx").value);
+$("mex").onclick = () => { $("mjs").style.display = "block"; $("mjs").value = JSON.stringify(mm.exportState()); };
+$("mim").onclick = () => { if ($("mjs").style.display === "none") { $("mjs").style.display = "block"; return; } try { mm.importState(JSON.parse($("mjs").value)); save(); draw(); } catch (e) { alert("import esuat: " + e.message); } };
+$("mre").onclick = () => { localStorage.removeItem(KEY); mm.feat.clear(); mm.root.clear(); draw(); };
+draw(); $("lgo").click(); $("wgo").click();
+</script></body></html>
