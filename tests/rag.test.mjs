@@ -51,3 +51,32 @@ test("rag: determinism, add() la runtime face un pasaj gasibil, scor pe acoperir
   const a = answer(mine, "what is a zebra"); assert.equal(a.status, "ok"); assert.equal(a.sources[0].id, "zebra"); assert.match(a.text, /stripes/);
   assert.equal(idx.search("cpu football match").hits.length, 0);
 });
+
+import { cleanSnippet, webDocs, answerFromWeb } from "../src/rag.js";
+const WIKI = [ // shape of a real /api/search answer (Wikipedia snippets are cut at ~160 chars)
+  { title: "Central processing unit", url: "https://en.wikipedia.org/wiki/Central_processing_unit", snippet: "A central processing unit (CPU), also known as a central processor , main processor , or simply processor , is the primary processor in a computer. Its electronic" },
+  { title: "Neural processing unit", url: "https://en.wikipedia.org/wiki/Neural_processing_unit", snippet: "standalone unit , a part of a central processing unit (CPU), or a part of a graphics processing unit (GPU). An early use of the term neural processing unit (NPU)" },
+  { title: "Emotion Engine", url: "https://en.wikipedia.org/wiki/Emotion_Engine", snippet: "The Emotion Engine is a central processing unit developed and manufactured by Sony Computer Entertainment and Toshiba for use in the PlayStation 2 video" },
+];
+
+test("rag web: cleanSnippet pastreaza doar propozitii complete (taie inceputul la mijloc si coada taiata)", () => {
+  assert.equal(cleanSnippet(WIKI[0].snippet), "A central processing unit CPU, also known as a central processor, main processor, or simply processor, is the primary processor in a computer.");
+  assert.equal(cleanSnippet(WIKI[1].snippet), ""); // starts mid-sentence, ends cut: nothing complete is left that is safe to quote
+  assert.equal(cleanSnippet("Fragment only"), "");
+  assert.equal(webDocs(WIKI, "wiki").length, 1);
+});
+
+test("rag web: raspunsul vine din rezultatele web, cu sursa, adresa si originea 'web'; nu intra in indexul local", () => {
+  const before = idx.docs.length, a = answerFromWeb("what is a central processing unit", WIKI, { source: "wiki" });
+  assert.equal(a.status, "ok"); assert.equal(a.origin, "web"); assert.equal(a.sources[0].origin, "wiki"); assert.match(a.sources[0].url, /^https:\/\/en\.wikipedia\.org\//);
+  assert.match(a.text, /primary processor in a computer/);
+  const src = a.sources.map((s) => tokens(s.sentence).join(" ")).join(" | "), out = tokens(a.text);
+  for (let i = 0; i + 2 < out.length; i++) assert.ok(src.includes(out.slice(i, i + 3).join(" ")));
+  assert.equal(idx.docs.length, before, "web docs must stay temporary");
+});
+
+test("rag web: rezultate irelevante sau fara propozitii complete => no_answer", () => {
+  assert.equal(answerFromWeb("who won the football match", WIKI).status, "no_answer");
+  assert.equal(answerFromWeb("anything", [{ title: "x", url: "", snippet: "cut off here" }]).status, "no_answer");
+  assert.equal(answerFromWeb("anything", []).status, "no_answer");
+});

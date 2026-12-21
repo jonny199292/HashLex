@@ -48,7 +48,7 @@ small{color:#999}
 <div class="out" id="schoollog">A stage unlocks when the one below has enough items. An item is accepted only if its parts were learned first (a syllable needs known letters, a word needs known syllables, a sentence needs known words). Chat learns new words only after stage 3 is open; use Skip school to try everything at once.</div></section>
 <section style="grid-column:1/-1"><h2>5. Chat: talk to the model (it learns from your words)</h2>
 <div id="chatlog" class="out" style="height:200px;overflow:auto"></div>
-<div class="row"><input id="ci" size="48" placeholder="type here, e.g. what is cpu, search python, reddit ue5"> <button id="cs">Send</button> <label><input type="checkbox" id="rag" checked> use documents (RAG)</label> <button id="cweb">Search web</button> <button id="cred">Search Reddit</button> <small>new words go to quarantine (map below); accept or reject them there</small></div></section>
+<div class="row"><input id="ci" size="48" placeholder="type here, e.g. what is cpu, search python, reddit ue5"> <button id="cs">Send</button> <label><input type="checkbox" id="rag" checked> use documents (RAG)</label> <label title="Sends your question to Wikipedia through the server, only when no local document answers"><input type="checkbox" id="webfb"> ask the web when no document answers</label> <button id="cweb">Search web</button> <button id="cred">Search Reddit</button> <small>new words go to quarantine (map below); accept or reject them there</small></div></section>
 <section style="grid-column:1/-1"><h2>6. Map of table neurons + inner voice (quarantine)</h2>
 <div class="row"><button id="nacc">Accept node</button> <button id="nrej">Reject node</button> <button id="nres">Reset</button> <small id="srv"></small> <button id="idlenow">Run inner voice now</button> <label><input type="checkbox" id="idle" checked> auto (every 4 s)</label> <label><input type="checkbox" id="glow" checked> Tree Glow <small>(off = diagnostic: flat, max contrast, state names)</small></label> <small id="nsel">click a node to select it</small></div>
 <div style="display:grid;grid-template-columns:minmax(300px,2fr) minmax(260px,1fr);gap:12px">
@@ -65,7 +65,7 @@ import { TemplateIndex } from "./src/template_index.js";
 import { NeuronStore, innerLoop, CFG, resonanceOf } from "./src/inner_loop.js";
 import { voteCandidate, votesText } from "./src/morphology.js";
 import { Curriculum, STAGES, ALPHABET } from "./src/curriculum.js";
-import { DocIndex, answer as ragAnswer } from "./src/rag.js";
+import { DocIndex, answer as ragAnswer, answerFromWeb, contentStems } from "./src/rag.js";
 import { drawChristmasTreeMap, COLORS } from "./src/treemap.js";
 const $ = (i) => document.getElementById(i), show = (o) => ($("insp").textContent = JSON.stringify(ren(o), null, 1)),
   KEYS = { pasi: "steps", cuvant: "word", scor: "score", atentie: "attention", tabele_de_acord: "tables_matched", nivel: "level", urmatoarea_litera: "next_letter", simbol: "symbol", varianta: "variant", tabele: "tables", propunere: "proposal", probabilitati: "probabilities", forma: "form", corect: "correct", actualizari: "updates", tabela: "table", cheie: "key", sufix: "suffix" },
@@ -275,19 +275,27 @@ function saySearch(resp) {
   }
   logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight;
 }
-async function doSearch(query, source = "web") {
+const looksLikeQuestion = (t) => /\?\s*$/.test(t) || /^\s*(what|who|whom|how|why|when|where|which|do|does|did|is|are|can|could|tell|explain|show|describe)\b/i.test(t);
+function showWebAnswer(a) {
+  if (a.status !== "ok") { say("bot", "I got results but no complete sentence that answers the question, so I will not guess."); return; }
+  const up = (a.text[0].toUpperCase() + a.text.slice(1)).replace(/([.?!]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
+  say("bot", up + " " + a.cited.map((n) => "[" + n + "]").join(""));
+  const d = document.createElement("div"); d.className = "msg note"; d.appendChild(document.createTextNode("web sources (not verified, temporary): "));
+  for (const s of a.sources) { const link = document.createElement("a"); link.textContent = "[" + s.n + "] " + s.title; link.style.color = "#8cf"; if (/^https?:\/\//i.test(s.url)) { link.href = s.url; link.target = "_blank"; link.rel = "noopener noreferrer"; } d.appendChild(link); d.appendChild(document.createTextNode(" (match " + Math.round(s.coverage * 100) + "%) ")); }
+  const b = document.createElement("button"); b.textContent = "Remember this (to quarantine)"; b.style.marginLeft = "8px";
+  b.onclick = () => { const toks = enc(a.text); if (school.open("words")) send(a.text); if (toks.length >= 2 && school.open("sentences")) { userItems.push(toks); wmDirty = true; localStorage.setItem("logical-tables-chat-v1", JSON.stringify(userItems)); } b.disabled = true; b.textContent = "remembered"; };
+  d.appendChild(b); logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight;
+  show({ rag: { origin: "web", mode: a.mode, question_stems: a.trace.query, sources: a.sources.map((s) => ({ n: s.n, title: s.title, url: s.url, score: s.score, coverage: s.coverage, sentence: s.sentence })) } });
+}
+async function doSearch(query, source = "web", { echo = true } = {}) {
   const q = String(query ?? "").trim(); if (!q) return;
-  say("me", `[${source} search] ${q}`);
+  if (echo) say("me", `[${source} search] ${q}`);
   if (!serverOn) { say("bot", "web search needs server.js running (node server.js). Static files cannot scrape DuckDuckGo or Reddit directly."); return; }
   try {
-    const r = await fetch("/api/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, source }) });
+    const r = await fetch("/api/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, source, learn: false }) });
     const data = await r.json();
     saySearch(data);
-    if (data.ok && Array.isArray(data.facts) && data.facts.length) {
-      const learn = school.open("words");
-      if (learn) send(data.facts.map((f) => f.join(" ")).join(" "));
-      if (school.open("sentences")) { for (const f of data.facts) userItems.push(f); wmDirty = true; localStorage.setItem("logical-tables-chat-v1", JSON.stringify(userItems)); }
-    }
+    if (data.ok) showWebAnswer(answerFromWeb(q, data.results, { source: data.source }));
   } catch (e) { say("bot", "search error: " + e.message); }
 }
 function chat(text) {
@@ -298,6 +306,7 @@ function chat(text) {
   if (wikiMatch) { doSearch(wikiMatch[1], "wiki"); return; }
   const wmMatch = text.trim().match(/^(?:search\s+web|search|google|web)\s+(.+)$/i);
   if (wmMatch) { doSearch(wmMatch[1], "web"); return; }
+  if ($("webfb").checked && serverOn && docIdx && looksLikeQuestion(text) && contentStems(text).length && ragAnswer(docIdx, toks.join(" ")).status !== "ok") { say("me", text); doSearch(text, "wiki", { echo: false }); return; } // opt-in: no local document answers, ask Wikipedia through the server
   say("me", text); const learn = school.open("words"); if (learn) send(text);
   let r = reply(toks, learn); if (!learn) r += " (I am still at school stage " + school.stage() + ", so I am not learning new words yet. Use the School panel.)"; say("bot", r);
   if (lastRag) { const d = document.createElement("div"); d.className = "msg note"; d.textContent = "sources: " + lastRag.sources.map((s) => "[" + s.n + "] " + s.title + " (match " + Math.round(s.coverage * 100) + "%)").join(" · ") + " · " + lastRag.mode; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; show({ rag: { question_stems: lastRag.trace.query, mode: lastRag.mode, sources: lastRag.sources.map((s) => ({ n: s.n, id: s.id, score: s.score, coverage: s.coverage, sentence: s.sentence })) } }); }
@@ -377,5 +386,6 @@ if (location.hash === "#record") {
 }
 if (location.hash === "#map-demo") { school.skip(LEX, SEEDS); renderSchool(); for (const m of ["hey", "how are you today?", "what is cpu", "who are you", "the farmer is a gardner of winters", "tell me about the farmer", "xqzvj planter", "thanks", "hey", "how are you"]) chat(m); store.accept("gardner"); sel = "gardner"; flash.set("gardner", performance.now() + 4000); }
 if (location.hash === "#rag-demo") { school.skip(LEX, SEEDS); renderSchool(); for (const m of ["what does the cpu do", "why do I need a backup", "how does a router work", "who won the football match", "hey"]) chat(m); }
+if (location.hash === "#web-demo") (async () => { school.skip(LEX, SEEDS); renderSchool(); await pollServer(); chat("what is a central processing unit"); doSearch("central processing unit", "wiki"); })();
 draw(); $("lgo").click(); $("wgo").click();
 </script></body></html>

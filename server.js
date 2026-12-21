@@ -71,7 +71,7 @@ http.createServer(async (req, res) => {
         : source === "ddg" ? await searchDuckDuckGo(q, { maxResults: 5 })
         : await searchAuto(q, { maxResults: 5 });
       const facts = resp.ok ? extractFacts(resp.results, { maxFacts: 3, maxWords: 22 }) : [];
-      const learned = facts.length ? say(facts.map((f) => f.join(" ")).join(" ")) : null;
+      const learned = b.learn === true && facts.length ? say(facts.map((f) => f.join(" ")).join(" ")) : null;
       return json(res, 200, { ...resp, summary: summarizeResults(resp), facts, added: learned?.added ?? [] });
     }
     if ((p === "/api/accept" || p === "/api/reject") && req.method === "POST") {
