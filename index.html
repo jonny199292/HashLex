@@ -44,7 +44,7 @@ small{color:#999}
 <div id="chatlog" class="out" style="height:200px;overflow:auto"></div>
 <div class="row"><input id="ci" size="60" placeholder="type here, e.g. what is cpu"> <button id="cs">Send</button> <small>new words go to quarantine (map below); accept or reject them there</small></div></section>
 <section style="grid-column:1/-1"><h2>6. Map of table neurons + inner voice (quarantine)</h2>
-<div class="row"><button id="nacc">Accept node</button> <button id="nrej">Reject node</button> <button id="nres">Reset</button> <label><input type="checkbox" id="glow" checked> Tree Glow <small>(off = diagnostic: flat, max contrast, state names)</small></label> <small id="nsel">click a node to select it</small></div>
+<div class="row"><button id="nacc">Accept node</button> <button id="nrej">Reject node</button> <button id="nres">Reset</button> <button id="idlenow">Run inner voice now</button> <label><input type="checkbox" id="idle" checked> auto (every 4 s)</label> <label><input type="checkbox" id="glow" checked> Tree Glow <small>(off = diagnostic: flat, max contrast, state names)</small></label> <small id="nsel">click a node to select it</small></div>
 <div style="display:grid;grid-template-columns:minmax(300px,2fr) minmax(260px,1fr);gap:12px">
 <div><canvas id="cv" width="640" height="320" style="width:100%;background:#0d0d0d;border-radius:6px"></canvas>
 <canvas id="cc" width="640" height="90" style="width:100%;background:#0d0d0d;border-radius:6px;margin-top:6px"></canvas>
@@ -136,31 +136,68 @@ function send(text) {
   for (const x of r) lines.push(`  [trial ${x.trial}] "${x.key}" parse:${x.parse_ok ? "OK" : "FAIL"} res:${x.resonance} nov:${x.novelty} fit:${x.fitness} -> ${x.action} (w=${x.w_eff})${x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""}`);
   $("nj").textContent = lines.join("\n") + "\n\n" + $("nj").textContent.slice(0, 3000); saveN();
 }
+// idle inner voice: a browser timer, no server needed. Runs a few trial ticks on unverified words while the tab is open.
+let idleN = 0;
+function idleTick(force) {
+  const pend = [...store.nodes.values()].some((n) => n.trust !== "verified");
+  if (!pend) return; if (!force && (store.dialectShare(KNOWN.size) >= CFG.budget || store.nodes.size > 150)) return; // budget full: no new variants
+  const prev = new Map([...store.nodes].map(([k, n]) => [k, n.trust])), r = innerLoop(store, ti); if (!r.length) return;
+  for (const x of r) { info.set(x.key, { ...info.get(x.key), parse_ok: !!x.parse_ok, resonance: x.resonance, fitness: x.fitness, loop: x.variant?.loop ? 1 : 0, turn: store.now }); if (x.variant && !x.variant.loop) store.touch(x.key, x.variant.word); }
+  store.prune(); for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now());
+  flashAt = performance.now(); flashNow = store.now; idleN++;
+  const lines = ["[idle tick " + idleN + "] inner voice, no user input"]; for (const x of r) lines.push('  [trial ' + x.trial + '] "' + x.key + '" res:' + x.resonance + " fit:" + x.fitness + " -> " + x.action + " (w=" + x.w_eff + ")" + (x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""));
+  $("nj").textContent = lines.join("\n") + "\n\n" + $("nj").textContent.slice(0, 3000); saveN();
+}
+setInterval(() => { if ($("idle").checked && !document.hidden) idleTick(false); }, 4000);
+$("idlenow").onclick = () => idleTick(true);
 $("cv").onclick = (e) => { const b = $("cv").getBoundingClientRect(), x = (e.clientX - b.left) * MW / b.width, y = (e.clientY - b.top) * MH / b.height; sel = null; let best = 20; for (const [k, p] of pos) if (store.nodes.has(k)) { const d = Math.hypot(p.x - x, p.y - y); if (d < best) { best = d; sel = k; } } $("nsel").textContent = sel ? "selected: " + sel : "no node"; };
 $("nacc").onclick = () => { if (sel && store.accept(sel)) { flash.set(sel, performance.now()); saveN(); } }; $("nrej").onclick = () => { if (sel) { store.reject(sel); saveN(); } };
 $("nres").onclick = () => { store = new NeuronStore(); hist = []; pos.clear(); sel = null; localStorage.removeItem(NK); $("nj").textContent = ""; };
 requestAnimationFrame(drawMap);
 // chat: the model answers from its tables and learns from what you type
-const SEED = ["hello friend , i am a small table model .", "i learn new words from you .", "tell me a sentence and i will remember it .", "my words come from count tables and scores .", "new words wait in quarantine until you accept them .", "ask me what a cpu is and i will answer .", "i can be wrong , so please correct me ."];
+const CONV = {
+  greet: ["hello friend , nice to meet you .", "hi there , i am a small table model .", "hey , good to see you .", "hello , tell me a sentence and i will remember it ."],
+  how: ["i am fine , thank you for asking .", "i am a table model , so i am always counting .", "i am doing well , and you ?", "i feel like a lookup table today , full of numbers ."],
+  thanks: ["you are welcome , friend .", "no problem , i like to learn new words .", "glad i could help ."],
+  bye: ["goodbye friend , come back soon .", "see you later , i will keep your words in my tables .", "bye , it was nice to talk ."],
+  who: ["i am a small table model that learns from you .", "my name is hashlex , and i answer from count tables .", "i am a tiny language model made of lookup tables ."],
+  help: ["ask me what a cpu is , or teach me a sentence .", "you can teach me words in the school panel .", "type a sentence with new words and i will quarantine them until you accept them ."],
+  default: ["i am not sure what that means , can you say it another way ?", "tell me a sentence with that word and i will remember it .", "i am still small , so teach me more words ."],
+};
+const SEED = Object.values(CONV).flat();
+for (const w of SEED.join(" ").split(" ")) if (/^[a-z]+$/.test(w)) KNOWN.add(w); // words the model itself speaks are base lexicon
 const userItems = [], enc = (t) => (t.toLowerCase().match(/[a-z]+/g) ?? []);
 const DEFSUBJ = new Set(items.map((x) => x.ctx.split(":")[1]));
 const logEl = $("chatlog"), say = (who, txt) => { const d = document.createElement("div"); d.className = "msg " + who; d.textContent = (who === "me" ? "you: " : "model: ") + txt; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; };
+const STOP = new Set("the and but for with that this are was you your our not can will have has its from into about what who how why when where there here then than they them his her she him".split(" "));
+const INTENTS = [["bye", (t) => t.some((w) => ["bye", "goodbye", "later"].includes(w))], ["thanks", (t) => t.some((w) => w.startsWith("thank"))], ["how", (t) => t.includes("how")],
+  ["who", (t) => t.includes("who") || t.includes("name") || (t.includes("what") && t.includes("you"))], ["help", (t) => t.includes("help") || (t.includes("what") && t.includes("can"))], ["greet", (t) => t.some((w) => ["hello", "hi", "hey"].includes(w))]];
+const said = new Map();
+const clean = (s) => s.replace(/ ([,.?])/g, "$1");
+const okSentence = (ws) => ws.every((w) => KNOWN.has(w) || store.nodes.has(w)); // forgotten when its quarantined word expires or is rejected
 function buildWM() {
-  const ok = (ws) => ws.every((w) => KNOWN.has(w) || store.nodes.has(w)); // a sentence is forgotten when its quarantined word expires or is rejected
-  const chat = [...SEED, ...userItems.filter(ok).map((ws) => ws.join(" ") + " .")].map((t) => ({ ctx: "chat", text: t }));
-  return new WordLM({ soft: 0.1 }).train([...items, ...chat]);
+  const chat = Object.entries(CONV).flatMap(([ctx, l]) => l.map((text) => ({ ctx: "chat:" + ctx, text }))), topics = [];
+  for (const ws of userItems.filter(okSentence)) for (const w of new Set(ws.filter((x) => x.length >= 3 && !STOP.has(x)))) topics.push({ ctx: "topic:" + w, text: ws.join(" ") + " ." });
+  return new WordLM({ soft: 0.1 }).train([...items, ...chat, ...topics]);
 }
-function reply(toks) {
+function reply(toks, learn = true) {
   const wm = buildWM(), subj = toks.find((w) => DEFSUBJ.has(w));
-  if (subj) { const g = wm.generate("is", "definition:" + subj); return subj + " " + g.text.replace(/ \.$/, "") + "."; }
-  const known = toks.filter((w) => wm.w2id.has(w));
-  for (const p of [...known].reverse().concat(["hello", "i"])) { try { const g = wm.generate(p, "chat"); if (g.steps.length) return g.text.replace(/ \.$/, "") + "."; } catch {} }
-  return "I do not know these words yet. They are in quarantine on the map: click a node and press Accept, or keep talking and I will learn them.";
+  if (subj) { const g = wm.generate("is", "definition:" + subj); return subj + " " + clean(g.text); }
+  for (const w of [...toks].reverse()) { // recall what people taught it about this word
+    if (!wm.c2id.has("topic:" + w)) continue; const s = [...userItems].reverse().filter(okSentence).find((ws) => ws.includes(w)); if (!s) continue;
+    try { return clean(wm.generate(s[0], "topic:" + w).text); } catch {}
+  }
+  const intent = (INTENTS.find(([, f]) => f(toks)) ?? ["default"])[0], unknown = toks.filter((w) => !wm.w2id.has(w) && !KNOWN.has(w));
+  const sents = CONV[intent], k = said.get(intent) ?? 0; said.set(intent, k + 1); let out = "";
+  try { out = clean(wm.generate(sents[k % sents.length].split(" ").slice(0, 3).join(" "), "chat:" + intent).text); } catch {}
+  if (intent === "default" && unknown.length && learn && toks.length >= 2) out = "ok , i noted " + unknown.slice(0, 3).join(" , ") + " . they wait in quarantine until you accept them on the map .";
+  else if (intent === "default" && unknown.length) out = "i do not know " + unknown.slice(0, 3).join(", ") + " yet . tell me a sentence with " + (unknown.length > 1 ? "them" : "it") + " and i will remember it .";
+  return clean(out || "i am still small , so teach me more words .");
 }
 function chat(text) {
   const toks = enc(text); if (!toks.length) return;
   say("me", text); const learn = school.open("words"); if (learn) send(text);
-  let r = reply(toks); if (!learn) r += " (I am still at school stage " + school.stage() + ", so I am not learning new words yet. Use the School panel.)"; say("bot", r);
+  let r = reply(toks, learn); if (!learn) r += " (I am still at school stage " + school.stage() + ", so I am not learning new words yet. Use the School panel.)"; say("bot", r);
   if (toks.length >= 2 && school.open("sentences")) userItems.push(toks);
   localStorage.setItem("logical-tables-chat-v1", JSON.stringify(userItems));
 }
@@ -168,6 +205,7 @@ try { for (const t of JSON.parse(localStorage.getItem("logical-tables-chat-v1") 
 // school: letters -> syllables -> words -> sentences (see src/curriculum.js)
 const SEEDS = SEED.map((s) => enc(s).join(" ")), SK = "logical-tables-school-v1", school = new Curriculum(), sl = $("schoollog");
 try { school.importState(JSON.parse(localStorage.getItem(SK) || "null")); } catch {}
+if (!localStorage.getItem(SK)) school.skip(LEX, SEEDS); // new visitors start with the base school done; Reset school replays it
 const learnWord = (w) => { if (!KNOWN.has(w)) { store._node(w, "quarantine", null); store.accept(w); KNOWN.add(w); flash.set(w, performance.now()); } };
 const renderSchool = () => {
   $("schoolbars").innerHTML = STAGES.map((s, i) => { const open = school.open(s), n = school.count(s), need = isFinite(school.need(s)) ? school.need(s) : null;
@@ -195,6 +233,6 @@ $("snrest").onclick = () => { const s = JSON.parse(localStorage.getItem(SNK) || 
 renderSchool();
 $("cs").onclick = () => { chat($("ci").value); $("ci").value = ""; }; $("ci").onkeydown = (e) => { if (e.key === "Enter") $("cs").click(); };
 say("bot", "Hi! Talk to me in English. Try: what is cpu, or teach me a sentence with new words (they go to quarantine on the map).");
-if (location.hash === "#map-demo") { school.skip(LEX, SEEDS); renderSchool(); chat("what is cpu"); chat("the farmer is a gardner of winters"); chat("xqzvj farmer planter"); chat("hello gardner"); store.accept("gardner"); sel = "gardner"; flash.set("gardner", performance.now() + 4000); }
+if (location.hash === "#map-demo") { school.skip(LEX, SEEDS); renderSchool(); for (const m of ["hey", "how are you today?", "what is cpu", "who are you", "the farmer is a gardner of winters", "tell me about the farmer", "xqzvj planter", "thanks", "hey", "how are you"]) chat(m); store.accept("gardner"); sel = "gardner"; flash.set("gardner", performance.now() + 4000); }
 draw(); $("lgo").click(); $("wgo").click();
 </script></body></html>
