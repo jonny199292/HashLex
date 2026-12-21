@@ -1,0 +1,4442 @@
+{
+  "version": "0.1.0",
+  "coord_source": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "max_links": 5,
+  "count": 140,
+  "gaussians": [
+    {
+      "id": "ai-gaussian",
+      "label": "AI-Gaussian",
+      "category": "project",
+      "text": "is a standalone JavaScript 3D Gaussian Splatting and SDF AI engine using Mahalanobis retrieval, vec3_math, and live densification/pruning.",
+      "mu": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.34,
+        0.28
+      ],
+      "quat": [
+        0.9558,
+        -0.2772,
+        0.0955,
+        0.0198
+      ],
+      "color": [
+        56,
+        189,
+        248
+      ],
+      "opacity": 0.98,
+      "trust": "verified",
+      "hash40": "b393aa08cd",
+      "links": [
+        {
+          "target": "gaussian-splatting",
+          "rel": "uses",
+          "weight": 0.98
+        },
+        {
+          "target": "sdf",
+          "rel": "uses",
+          "weight": 0.96
+        },
+        {
+          "target": "lfm3-1.7b-hashlex",
+          "rel": "seeded_from",
+          "weight": 0.95
+        },
+        {
+          "target": "hashlex",
+          "rel": "uses",
+          "weight": 0.94
+        }
+      ]
+    },
+    {
+      "id": "gaussian-splatting",
+      "label": "3D Gaussian Splatting",
+      "category": "project",
+      "text": "represents a 3D scene as semi-transparent ellipsoids parameterized by position mu, scale, rotation quaternion, color, and opacity alpha (Kerbl et al., 2023).",
+      "mu": [
+        -0.85,
+        0.55,
+        0.25
+      ],
+      "scale": [
+        0.44,
+        0.24,
+        0.2
+      ],
+      "quat": [
+        0.7252,
+        -0.1571,
+        0.6631,
+        0.0991
+      ],
+      "color": [
+        56,
+        189,
+        248
+      ],
+      "opacity": 0.96,
+      "trust": "verified",
+      "hash40": "c1b6c800df",
+      "links": [
+        {
+          "target": "ai-gaussian",
+          "rel": "part_of",
+          "weight": 0.97
+        },
+        {
+          "target": "sdf",
+          "rel": "related",
+          "weight": 0.92
+        },
+        {
+          "target": "gpu",
+          "rel": "runs_on",
+          "weight": 0.9
+        }
+      ]
+    },
+    {
+      "id": "sdf",
+      "label": "SDF",
+      "category": "project",
+      "text": "is a Signed Distance Field that returns the exact distance to a 3D surface (negative inside, zero on surface, positive outside) and composes smoothly with smin.",
+      "mu": [
+        0.85,
+        0.45,
+        -0.25
+      ],
+      "scale": [
+        0.4,
+        0.3,
+        0.24
+      ],
+      "quat": [
+        -0.4151,
+        0.082,
+        0.9029,
+        -0.0757
+      ],
+      "color": [
+        56,
+        189,
+        248
+      ],
+      "opacity": 0.96,
+      "trust": "verified",
+      "hash40": "195cde407c",
+      "links": [
+        {
+          "target": "ai-gaussian",
+          "rel": "part_of",
+          "weight": 0.96
+        },
+        {
+          "target": "gaussian-splatting",
+          "rel": "related",
+          "weight": 0.92
+        }
+      ]
+    },
+    {
+      "id": "lfm3-1.7b-hashlex",
+      "label": "LFM3-1.7B-HashLex",
+      "category": "project",
+      "text": "is the 22-layer adapted copy of LiquidAI/LFM3-1.7B (pruned original layers 18 and 20) running on an AMD Radeon RX 9070 XT GPU.",
+      "mu": [
+        0.15,
+        -0.85,
+        0.65
+      ],
+      "scale": [
+        0.42,
+        0.28,
+        0.22
+      ],
+      "quat": [
+        0.1245,
+        -0.0238,
+        0.9916,
+        0.0247
+      ],
+      "color": [
+        56,
+        189,
+        248
+      ],
+      "opacity": 0.97,
+      "trust": "verified",
+      "hash40": "48dc506924",
+      "links": [
+        {
+          "target": "hashlex",
+          "rel": "uses",
+          "weight": 0.97
+        },
+        {
+          "target": "gpu",
+          "rel": "runs_on",
+          "weight": 0.98
+        },
+        {
+          "target": "ai-gaussian",
+          "rel": "seeds",
+          "weight": 0.95
+        }
+      ]
+    },
+    {
+      "id": "cpu",
+      "label": "CPU",
+      "category": "tech",
+      "text": "is the central processor that executes the instructions of programs.",
+      "mu": [
+        0.514,
+        -1.074,
+        0.0268
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.6899,
+        -0.1471,
+        0.7018,
+        0.0995
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "190cb314c9",
+      "links": []
+    },
+    {
+      "id": "ram",
+      "label": "RAM",
+      "category": "tech",
+      "text": "is the fast memory that holds the data of open programs.",
+      "mu": [
+        0.1931,
+        0.0553,
+        -0.2386
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.9518,
+        -0.2672,
+        0.1478,
+        0.0303
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "1960ff5bc3",
+      "links": []
+    },
+    {
+      "id": "gpu",
+      "label": "GPU",
+      "category": "tech",
+      "text": "is the graphics processor that draws the image on the screen.",
+      "mu": [
+        -0.2543,
+        0.1946,
+        0.0062
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.1817,
+        -0.0349,
+        0.9821,
+        0.0357
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "18fae1fad5",
+      "links": []
+    },
+    {
+      "id": "ssd",
+      "label": "SSD",
+      "category": "tech",
+      "text": "is a disk without moving parts that stores files.",
+      "mu": [
+        -0.5083,
+        0.3981,
+        -0.16
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.5717,
+        0.117,
+        0.8067,
+        -0.0939
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "195cfee025",
+      "links": []
+    },
+    {
+      "id": "hdd",
+      "label": "HDD",
+      "category": "tech",
+      "text": "is a disk with spinning platters that stores files.",
+      "mu": [
+        -0.4841,
+        0.3992,
+        -0.0436
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.8879,
+        -0.217,
+        0.3988,
+        0.0745
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "192fe745d7",
+      "links": []
+    },
+    {
+      "id": "bios",
+      "label": "Bios",
+      "category": "tech",
+      "text": "is the startup program that boots the motherboard.",
+      "mu": [
+        0.839,
+        -0.0327,
+        -0.2756
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.9448,
+        -0.2572,
+        0.1989,
+        0.0403
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "9bd0b8c9e6",
+      "links": []
+    },
+    {
+      "id": "cache",
+      "label": "Cache",
+      "category": "tech",
+      "text": "is a small and fast memory located next to the processor.",
+      "mu": [
+        0.5989,
+        0.4148,
+        0.6102
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.4534,
+        -0.0902,
+        0.883,
+        0.081
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "3ab5ec2345",
+      "links": []
+    },
+    {
+      "id": "rom",
+      "label": "ROM",
+      "category": "tech",
+      "text": "is the memory that keeps the data after power off.",
+      "mu": [
+        0.2816,
+        -0.3104,
+        -0.0854
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.7768,
+        -0.173,
+        0.5978,
+        0.0962
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "1961118839",
+      "links": []
+    },
+    {
+      "id": "os",
+      "label": "OS",
+      "category": "tech",
+      "text": "is the system that starts and controls the programs.",
+      "mu": [
+        -0.2649,
+        0.338,
+        -0.1863
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.063,
+        -0.012,
+        0.9979,
+        0.0126
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "07b5565e57",
+      "links": []
+    },
+    {
+      "id": "bus",
+      "label": "BUS",
+      "category": "tech",
+      "text": "is the path through which data travels between components.",
+      "mu": [
+        0.9708,
+        0.4221,
+        0.0166
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.5018,
+        -0.1008,
+        0.8547,
+        0.087
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "19135a7119",
+      "links": []
+    },
+    {
+      "id": "psu",
+      "label": "PSU",
+      "category": "tech",
+      "text": "is the unit that supplies power to the components of the computer.",
+      "mu": [
+        -0.2521,
+        0.0639,
+        -0.0605
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.6735,
+        -0.1426,
+        0.7185,
+        0.0993
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "19569fcc53",
+      "links": [
+        {
+          "target": "computer",
+          "rel": "mentions",
+          "weight": 0.85
+        }
+      ]
+    },
+    {
+      "id": "lan",
+      "label": "LAN",
+      "category": "tech",
+      "text": "is the network through which computers exchange data.",
+      "mu": [
+        0.5444,
+        0.1944,
+        -0.2558
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.2473,
+        0.0478,
+        0.9666,
+        -0.048
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "191dc1d750",
+      "links": []
+    },
+    {
+      "id": "alphabet",
+      "label": "Alphabet",
+      "category": "concept",
+      "text": "is a b c d e f g h i j k l m n o p q r s t u v w x y z.",
+      "mu": [
+        -0.0411,
+        -0.0522,
+        -0.4229
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.5035,
+        0.1012,
+        0.8536,
+        -0.0872
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "9d0269567a",
+      "links": []
+    },
+    {
+      "id": "vowels",
+      "label": "Vowels",
+      "category": "concept",
+      "text": "is a e i o u and sometimes y.",
+      "mu": [
+        0.0916,
+        -0.7092,
+        -0.6548
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.7722,
+        -0.1715,
+        0.6041,
+        0.0966
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "1894e2074f",
+      "links": []
+    },
+    {
+      "id": "consonants",
+      "label": "Consonants",
+      "category": "concept",
+      "text": "is every letter of the alphabet that is not a vowel.",
+      "mu": [
+        0.0387,
+        -0.9326,
+        -0.6899
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.3957,
+        -0.0779,
+        0.9122,
+        0.0728
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "320b1a187b",
+      "links": []
+    },
+    {
+      "id": "numbers",
+      "label": "Numbers",
+      "category": "concept",
+      "text": "is zero one two three four five six seven eight nine ten.",
+      "mu": [
+        -0.3657,
+        0.2852,
+        -0.5157
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.4117,
+        0.0812,
+        0.9046,
+        -0.0752
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "dc0c924ac9",
+      "links": []
+    },
+    {
+      "id": "colors",
+      "label": "Colors",
+      "category": "concept",
+      "text": "is red orange yellow green blue purple pink black white gray brown.",
+      "mu": [
+        0.2221,
+        -0.2137,
+        -0.8644
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.2892,
+        -0.0561,
+        0.954,
+        0.0554
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "87e431d171",
+      "links": []
+    },
+    {
+      "id": "days",
+      "label": "Days",
+      "category": "concept",
+      "text": "is monday tuesday wednesday thursday friday saturday sunday.",
+      "mu": [
+        -0.1108,
+        -0.373,
+        -0.7365
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.5326,
+        -0.1078,
+        0.8346,
+        0.0903
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "6730c8b7ea",
+      "links": []
+    },
+    {
+      "id": "seasons",
+      "label": "Seasons",
+      "category": "concept",
+      "text": "is spring summer autumn and winter.",
+      "mu": [
+        0.4114,
+        -1.0762,
+        -1.1702
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.881,
+        -0.2136,
+        0.415,
+        0.0769
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "cdd776e531",
+      "links": []
+    },
+    {
+      "id": "directions",
+      "label": "Directions",
+      "category": "concept",
+      "text": "is north south east west left right up and down.",
+      "mu": [
+        -0.0211,
+        -0.4988,
+        -0.824
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.8714,
+        -0.2091,
+        0.4365,
+        0.0798
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "6e82d853bb",
+      "links": []
+    },
+    {
+      "id": "water",
+      "label": "Water",
+      "category": "science",
+      "text": "is a clear liquid that people animals and plants need to live.",
+      "mu": [
+        0.3868,
+        0.9256,
+        -0.3475
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.6667,
+        -0.1408,
+        0.7252,
+        0.0992
+      ],
+      "color": [
+        129,
+        140,
+        248
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "4c82e5be70",
+      "links": []
+    },
+    {
+      "id": "air",
+      "label": "AIR",
+      "category": "science",
+      "text": "is the invisible gas around the earth that we breathe every day.",
+      "mu": [
+        0.2836,
+        0.5693,
+        -0.5695
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.145,
+        -0.0278,
+        0.9886,
+        0.0287
+      ],
+      "color": [
+        129,
+        140,
+        248
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "1905288437",
+      "links": [
+        {
+          "target": "earth",
+          "rel": "mentions",
+          "weight": 0.85
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "label": "Fire",
+      "category": "science",
+      "text": "is hot bright light and heat created when something burns.",
+      "mu": [
+        0.6825,
+        0.3463,
+        0.0519
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.7362,
+        0.1604,
+        0.6501,
+        -0.0987
+      ],
+      "color": [
+        129,
+        140,
+        248
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "78efdfc4b9",
+      "links": []
+    },
+    {
+      "id": "sun",
+      "label": "SUN",
+      "category": "science",
+      "text": "is the bright star that gives light and warmth to the earth.",
+      "mu": [
+        0.9268,
+        0.3552,
+        -0.6831
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.525,
+        0.1061,
+        0.8397,
+        -0.0895
+      ],
+      "color": [
+        129,
+        140,
+        248
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "195d0fc9c1",
+      "links": [
+        {
+          "target": "earth",
+          "rel": "mentions",
+          "weight": 0.85
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "label": "Moon",
+      "category": "science",
+      "text": "is the natural rock that orbits the earth and shines at night.",
+      "mu": [
+        1.0885,
+        -0.0265,
+        -0.5934
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.9313,
+        0.2442,
+        0.265,
+        -0.0526
+      ],
+      "color": [
+        129,
+        140,
+        248
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "a2c43866c0",
+      "links": [
+        {
+          "target": "earth",
+          "rel": "mentions",
+          "weight": 0.85
+        }
+      ]
+    },
+    {
+      "id": "earth",
+      "label": "Earth",
+      "category": "science",
+      "text": "is the blue and green planet where people animals and plants live.",
+      "mu": [
+        0.6662,
+        -0.1668,
+        -0.671
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.8414,
+        0.1963,
+        0.4959,
+        -0.0871
+      ],
+      "color": [
+        129,
+        140,
+        248
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "536a3ab077",
+      "links": []
+    },
+    {
+      "id": "cat",
+      "label": "CAT",
+      "category": "concept",
+      "text": "is a small soft animal that purrs sleeps a lot and chases mice.",
+      "mu": [
+        0.7049,
+        1.0612,
+        -0.4392
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.3624,
+        -0.071,
+        0.9268,
+        0.0677
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "190ce4a327",
+      "links": []
+    },
+    {
+      "id": "dog",
+      "label": "DOG",
+      "category": "concept",
+      "text": "is a loyal friendly animal that likes walks games and people.",
+      "mu": [
+        0.9058,
+        0.625,
+        -0.4302
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.7937,
+        -0.1787,
+        0.5737,
+        0.0945
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "18f47478e9",
+      "links": []
+    },
+    {
+      "id": "book",
+      "label": "Book",
+      "category": "concept",
+      "text": "is a set of written pages that holds stories or knowledge.",
+      "mu": [
+        0.7476,
+        0.6164,
+        0.2487
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.8355,
+        -0.1939,
+        0.5064,
+        0.0883
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "9bc6b008d8",
+      "links": []
+    },
+    {
+      "id": "tree",
+      "label": "Tree",
+      "category": "concept",
+      "text": "is a tall plant with a wood trunk branches and green leaves.",
+      "mu": [
+        0.5963,
+        0.7554,
+        0.0978
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.8739,
+        0.2102,
+        0.4311,
+        -0.0791
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "ef511eb395",
+      "links": []
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "category": "concept",
+      "text": "is sound arranged in rhythm and melody that people enjoy.",
+      "mu": [
+        0.7145,
+        0.189,
+        -0.6115
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.5942,
+        0.1224,
+        0.7892,
+        -0.0957
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "3f97588af4",
+      "links": []
+    },
+    {
+      "id": "food",
+      "label": "Food",
+      "category": "concept",
+      "text": "is what people and animals eat to get energy and stay healthy.",
+      "mu": [
+        0.8869,
+        0.2599,
+        -0.4951
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.2713,
+        0.0525,
+        0.9596,
+        -0.0523
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "790c250f49",
+      "links": []
+    },
+    {
+      "id": "house",
+      "label": "House",
+      "category": "concept",
+      "text": "is a building with walls doors windows and a roof where people live.",
+      "mu": [
+        0.935,
+        0.5519,
+        0.3344
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.079,
+        0.0151,
+        0.9966,
+        -0.0158
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "7b4e55c31b",
+      "links": []
+    },
+    {
+      "id": "car",
+      "label": "CAR",
+      "category": "concept",
+      "text": "is a vehicle with four wheels and an engine for road travel.",
+      "mu": [
+        0.5048,
+        1.2525,
+        -0.2364
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.5272,
+        -0.1066,
+        0.8383,
+        0.0898
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "190ce49fc1",
+      "links": []
+    },
+    {
+      "id": "friend",
+      "label": "Friend",
+      "category": "concept",
+      "text": "is a person you trust like and enjoy spending time with.",
+      "mu": [
+        0.5343,
+        -0.1236,
+        0.2038
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.4271,
+        0.0845,
+        0.8969,
+        -0.0774
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "a879f0854d",
+      "links": []
+    },
+    {
+      "id": "school",
+      "label": "School",
+      "category": "concept",
+      "text": "is a place where students learn letters words numbers and skills.",
+      "mu": [
+        0.6961,
+        0.188,
+        0.075
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.3023,
+        0.0587,
+        0.9497,
+        -0.0577
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "ffa766c129",
+      "links": []
+    },
+    {
+      "id": "computer",
+      "label": "Computer",
+      "category": "tech",
+      "text": "is a machine that runs programs stores data and solves tasks.",
+      "mu": [
+        0.8276,
+        0.2089,
+        0.1454
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.8525,
+        -0.2008,
+        0.4751,
+        0.0847
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "6b2e499098",
+      "links": []
+    },
+    {
+      "id": "internet",
+      "label": "Internet",
+      "category": "tech",
+      "text": "is the global network that connects computers around the world.",
+      "mu": [
+        0.634,
+        -0.1012,
+        -0.2963
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.9188,
+        -0.235,
+        0.3112,
+        0.0607
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "f0f609983c",
+      "links": []
+    },
+    {
+      "id": "code",
+      "label": "Code",
+      "category": "tech",
+      "text": "is written instructions that tell a computer what to do.",
+      "mu": [
+        -0.03,
+        0.8219,
+        0.4078
+      ],
+      "scale": [
+        0.34,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.9553,
+        0.2955,
+        0.0002,
+        0
+      ],
+      "color": [
+        74,
+        222,
+        128
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "91194b4414",
+      "links": [
+        {
+          "target": "computer",
+          "rel": "mentions",
+          "weight": 0.85
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "category": "concept",
+      "text": "is a system of words and rules that people use to communicate.",
+      "mu": [
+        0.3286,
+        0.42,
+        -0.1046
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        -0.9502,
+        0.2645,
+        0.1613,
+        -0.033
+      ],
+      "color": [
+        45,
+        212,
+        191
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "287f0a935b",
+      "links": []
+    },
+    {
+      "id": "hashlex",
+      "label": "HashLex",
+      "category": "project",
+      "text": "is a small table based language model with a calibrated inner voice.",
+      "mu": [
+        0.1838,
+        -0.0732,
+        0.4418
+      ],
+      "scale": [
+        0.3,
+        0.22,
+        0.18
+      ],
+      "quat": [
+        0.9297,
+        -0.2429,
+        0.2715,
+        0.0537
+      ],
+      "color": [
+        56,
+        189,
+        248
+      ],
+      "opacity": 0.9,
+      "trust": "verified",
+      "hash40": "887ce167fa",
+      "links": []
+    },
+    {
+      "id": "a",
+      "label": "a",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.2742,
+        1.9496,
+        -0.1707
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.0335,
+        0.0064,
+        0.9994,
+        -0.0067
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "4c8601ec8c",
+      "links": []
+    },
+    {
+      "id": "able",
+      "label": "able",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.6708,
+        -0.7415,
+        0.2189
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9462,
+        0.259,
+        0.19,
+        -0.0386
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "83edfee9d5",
+      "links": []
+    },
+    {
+      "id": "about",
+      "label": "about",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1566,
+        0.2891,
+        -0.132
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9511,
+        0.2661,
+        0.1535,
+        -0.0314
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "2d6181ea7e",
+      "links": []
+    },
+    {
+      "id": "above",
+      "label": "above",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.2648,
+        -0.037,
+        -0.1418
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.3556,
+        0.0696,
+        0.9297,
+        -0.0666
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "2d617f9b2a",
+      "links": []
+    },
+    {
+      "id": "accept",
+      "label": "accept",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4435,
+        -0.6179,
+        1.1473
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.4797,
+        -0.0959,
+        0.8681,
+        0.0844
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "be09509b09",
+      "links": []
+    },
+    {
+      "id": "across",
+      "label": "across",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.34,
+        -0.0879,
+        -0.432
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.8213,
+        -0.1885,
+        0.5307,
+        0.0908
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "40ae03f124",
+      "links": []
+    },
+    {
+      "id": "add",
+      "label": "add",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4752,
+        0.0725,
+        1.1575
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.2754,
+        0.0533,
+        0.9584,
+        -0.053
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190530e654",
+      "links": []
+    },
+    {
+      "id": "after",
+      "label": "after",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.287,
+        0.2625,
+        -0.236
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.4626,
+        -0.0922,
+        0.8779,
+        0.0822
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "0f6f71eae9",
+      "links": []
+    },
+    {
+      "id": "again",
+      "label": "again",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1616,
+        -0.2765,
+        -0.1341
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.2609,
+        -0.0505,
+        0.9627,
+        0.0504
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "15af02b5cf",
+      "links": []
+    },
+    {
+      "id": "against",
+      "label": "against",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1846,
+        -0.3211,
+        -0.4204
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.021,
+        -0.004,
+        0.9998,
+        0.0042
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "adda0c0a00",
+      "links": []
+    },
+    {
+      "id": "age",
+      "label": "age",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.05,
+        0.1989,
+        -0.1803
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9561,
+        0.2784,
+        0.0896,
+        -0.0186
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190539215c",
+      "links": []
+    },
+    {
+      "id": "ago",
+      "label": "ago",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4701,
+        -0.8599,
+        -0.2928
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.5917,
+        -0.1218,
+        0.7912,
+        0.0955
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190539325a",
+      "links": []
+    },
+    {
+      "id": "agree",
+      "label": "agree",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4471,
+        -1.0651,
+        0.6231
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9457,
+        -0.2583,
+        0.1934,
+        0.0392
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "156cff1a83",
+      "links": []
+    },
+    {
+      "id": "all",
+      "label": "all",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1162,
+        0.8735,
+        -0.226
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.0534,
+        0.0102,
+        0.9985,
+        -0.0107
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190519daa4",
+      "links": []
+    },
+    {
+      "id": "allow",
+      "label": "allow",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4933,
+        -0.583,
+        1.1045
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.2584,
+        -0.05,
+        0.9635,
+        0.05
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "bb73bb55b2",
+      "links": []
+    },
+    {
+      "id": "almost",
+      "label": "almost",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.9166,
+        -0.4583,
+        -0.334
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.8385,
+        0.1951,
+        0.5012,
+        -0.0877
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "8ca7e142ef",
+      "links": []
+    },
+    {
+      "id": "alone",
+      "label": "alone",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.0555,
+        -0.6951,
+        -0.4145
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9266,
+        0.2405,
+        0.2836,
+        -0.0559
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "bb82439a04",
+      "links": []
+    },
+    {
+      "id": "along",
+      "label": "along",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.5052,
+        -0.0127,
+        -0.5142
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9554,
+        0.2756,
+        0.104,
+        -0.0215
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "bb82439d6a",
+      "links": []
+    },
+    {
+      "id": "already",
+      "label": "already",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1932,
+        -0.2903,
+        0.053
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9521,
+        0.2678,
+        0.1446,
+        -0.0297
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "b3fa734c97",
+      "links": []
+    },
+    {
+      "id": "alright",
+      "label": "alright",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4945,
+        -0.0159,
+        -0.2259
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.8616,
+        -0.2047,
+        0.4571,
+        0.0825
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "1936783382",
+      "links": []
+    },
+    {
+      "id": "also",
+      "label": "also",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.2494,
+        0.365,
+        0.2094
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9548,
+        -0.2739,
+        0.1127,
+        0.0233
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "83ab0358d2",
+      "links": []
+    },
+    {
+      "id": "always",
+      "label": "always",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.0825,
+        -0.4598,
+        0.0418
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9147,
+        0.2323,
+        0.3246,
+        -0.0629
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "dffaf7e544",
+      "links": []
+    },
+    {
+      "id": "am",
+      "label": "am",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.6443,
+        0.8544,
+        -0.179
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.724,
+        0.1568,
+        0.6644,
+        -0.0991
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "07b5458253",
+      "links": []
+    },
+    {
+      "id": "among",
+      "label": "among",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.3217,
+        -0.1396,
+        -0.4027
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.2644,
+        0.0512,
+        0.9617,
+        -0.0511
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "c27fc5d78b",
+      "links": []
+    },
+    {
+      "id": "amount",
+      "label": "amount",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.3145,
+        -0.068,
+        0.0401
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.6777,
+        0.1438,
+        0.7143,
+        -0.0994
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "7ea2b16969",
+      "links": []
+    },
+    {
+      "id": "an",
+      "label": "an",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.13,
+        1.4553,
+        -0.2081
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.786,
+        0.1761,
+        0.5848,
+        -0.0953
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "07b5458406",
+      "links": []
+    },
+    {
+      "id": "and",
+      "label": "and",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.4165,
+        1.5064,
+        -0.1995
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.2584,
+        -0.05,
+        0.9635,
+        0.05
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "19051ff286",
+      "links": []
+    },
+    {
+      "id": "animal",
+      "label": "animal",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.6327,
+        0.0556,
+        -1.1231
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9522,
+        -0.2679,
+        0.1441,
+        0.0296
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "d8057a745d",
+      "links": []
+    },
+    {
+      "id": "animals",
+      "label": "animals",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.2885,
+        -0.77,
+        -1.3351
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.801,
+        -0.1812,
+        0.5628,
+        0.0937
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "114f136a2a",
+      "links": []
+    },
+    {
+      "id": "another",
+      "label": "another",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.7407,
+        -0.1306,
+        -0.1617
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.5344,
+        0.1082,
+        0.8334,
+        -0.0905
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "e5e235fd94",
+      "links": []
+    },
+    {
+      "id": "answer",
+      "label": "answer",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.2149,
+        0.0032,
+        0.5433
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.0336,
+        0.0064,
+        0.9994,
+        -0.0067
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "08037190df",
+      "links": []
+    },
+    {
+      "id": "any",
+      "label": "any",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1222,
+        -0.1657,
+        -0.3529
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.4198,
+        -0.083,
+        0.9006,
+        0.0764
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "19052023cd",
+      "links": []
+    },
+    {
+      "id": "anyone",
+      "label": "anyone",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.594,
+        -1.7083,
+        -0.3542
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.0644,
+        -0.0123,
+        0.9978,
+        0.0129
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "5afea94fc7",
+      "links": []
+    },
+    {
+      "id": "anything",
+      "label": "anything",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.76,
+        -1.3348,
+        -0.4656
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.6498,
+        0.1364,
+        0.7412,
+        -0.0987
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "359d8e17d7",
+      "links": []
+    },
+    {
+      "id": "anytime",
+      "label": "anytime",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.6257,
+        -2.0885,
+        -0.4546
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.8572,
+        0.2028,
+        0.4659,
+        -0.0836
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "5e428df0cc",
+      "links": []
+    },
+    {
+      "id": "anyway",
+      "label": "anyway",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1027,
+        -1.2666,
+        -0.3069
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.3201,
+        0.0623,
+        0.9434,
+        -0.0608
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "5b75d8f46c",
+      "links": []
+    },
+    {
+      "id": "apple",
+      "label": "apple",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.8341,
+        -0.2067,
+        -0.5601
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.8894,
+        -0.2178,
+        0.395,
+        0.074
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "a458befdbf",
+      "links": []
+    },
+    {
+      "id": "april",
+      "label": "april",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.2442,
+        -1.3989,
+        -0.3301
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.7679,
+        -0.1702,
+        0.6099,
+        0.0969
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "a460a07117",
+      "links": []
+    },
+    {
+      "id": "are",
+      "label": "are",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.8707,
+        0.4573,
+        0.2136
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.431,
+        -0.0854,
+        0.8949,
+        0.078
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190570da4d",
+      "links": []
+    },
+    {
+      "id": "area",
+      "label": "area",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.3015,
+        0.6294,
+        -0.1694
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.7898,
+        -0.1773,
+        0.5795,
+        0.095
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "843ec2b8c4",
+      "links": []
+    },
+    {
+      "id": "arm",
+      "label": "arm",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.187,
+        0.527,
+        -0.9217
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9287,
+        -0.2421,
+        0.2755,
+        0.0545
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190570ccb5",
+      "links": []
+    },
+    {
+      "id": "arms",
+      "label": "arms",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.0266,
+        -0.0979,
+        -1.3752
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.0099,
+        -0.0019,
+        0.9999,
+        0.002
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "843eabf472",
+      "links": []
+    },
+    {
+      "id": "around",
+      "label": "around",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.3417,
+        -0.1036,
+        -0.4809
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.4192,
+        -0.0828,
+        0.9009,
+        0.0763
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "070640f60c",
+      "links": []
+    },
+    {
+      "id": "arranged",
+      "label": "arranged",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.7362,
+        -0.6223,
+        -0.1748
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.7645,
+        -0.1691,
+        0.6144,
+        0.0972
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "b85b8fda99",
+      "links": []
+    },
+    {
+      "id": "arrive",
+      "label": "arrive",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.119,
+        -1.3672,
+        0.9572
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.6075,
+        0.1257,
+        0.7783,
+        -0.0966
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9b86d8d77e",
+      "links": []
+    },
+    {
+      "id": "art",
+      "label": "art",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.2257,
+        0.63,
+        -0.6008
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.7899,
+        0.1774,
+        0.5793,
+        -0.0949
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190570bd6a",
+      "links": []
+    },
+    {
+      "id": "as",
+      "label": "as",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.5353,
+        1.2528,
+        -0.24
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.6762,
+        0.1433,
+        0.7158,
+        -0.0993
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "07b545b54d",
+      "links": []
+    },
+    {
+      "id": "ask",
+      "label": "ask",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4415,
+        -0.8303,
+        1.1895
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9551,
+        0.2746,
+        0.1091,
+        -0.0225
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "190572cf92",
+      "links": []
+    },
+    {
+      "id": "asked",
+      "label": "asked",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.7787,
+        -0.9728,
+        0.4657
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.4763,
+        -0.0952,
+        0.8701,
+        0.0839
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "bc4db98323",
+      "links": []
+    },
+    {
+      "id": "asking",
+      "label": "asking",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.6773,
+        -0.953,
+        0.2933
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.6434,
+        0.1347,
+        0.7471,
+        -0.0984
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "f826c7304e",
+      "links": []
+    },
+    {
+      "id": "at",
+      "label": "at",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.6113,
+        1.1692,
+        -0.1993
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.0262,
+        0.005,
+        0.9996,
+        -0.0052
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "07b545a968",
+      "links": []
+    },
+    {
+      "id": "autumn",
+      "label": "autumn",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.5195,
+        -0.8285,
+        -0.6462
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9495,
+        0.2635,
+        0.1668,
+        -0.0341
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "fa0ea13ab3",
+      "links": []
+    },
+    {
+      "id": "awake",
+      "label": "awake",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.0788,
+        -1.5921,
+        -0.1321
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.649,
+        -0.1362,
+        0.7419,
+        0.0986
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9d85a9997c",
+      "links": []
+    },
+    {
+      "id": "away",
+      "label": "away",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.9778,
+        -0.3989,
+        -0.4754
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.108,
+        0.0207,
+        0.9937,
+        -0.0215
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "842ffa02bb",
+      "links": []
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4319,
+        1.8436,
+        -0.0135
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.318,
+        0.0619,
+        0.9442,
+        -0.0604
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "4c8601f1a5",
+      "links": []
+    },
+    {
+      "id": "baby",
+      "label": "baby",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        1.0925,
+        -0.1449,
+        -0.0633
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9502,
+        -0.2646,
+        0.1613,
+        0.033
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9baa2357c9",
+      "links": []
+    },
+    {
+      "id": "back",
+      "label": "back",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.5551,
+        0.6698,
+        0.265
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9517,
+        0.2671,
+        0.1481,
+        -0.0304
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9baa276602",
+      "links": []
+    },
+    {
+      "id": "bad",
+      "label": "bad",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.1676,
+        0.0841,
+        0.2606
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9039,
+        0.2257,
+        0.3568,
+        -0.0681
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "19133920b8",
+      "links": []
+    },
+    {
+      "id": "bag",
+      "label": "bag",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.9407,
+        0.7402,
+        0.2204
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9569,
+        0.2855,
+        0.0522,
+        -0.0109
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "19133925d1",
+      "links": []
+    },
+    {
+      "id": "ball",
+      "label": "ball",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.8722,
+        1.0432,
+        -0.3098
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9565,
+        0.2905,
+        0.0262,
+        -0.0055
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9ba9fbca24",
+      "links": []
+    },
+    {
+      "id": "banana",
+      "label": "banana",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        1.2295,
+        -0.2414,
+        -0.4707
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.3881,
+        -0.0763,
+        0.9157,
+        0.0717
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "b1c372c890",
+      "links": []
+    },
+    {
+      "id": "bank",
+      "label": "bank",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.9797,
+        0.4509,
+        0.2303
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.708,
+        -0.1521,
+        0.6824,
+        0.0994
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9baa01f4b7",
+      "links": []
+    },
+    {
+      "id": "based",
+      "label": "based",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.0516,
+        0.0956,
+        0.1361
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9139,
+        0.2317,
+        0.3272,
+        -0.0633
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "826e05d594",
+      "links": []
+    },
+    {
+      "id": "basic",
+      "label": "basic",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.1124,
+        0.2296,
+        0.3666
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.4299,
+        -0.0851,
+        0.8955,
+        0.0778
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "826dfb20bd",
+      "links": []
+    },
+    {
+      "id": "bathroom",
+      "label": "bathroom",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        1.2542,
+        -0.8493,
+        -0.0835
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.2046,
+        -0.0394,
+        0.9772,
+        0.0401
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "160e331f23",
+      "links": []
+    },
+    {
+      "id": "be",
+      "label": "be",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.6256,
+        0.7855,
+        0.7215
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.3857,
+        -0.0758,
+        0.9167,
+        0.0713
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "07b54dc940",
+      "links": []
+    },
+    {
+      "id": "beach",
+      "label": "beach",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        1.134,
+        -0.1359,
+        0.0174
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.0942,
+        -0.018,
+        0.9952,
+        0.0188
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "5e4a577428",
+      "links": []
+    },
+    {
+      "id": "bear",
+      "label": "bear",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.4957,
+        -0.2992,
+        0.6065
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.756,
+        -0.1664,
+        0.6255,
+        0.0978
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9b950ffdd3",
+      "links": []
+    },
+    {
+      "id": "beautiful",
+      "label": "beautiful",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.4565,
+        -0.5752,
+        0.1924
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.8104,
+        0.1845,
+        0.5483,
+        -0.0924
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "7f0d26bc74",
+      "links": []
+    },
+    {
+      "id": "because",
+      "label": "because",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.0127,
+        0.0629,
+        -0.1054
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9378,
+        0.2499,
+        0.2362,
+        -0.0473
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "d99b5801bb",
+      "links": []
+    },
+    {
+      "id": "bed",
+      "label": "bed",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.8937,
+        0.2973,
+        0.1267
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.5596,
+        -0.1141,
+        0.8156,
+        0.0929
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "19132cc82c",
+      "links": []
+    },
+    {
+      "id": "bedroom",
+      "label": "bedroom",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        1.1615,
+        -0.9154,
+        -0.006
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.4658,
+        0.0929,
+        0.8761,
+        -0.0826
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "ce52309bb7",
+      "links": []
+    },
+    {
+      "id": "before",
+      "label": "before",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.173,
+        -0.0864,
+        -0.1235
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9084,
+        -0.2283,
+        0.344,
+        0.0661
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "6245afb2be",
+      "links": []
+    },
+    {
+      "id": "begin",
+      "label": "begin",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.1585,
+        -1.0922,
+        1.3554
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9569,
+        -0.2852,
+        0.0541,
+        0.0113
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "5e6672b3de",
+      "links": []
+    },
+    {
+      "id": "behind",
+      "label": "behind",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.9597,
+        -0.2598,
+        -0.1569
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.8937,
+        0.22,
+        0.3842,
+        -0.0724
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "6eebc12569",
+      "links": []
+    },
+    {
+      "id": "believe",
+      "label": "believe",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.1657,
+        -1.1853,
+        0.9458
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.3335,
+        -0.065,
+        0.9384,
+        0.063
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "bf356f823f",
+      "links": []
+    },
+    {
+      "id": "below",
+      "label": "below",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.1938,
+        -0.2384,
+        -0.0459
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.3877,
+        0.0762,
+        0.9158,
+        -0.0716
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "5e7efb69d2",
+      "links": []
+    },
+    {
+      "id": "best",
+      "label": "best",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.2357,
+        0.4264,
+        0.6638
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.4206,
+        -0.0831,
+        0.9002,
+        0.0765
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9b9543ca87",
+      "links": []
+    },
+    {
+      "id": "better",
+      "label": "better",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.4306,
+        -0.0131,
+        0.7471
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.9278,
+        -0.2414,
+        0.2792,
+        0.0551
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "d3f06e8d8f",
+      "links": []
+    },
+    {
+      "id": "between",
+      "label": "between",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.2811,
+        0.1787,
+        -0.2835
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.5841,
+        -0.1199,
+        0.7972,
+        0.0949
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "3e33ebda4f",
+      "links": []
+    },
+    {
+      "id": "big",
+      "label": "big",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.252,
+        0.0566,
+        0.6078
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.744,
+        -0.1627,
+        0.6406,
+        0.0984
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "19134fd259",
+      "links": []
+    },
+    {
+      "id": "bigger",
+      "label": "bigger",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.0136,
+        -0.8496,
+        0.57
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.4374,
+        0.0867,
+        0.8916,
+        -0.0788
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "38c68fbfcd",
+      "links": []
+    },
+    {
+      "id": "bird",
+      "label": "bird",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        1.3738,
+        0.2554,
+        -0.5079
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.5277,
+        0.1067,
+        0.8379,
+        -0.0898
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9bd0d98672",
+      "links": []
+    },
+    {
+      "id": "birds",
+      "label": "birds",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.8466,
+        -0.5108,
+        -0.8911
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.6023,
+        0.1244,
+        0.7827,
+        -0.0962
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "c3e19eb3b3",
+      "links": []
+    },
+    {
+      "id": "black",
+      "label": "black",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.5284,
+        0.8713,
+        0.0246
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.1553,
+        0.0298,
+        0.9869,
+        -0.0307
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "abbc6fc1e4",
+      "links": []
+    },
+    {
+      "id": "blood",
+      "label": "blood",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.7134,
+        0.219,
+        -0.4774
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.3644,
+        -0.0714,
+        0.926,
+        0.068
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "ab9cbf9667",
+      "links": []
+    },
+    {
+      "id": "blue",
+      "label": "blue",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.6665,
+        0.5704,
+        -0.1279
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9564,
+        0.291,
+        0.0237,
+        -0.005
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9bc2dda64d",
+      "links": []
+    },
+    {
+      "id": "board",
+      "label": "board",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.8675,
+        0.561,
+        0.5704
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.9379,
+        0.2499,
+        0.236,
+        -0.0473
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "b2e083188b",
+      "links": []
+    },
+    {
+      "id": "boat",
+      "label": "boat",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        1.1911,
+        0.1081,
+        0.0699
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.1607,
+        0.0308,
+        0.986,
+        -0.0317
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9bc6d7a77b",
+      "links": []
+    },
+    {
+      "id": "body",
+      "label": "body",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.4573,
+        0.8326,
+        0.1095
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.3919,
+        0.0771,
+        0.9139,
+        -0.0723
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9bc6c93295",
+      "links": []
+    },
+    {
+      "id": "books",
+      "label": "books",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.4894,
+        -0.2168,
+        -0.5209
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.8639,
+        0.2057,
+        0.4525,
+        -0.0819
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "b29d1eba91",
+      "links": []
+    },
+    {
+      "id": "boots",
+      "label": "boots",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.6301,
+        -0.946,
+        -0.4975
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.6501,
+        -0.1364,
+        0.741,
+        0.0987
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "b29d4a0692",
+      "links": []
+    },
+    {
+      "id": "born",
+      "label": "born",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -0.3343,
+        -0.562,
+        0.3009
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.3919,
+        -0.0771,
+        0.9139,
+        0.0723
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9bc6a19abe",
+      "links": []
+    },
+    {
+      "id": "both",
+      "label": "both",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        -1.0702,
+        0.3801,
+        -0.0957
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        -0.2577,
+        0.0498,
+        0.9637,
+        -0.0499
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "9bc69bbca2",
+      "links": []
+    },
+    {
+      "id": "bottom",
+      "label": "bottom",
+      "category": "vocab",
+      "text": "",
+      "mu": [
+        0.0791,
+        0.3384,
+        0.3936
+      ],
+      "scale": [
+        0.16,
+        0.12,
+        0.11
+      ],
+      "quat": [
+        0.3375,
+        -0.0659,
+        0.9369,
+        0.0636
+      ],
+      "color": [
+        148,
+        163,
+        184
+      ],
+      "opacity": 0.42,
+      "trust": "verified",
+      "hash40": "4625d0110a",
+      "links": []
+    }
+  ]
+}

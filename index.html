@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-Gaussian :: 3DGS + SDF Engine</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0f16; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 8px 14px; background: #111827; border-bottom: 1px solid #1f2937; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header b { color: #38bdf8; font-size: 15px; }
+  header small { color: #94a3b8; font-family: ui-monospace, monospace; font-size: 11px; }
+  .modes { margin-left: auto; display: flex; gap: 6px; }
+  button, input, textarea { background: #1f2937; color: #e2e8f0; border: 1px solid #374151; border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 12px; }
+  button { cursor: pointer; }
+  button:hover { background: #374151; }
+  button.active { background: #0284c7; border-color: #38bdf8; font-weight: 600; }
+  button.primary { background: #0284c7; border-color: #0369a1; font-weight: 600; }
+  .layout { flex: 1; display: grid; grid-template-columns: 1.25fr 0.95fr; min-height: 0; }
+  .view-col { position: relative; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #1f2937; }
+  #scene { flex: 1; width: 100%; height: 100%; display: block; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  #inspector { padding: 8px 12px; background: #0f172a; border-top: 1px solid #1f2937; font-family: ui-monospace, monospace; font-size: 11px; color: #cbd5e1; display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .chat-col { display: flex; flex-direction: column; min-height: 0; }
+  #log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 9px 11px; border-radius: 8px; line-height: 1.4; white-space: pre-wrap; font-size: 13px; }
+  .msg.user { align-self: flex-end; background: #1e3a5f; border: 1px solid #2e568a; max-width: 90%; }
+  .msg.bot { align-self: flex-start; background: #111827; border: 1px solid #1f2937; width: 100%; }
+  .meta { font-family: ui-monospace, monospace; font-size: 10.5px; color: #94a3b8; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .badge { padding: 1px 6px; border-radius: 999px; font-weight: 700; }
+  .badge.LOOKUP { background: #2d1b4e; color: #c084fc; border: 1px solid #6b21a8; }
+  .badge.ACCEPT { background: #123823; color: #4ade80; border: 1px solid #166534; }
+  .badge.REVISE { background: #113244; color: #38bdf8; border: 1px solid #075985; }
+  .badge.ABSTAIN { background: #3b2c10; color: #fbbf24; border: 1px solid #92400e; }
+  .badge.REJECT { background: #3d161b; color: #f87171; border: 1px solid #991b1b; }
+  .composer { padding: 10px; background: #111827; border-top: 1px solid #1f2937; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  textarea { flex: 1; min-height: 40px; max-height: 110px; resize: vertical; background: #0b0f16; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; grid-template-rows: 48vh 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <b>AI-Gaussian</b>
+  <small id="status">loading weights...</small>
+  <div class="modes">
+    <button id="mSplats">Splats</button>
+    <button id="mSdf">SDF</button>
+    <button id="mHybrid" class="active">Hybrid</button>
+    <button id="bPrune">Prune (&alpha;&lt;0.1)</button>
+  </div>
+</header>
+<div class="layout">
+  <div class="view-col">
+    <canvas id="scene"></canvas>
+    <div id="inspector">
+      <span id="insText">Drag to orbit, scroll to zoom, click any Gaussian blob to inspect (mu, scale, quat, opacity).</span>
+      <span id="insBtns" style="display:none;gap:6px;">
+        <button id="bAcc" style="color:#4ade80;border-color:#166534;">Accept (&alpha;->0.96)</button>
+        <button id="bRej" style="color:#f87171;border-color:#991b1b;">Reject (&alpha;*0.25)</button>
+      </span>
+    </div>
+  </div>
+  <div class="chat-col">
+    <div id="log"></div>
+    <div class="composer">
+      <div class="row">
+        <textarea id="prompt" placeholder="Ask: dot product of (3,-2,6) and (4,3,-1) | What is ai-gaussian? | draw a torus | 3 GB + 512 MB"></textarea>
+        <button id="send" class="primary">Send</button>
+      </div>
+      <div class="row">
+        <input id="lLabel" placeholder="New Gaussian label" style="width:130px;">
+        <input id="lText" placeholder="Short definition..." style="flex:1;min-width:120px;">
+        <button id="bLearn">Densify</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { SdfSplatRenderer } from "./src/sdf_splat_renderer.js";
+
+const $ = (id) => document.getElementById(id);
+const renderer = new SdfSplatRenderer($("scene"), (g) => showInspector(g));
+let selectedGaussian = null;
+
+function showInspector(g) {
+  selectedGaussian = g;
+  if (!g) {
+    $("insText").textContent = "Click any Gaussian blob to inspect (mu, scale, quat, opacity).";
+    $("insBtns").style.display = "none";
+    return;
+  }
+  $("insText").textContent =
+    `${g.label} [${g.trust}] | mu=(${g.mu.map(v => v.toFixed(2)).join(",")}) | ` +
+    `S=(${g.scale.map(v => v.toFixed(2)).join(",")}) | alpha=${g.opacity.toFixed(2)} | links=${g.links.length}/5`;
+  $("insBtns").style.display = "inline-flex";
+}
+
+function addMsg(cls, text, metaObj = null) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  if (metaObj) {
+    const m = document.createElement("div");
+    m.className = "meta";
+    const b = document.createElement("span");
+    b.className = "badge " + metaObj.verdict;
+    b.textContent = metaObj.verdict;
+    m.appendChild(b);
+    const s = document.createElement("span");
+    s.textContent = `${metaObj.path} | ${metaObj.votes || ""} | ${metaObj.ms} ms`;
+    m.appendChild(s);
+    d.appendChild(m);
+  }
+  const t = document.createElement("div");
+  t.textContent = text;
+  d.appendChild(t);
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+async function refreshScene() {
+  const data = await (await fetch("/api/gaussians")).json();
+  renderer.setGaussians(data.gaussians || []);
+  $("status").textContent = `${data.count} Gaussians | coords: ${data.coord_source}`;
+}
+
+async function sendPrompt() {
+  const prompt = $("prompt").value.trim();
+  if (!prompt) return;
+  $("prompt").value = "";
+  addMsg("user", prompt);
+  const res = await (await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt }),
+  })).json();
+  addMsg("bot", res.final, res);
+  renderer.setState({ activeIds: res.activeIds || [], overlays: res.overlays || [], shape: res.shape });
+}
+
+for (const [id, mode] of [["mSplats", "splats"], ["mSdf", "sdf"], ["mHybrid", "hybrid"]]) {
+  $(id).onclick = () => {
+    for (const bid of ["mSplats", "mSdf", "mHybrid"]) $(bid).classList.toggle("active", bid === id);
+    renderer.setMode(mode);
+  };
+}
+
+$("send").onclick = sendPrompt;
+$("prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt(); } });
+
+$("bLearn").onclick = async () => {
+  const label = $("lLabel").value.trim();
+  const text = $("lText").value.trim();
+  if (!label) return;
+  const r = await (await fetch("/api/learn", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ label, text }),
+  })).json();
+  $("lLabel").value = ""; $("lText").value = "";
+  await refreshScene();
+  if (r.gaussian) {
+    renderer.setState({ activeIds: [r.gaussian.id] });
+    showInspector(r.gaussian);
+    addMsg("bot", `Densified "${r.gaussian.label}" in quarantine (alpha=${r.gaussian.opacity}).`, { verdict: "REVISE", path: "3dgs:densify", ms: 0.1 });
+  }
+};
+
+$("bAcc").onclick = async () => {
+  if (!selectedGaussian) return;
+  const r = await (await fetch("/api/node_action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: selectedGaussian.id, action: "accept" }),
+  })).json();
+  await refreshScene();
+  if (r.gaussian) showInspector(r.gaussian);
+};
+
+$("bRej").onclick = async () => {
+  if (!selectedGaussian) return;
+  const r = await (await fetch("/api/node_action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: selectedGaussian.id, action: "reject" }),
+  })).json();
+  await refreshScene();
+  if (r.gaussian) showInspector(r.gaussian);
+};
+
+$("bPrune").onclick = async () => {
+  const r = await (await fetch("/api/prune", { method: "POST" })).json();
+  await refreshScene();
+  addMsg("bot", `Pruned ${r.removed.length} low-opacity Gaussians: ${r.removed.join(", ") || "(none)"}`, { verdict: "LOOKUP", path: "3dgs:prune", ms: 0.1 });
+};
+
+await refreshScene();
+renderer.start();
+addMsg("bot", "Ready. Try: 'dot product of (3, -2, 6) and (4, 3, -1)', 'What is ai-gaussian?', 'draw a torus', or '12 kg + 45 degrees Celsius'.", { verdict: "LOOKUP", path: "3dgs:init", ms: 0 });
+</script>
+</body>
+</html>

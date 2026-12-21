@@ -1,0 +1,12 @@
+{
+  "name": "ai-gaussian",
+  "version": "0.1.0",
+  "description": "Standalone 3D Gaussian Splatting + SDF AI engine in pure ES modules JS (0 npm deps) seeded from LFM3-1.7B-HashLex embeddings and HashLex definitions.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/run.mjs",
+    "import-weights": "node scripts/import_hashlex_weights.mjs"
+  },
+  "license": "MIT"
+}
