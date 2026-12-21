@@ -6,7 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { NeuronStore, innerLoop, CFG, resonanceOf } from "./src/inner_loop.js";
 import { TemplateIndex } from "./src/template_index.js";
-import { scoreCandidate } from "./src/morphology.js";
+import { voteCandidate, votesText } from "./src/morphology.js";
+import { searchDuckDuckGo, searchReddit, searchWikipedia, searchAuto, extractFacts, summarizeResults } from "./src/websearch.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url)), DATA = path.join(root, "data"), FILE = path.join(DATA, "state.json");
 const PORT = +(process.env.PORT ?? 3000), HOST = process.env.HOST ?? "127.0.0.1", ADMIN = process.env.ADMIN_TOKEN ?? "";
@@ -28,8 +29,8 @@ function say(text) {
   const added = store.ingest(toks.join(" "), KNOWN), verdicts = [];
   for (const w of added) {
     store.touch("input", w);
-    const j = scoreCandidate(w, { words: new Set(toks), recent: toks.slice(0, toks.indexOf(w)), quarantineShare: store.dialectShare(KNOWN.size) }, { resonance: (x) => resonanceOf(ti, x) }, { trials: 0 });
-    if (j.decision === "reject") store.reject(w); verdicts.push({ word: w, score: j.score, decision: j.decision });
+    const j = voteCandidate(w, { words: new Set(toks), known: KNOWN }, { resonance: (x) => resonanceOf(ti, x) }, { trials: 0 });
+    if (j.decision === "reject") store.reject(w); verdicts.push({ word: w, votes: votesText(j.votes), decision: j.decision });
   }
   dirty = true; return { turn: store.now, added: verdicts, blocked: store.blocked };
 }
@@ -59,6 +60,19 @@ http.createServer(async (req, res) => {
       const key = req.socket.remoteAddress + "|" + (req.headers["x-forwarded-for"] ?? ""); if (!allowed(key)) return json(res, 429, { error: "slow down" });
       const b = await body(req); if (typeof b.text !== "string" || b.text.length > 300) return json(res, 400, { error: "text must be a string up to 300 chars" });
       return json(res, 200, say(b.text));
+    }
+    if (p === "/api/search" && (req.method === "GET" || req.method === "POST")) {
+      const key = req.socket.remoteAddress + "|" + (req.headers["x-forwarded-for"] ?? ""); if (!allowed(key)) return json(res, 429, { error: "slow down" });
+      const b = req.method === "POST" ? await body(req) : { q: url.searchParams.get("q") ?? "", source: url.searchParams.get("source") ?? "web" };
+      const q = String(b.q ?? b.query ?? "").trim(), source = String(b.source ?? "web").toLowerCase();
+      if (!q || q.length > 120) return json(res, 400, { error: "query must be 1..120 chars" });
+      const resp = source === "reddit" ? await searchReddit(q, { maxResults: 5 })
+        : source === "wiki" ? await searchWikipedia(q, { maxResults: 5 })
+        : source === "ddg" ? await searchDuckDuckGo(q, { maxResults: 5 })
+        : await searchAuto(q, { maxResults: 5 });
+      const facts = resp.ok ? extractFacts(resp.results, { maxFacts: 3, maxWords: 22 }) : [];
+      const learned = facts.length ? say(facts.map((f) => f.join(" ")).join(" ")) : null;
+      return json(res, 200, { ...resp, summary: summarizeResults(resp), facts, added: learned?.added ?? [] });
     }
     if ((p === "/api/accept" || p === "/api/reject") && req.method === "POST") {
       if (!ADMIN || req.headers["x-admin-token"] !== ADMIN) return json(res, 403, { error: "admin only" });

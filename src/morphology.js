@@ -56,3 +56,28 @@ export function scoreCandidate(token, ctx = {}, tables = {}, { trials = 0, budge
   else if (score >= THRESH.promote) { why = "good score but only " + trials + " trial(s): needs " + THRESH.trialsToPromote; }
   return { token: w, score: +score.toFixed(3), decision, why, form_ok: +form.toFixed(2), resonance: +res.toFixed(3), ctx_fit: cf, penalties: pen, morph: m };
 }
+
+// ---- three votes: the inner voice decides by majority of three independent voters ----
+export const VOTE = { form: 0.6, res: 0.45, promoteYes: 2 };
+// form voter (alphabet/morphology), tables voter (resonance of the letter tables), context voter (seen next to known words)
+export function castVotes({ ok, formScore, resonance, neighbors }) {
+  return [
+    { voter: "form", yes: !!ok && formScore >= VOTE.form, why: ok ? `shape score ${formScore.toFixed(2)} (needs ${VOTE.form})` : "no valid word shape" },
+    { voter: "tables", yes: resonance >= VOTE.res, why: `resonance ${resonance.toFixed(2)} (needs ${VOTE.res})` },
+    { voter: "context", yes: neighbors === undefined ? null : neighbors >= 1, why: neighbors === undefined ? "abstains: a lone word has no context" : `${neighbors} known word(s) next to it` }, // yes: true / false / null (abstain)
+  ];
+}
+export const tally = (votes) => { const yes = votes.filter((v) => v.yes === true).length, no = votes.filter((v) => v.yes === false).length; return { yes, no, abstain: votes.length - yes - no, majority: yes >= VOTE.promoteYes ? "accept" : no >= VOTE.promoteYes ? "reject" : "tie" }; };
+export const votesText = (votes) => votes.map((v) => v.voter + (v.yes === null ? "~" : v.yes ? "+" : "-")).join(" ");
+
+// ingest-time judge for a new word: 2+ "no" -> reject; 2+ "yes" -> stay until enough trials, then promote to provisional; otherwise (a voter abstained) no majority -> stay. Only a human Accept makes it verified.
+export function voteCandidate(token, ctx = {}, tables = {}, { trials = 0 } = {}) {
+  const w = token.toLowerCase(), m = validateMorphology(w), res = m.ok ? Math.max(0, Math.min(1, tables.resonance?.(w) ?? 0)) : 0;
+  const neighbors = ctx.words && ctx.words.size > 1 ? [...ctx.words].filter((x) => x !== w && ctx.known?.has(x)).length : undefined;
+  const votes = castVotes({ ok: m.ok, formScore: m.score, resonance: res, neighbors }), t = tally(votes);
+  let decision = "stay", why = t.majority === "tie" ? `no majority (${t.yes} yes, ${t.no} no, ${t.abstain} abstain): stays in quarantine` : `${t.yes}/3 yes: needs ${TRIALS_NEEDED} trials before promotion`;
+  if (t.majority === "reject") { decision = "reject"; why = `${t.no}/3 voters say no (${votes.filter((v) => v.yes === false).map((v) => v.voter).join(", ")})`; }
+  else if (t.majority === "accept" && trials >= TRIALS_NEEDED) { decision = "promote"; why = `${t.yes}/3 yes after ${trials} trials -> provisional (only a human Accept makes it verified)`; }
+  return { token: w, decision, why, yes: t.yes, votes, morph: m, resonance: res, neighbors };
+}
+const TRIALS_NEEDED = THRESH.trialsToPromote;

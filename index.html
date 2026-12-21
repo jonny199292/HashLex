@@ -48,7 +48,7 @@ small{color:#999}
 <div class="out" id="schoollog">A stage unlocks when the one below has enough items. An item is accepted only if its parts were learned first (a syllable needs known letters, a word needs known syllables, a sentence needs known words). Chat learns new words only after stage 3 is open; use Skip school to try everything at once.</div></section>
 <section style="grid-column:1/-1"><h2>5. Chat: talk to the model (it learns from your words)</h2>
 <div id="chatlog" class="out" style="height:200px;overflow:auto"></div>
-<div class="row"><input id="ci" size="60" placeholder="type here, e.g. what is cpu"> <button id="cs">Send</button> <small>new words go to quarantine (map below); accept or reject them there</small></div></section>
+<div class="row"><input id="ci" size="48" placeholder="type here, e.g. what is cpu, search python, reddit ue5"> <button id="cs">Send</button> <label><input type="checkbox" id="rag" checked> use documents (RAG)</label> <button id="cweb">Search web</button> <button id="cred">Search Reddit</button> <small>new words go to quarantine (map below); accept or reject them there</small></div></section>
 <section style="grid-column:1/-1"><h2>6. Map of table neurons + inner voice (quarantine)</h2>
 <div class="row"><button id="nacc">Accept node</button> <button id="nrej">Reject node</button> <button id="nres">Reset</button> <small id="srv"></small> <button id="idlenow">Run inner voice now</button> <label><input type="checkbox" id="idle" checked> auto (every 4 s)</label> <label><input type="checkbox" id="glow" checked> Tree Glow <small>(off = diagnostic: flat, max contrast, state names)</small></label> <small id="nsel">click a node to select it</small></div>
 <div style="display:grid;grid-template-columns:minmax(300px,2fr) minmax(260px,1fr);gap:12px">
@@ -63,8 +63,9 @@ import { WordLM } from "./src/word_tabular.js";
 import { MorphLM } from "./src/morph.js";
 import { TemplateIndex } from "./src/template_index.js";
 import { NeuronStore, innerLoop, CFG, resonanceOf } from "./src/inner_loop.js";
-import { scoreCandidate } from "./src/morphology.js";
+import { voteCandidate, votesText } from "./src/morphology.js";
 import { Curriculum, STAGES, ALPHABET } from "./src/curriculum.js";
+import { DocIndex, answer as ragAnswer } from "./src/rag.js";
 import { drawChristmasTreeMap, COLORS } from "./src/treemap.js";
 const $ = (i) => document.getElementById(i), show = (o) => ($("insp").textContent = JSON.stringify(ren(o), null, 1)),
   KEYS = { pasi: "steps", cuvant: "word", scor: "score", atentie: "attention", tabele_de_acord: "tables_matched", nivel: "level", urmatoarea_litera: "next_letter", simbol: "symbol", varianta: "variant", tabele: "tables", propunere: "proposal", probabilitati: "probabilities", forma: "form", corect: "correct", actualizari: "updates", tabela: "table", cheie: "key", sufix: "suffix" },
@@ -146,15 +147,15 @@ function send(text) {
   if (serverOn) fetch("/api/say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }).catch(() => {});
   const toks = text.toLowerCase().match(/[a-z]+/g) ?? [], prev = new Map([...store.nodes].map(([k, n]) => [k, n.trust])), added = store.ingest(text, KNOWN);
   for (const w of toks) if (store.nodes.has(w)) store.touch("input", w);
-  const judged = added.map((w) => scoreCandidate(w, { words: new Set(toks), recent: toks.slice(0, toks.indexOf(w)), quarantineShare: store.dialectShare(KNOWN.size) }, { resonance: (x) => resonanceOf(ti, x) }, { trials: store.nodes.get(w)?.trials ?? 0 }));
+  const judged = added.map((w) => voteCandidate(w, { words: new Set(toks), known: KNOWN }, { resonance: (x) => resonanceOf(ti, x) }, { trials: store.nodes.get(w)?.trials ?? 0 }));
   for (const j of judged) { info.set(j.token, { voice: j.decision, resonance: j.resonance, turn: store.now }); if (j.decision === "reject") store.reject(j.token); }
   const r = innerLoop(store, ti); for (const x of r) if (x.variant && !x.variant.loop) store.touch(x.key, x.variant.word);
   for (const x of r) info.set(x.key, { ...info.get(x.key), parse_ok: !!x.parse_ok, resonance: x.resonance, fitness: x.fitness, loop: x.variant?.loop ? 1 : 0, turn: store.now });
   store.prune(); wmDirty = true; for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now()); flashAt = performance.now(); flashNow = store.now;
   hist.push({ base: toks.length ? toks.filter((w) => KNOWN.has(w)).length / toks.length : 1, dialect: store.dialectShare(KNOWN.size) }); if (hist.length > 60) hist.shift();
   const lines = [`[turn ${store.now}] new in quarantine: ${added.join(", ") || "-"}${store.blocked.length ? "  | blocked (budget full): " + store.blocked.join(", ") : ""}`];
-  for (const j of judged) lines.push(`  [voice] "${j.token}" score:${j.score} form:${j.form_ok} res:${j.resonance} ctx:${j.ctx_fit} shape:${j.morph.shape} -> ${j.decision.toUpperCase()}: ${j.why}`);
-  for (const x of r) lines.push(`  [trial ${x.trial}] "${x.key}" parse:${x.parse_ok ? "OK" : "FAIL"} res:${x.resonance} nov:${x.novelty} fit:${x.fitness} -> ${x.action} (w=${x.w_eff})${x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""}`);
+  for (const j of judged) lines.push(`  [3 votes] "${j.token}" ${votesText(j.votes)} (${j.yes}/3 yes) shape:${j.morph.shape} -> ${j.decision.toUpperCase()}: ${j.why}`);
+  for (const x of r) lines.push(`  [trial ${x.trial}] "${x.key}" votes:[${x.votes}] parse:${x.parse_ok ? "OK" : "FAIL"} res:${x.resonance} nov:${x.novelty} fit:${x.fitness} -> ${x.action} (w=${x.w_eff})${x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""}`);
   $("nj").textContent = lines.join("\n") + "\n\n" + $("nj").textContent.slice(0, 3000); saveN();
 }
 // idle inner voice: a browser timer, no server needed. Runs a few trial ticks on unverified words while the tab is open.
@@ -166,7 +167,7 @@ function idleTick(force) {
   for (const x of r) { info.set(x.key, { ...info.get(x.key), parse_ok: !!x.parse_ok, resonance: x.resonance, fitness: x.fitness, loop: x.variant?.loop ? 1 : 0, turn: store.now }); if (x.variant && !x.variant.loop) store.touch(x.key, x.variant.word); }
   store.prune(); wmDirty = true; for (const [k, n] of store.nodes) if (prev.has(k) && prev.get(k) !== n.trust) flash.set(k, performance.now());
   flashAt = performance.now(); flashNow = store.now; idleN++;
-  const lines = ["[idle tick " + idleN + "] inner voice, no user input"]; for (const x of r) lines.push('  [trial ' + x.trial + '] "' + x.key + '" res:' + x.resonance + " fit:" + x.fitness + " -> " + x.action + " (w=" + x.w_eff + ")" + (x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""));
+  const lines = ["[idle tick " + idleN + "] inner voice, no user input"]; for (const x of r) lines.push('  [trial ' + x.trial + '] "' + x.key + '" votes:[' + x.votes + '] res:' + x.resonance + " fit:" + x.fitness + " -> " + x.action + " (w=" + x.w_eff + ")" + (x.variant ? "  auto variant: " + x.variant.word + (x.variant.loop ? " (LOOP)" : "") : ""));
   $("nj").textContent = lines.join("\n") + "\n\n" + $("nj").textContent.slice(0, 3000); saveN();
 }
 setInterval(() => { if ($("idle").checked && !document.hidden) idleTick(false); }, 4000);
@@ -179,6 +180,8 @@ requestAnimationFrame(drawMap);
 const RECALL = ["you told me that ", "i remember that ", "as far as i know , ", "you said that "];
 const SEED = Object.values(CONV).flat();
 const userItems = [], enc = (t) => (t.toLowerCase().match(/[a-z]+/g) ?? []);
+// RAG over local documents (corpus/docs_en.json): retrieve passages, then the word table model writes the answer from them only
+let docIdx = null, lastRag = null; try { docIdx = new DocIndex(await (await fetch("./corpus/docs_en.json")).json()); } catch {}
 const DEFSUBJ = new Set(items.map((x) => x.ctx.split(":")[1]));
 const logEl = $("chatlog"), say = (who, txt) => { const d = document.createElement("div"); d.className = "msg " + who; d.textContent = (who === "me" ? "you: " : "model: ") + txt; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; };
 const STOP = new Set("the and but for with that this are was you your our not can will have has its from into about what who how why when where there here then than they them his her she him good bad very just like want".split(" "));
@@ -228,7 +231,10 @@ const say3 = (wm, ctx, slot) => { // generated from the tables: random start sen
   return slot ? out.split(" ").map((w) => (w === "x" ? slot : w)).join(" ") : out;
 };
 function reply(toks, learn = true) {
-  const wm = buildWM(), subj = toks.find((w) => DEFSUBJ.has(w));
+  const wm = buildWM(), subj = toks.find((w) => DEFSUBJ.has(w)); lastRag = null;
+  if (docIdx && $("rag").checked && !toks.some((w) => wm.c2id.has("topic:" + w))) { // what people taught the model beats the documents
+    const a = ragAnswer(docIdx, toks.join(" ")); if (a.status === "ok") { lastRag = a; return (a.text[0].toUpperCase() + a.text.slice(1)).replace(/([.?!]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase()) + " " + a.cited.map((n) => "[" + n + "]").join(""); }
+  }
   if (subj && (toks.length <= 6 || has(toks, ["what", "tell", "define", "explain", "say", "know", "about"]))) {
     const g = wm.generate("is", "definition:" + subj, { maxLen: 40 });
     return subj + " " + clean(g.text) + (Math.random() < 0.35 ? " " + clean(say3(wm, "followup")) : "");
@@ -250,11 +256,53 @@ function reply(toks, learn = true) {
   if (intent !== "default" && intent !== "bye" && intent !== "night" && Math.random() < 0.25) out += " " + say3(wm, "followup"); // sometimes a follow-up question
   return clean(out);
 }
+function saySearch(resp) {
+  const d = document.createElement("div"); d.className = "msg bot";
+  const head = document.createElement("span");
+  head.textContent = resp.ok ? `model [${resp.source}]: ` + (resp.results.length ? `found ${resp.results.length} result(s) for "${resp.query}":` : `no results found for "${resp.query}".`) + (resp.note ? ` (${resp.note})` : "")
+    : `model: ${resp.blocked ? "search blocked — " : "search failed — "}${resp.error}`;
+  d.appendChild(head);
+  if (resp.ok && resp.results.length) {
+    for (const r of resp.results.slice(0, 3)) {
+      const row = document.createElement("div"); row.style.marginLeft = "12px";
+      const a = document.createElement("a"); a.textContent = r.title; a.style.color = "#8cf";
+      if (/^https?:\/\//i.test(r.url)) { a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      row.appendChild(a);
+      if (r.subreddit) { const sr = document.createElement("small"); sr.textContent = ` (${r.subreddit})`; row.appendChild(sr); }
+      if (r.snippet) { const sp = document.createElement("span"); sp.textContent = " — " + r.snippet.slice(0, 160); row.appendChild(sp); }
+      d.appendChild(row);
+    }
+  }
+  logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight;
+}
+async function doSearch(query, source = "web") {
+  const q = String(query ?? "").trim(); if (!q) return;
+  say("me", `[${source} search] ${q}`);
+  if (!serverOn) { say("bot", "web search needs server.js running (node server.js). Static files cannot scrape DuckDuckGo or Reddit directly."); return; }
+  try {
+    const r = await fetch("/api/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, source }) });
+    const data = await r.json();
+    saySearch(data);
+    if (data.ok && Array.isArray(data.facts) && data.facts.length) {
+      const learn = school.open("words");
+      if (learn) send(data.facts.map((f) => f.join(" ")).join(" "));
+      if (school.open("sentences")) { for (const f of data.facts) userItems.push(f); wmDirty = true; localStorage.setItem("logical-tables-chat-v1", JSON.stringify(userItems)); }
+    }
+  } catch (e) { say("bot", "search error: " + e.message); }
+}
 function chat(text) {
   const toks = enc(text); if (!toks.length) return;
+  const sm = text.trim().match(/^(?:search\s+reddit|reddit)\s+(.+)$/i);
+  if (sm) { doSearch(sm[1], "reddit"); return; }
+  const wikiMatch = text.trim().match(/^(?:search\s+wiki|wiki|wikipedia)\s+(.+)$/i);
+  if (wikiMatch) { doSearch(wikiMatch[1], "wiki"); return; }
+  const wmMatch = text.trim().match(/^(?:search\s+web|search|google|web)\s+(.+)$/i);
+  if (wmMatch) { doSearch(wmMatch[1], "web"); return; }
   say("me", text); const learn = school.open("words"); if (learn) send(text);
   let r = reply(toks, learn); if (!learn) r += " (I am still at school stage " + school.stage() + ", so I am not learning new words yet. Use the School panel.)"; say("bot", r);
-  if (toks.length >= 2 && school.open("sentences")) { userItems.push(toks); wmDirty = true; }
+  if (lastRag) { const d = document.createElement("div"); d.className = "msg note"; d.textContent = "sources: " + lastRag.sources.map((s) => "[" + s.n + "] " + s.title + " (match " + Math.round(s.coverage * 100) + "%)").join(" · ") + " · " + lastRag.mode; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; show({ rag: { question_stems: lastRag.trace.query, mode: lastRag.mode, sources: lastRag.sources.map((s) => ({ n: s.n, id: s.id, score: s.score, coverage: s.coverage, sentence: s.sentence })) } }); }
+  const isQuestion = /\?\s*$/.test(text) || /^\s*(what|who|whom|how|why|when|where|which|do|does|did|is|are|can|could|tell|explain|show|describe)\b/i.test(text); // questions are not facts: do not learn them as sentences
+  if (toks.length >= 2 && school.open("sentences") && !isQuestion && !lastRag) { userItems.push(toks); wmDirty = true; }
   localStorage.setItem("logical-tables-chat-v1", JSON.stringify(userItems));
 }
 try { for (const t of JSON.parse(localStorage.getItem("logical-tables-chat-v1") || "[]")) userItems.push(t); } catch {}
@@ -288,6 +336,8 @@ $("sncmp").onclick = () => {
 $("snrest").onclick = () => { const s = JSON.parse(localStorage.getItem(SNK) || "null"); if (!s) return; store.importState(s.store); school.importState(s.school); userItems.length = 0; s.items.forEach((x) => userItems.push(x)); wmDirty = true; hist = s.hist; pos.clear(); order = 0; saveN(); renderSchool(); $("nj").textContent = "[snapshot] restored\n\n" + $("nj").textContent; };
 renderSchool();
 $("cs").onclick = () => { chat($("ci").value); $("ci").value = ""; }; $("ci").onkeydown = (e) => { if (e.key === "Enter") $("cs").click(); };
+$("cweb").onclick = () => { doSearch($("ci").value, "web"); $("ci").value = ""; };
+$("cred").onclick = () => { doSearch($("ci").value, "reddit"); $("ci").value = ""; };
 say("bot", "Hi! Talk to me in English. Try: what is cpu, or teach me a sentence with new words (they go to quarantine on the map).");
 // static replay: a recorded session (corpus/replay_en.json) played back step by step. Nothing is learned, stored or sent anywhere.
 const rpEl = (id) => document.getElementById(id);
@@ -326,5 +376,6 @@ if (location.hash === "#record") {
   const pre = document.createElement("pre"); pre.id = "rec"; pre.textContent = JSON.stringify({ version: 1, steps }); document.body.appendChild(pre);
 }
 if (location.hash === "#map-demo") { school.skip(LEX, SEEDS); renderSchool(); for (const m of ["hey", "how are you today?", "what is cpu", "who are you", "the farmer is a gardner of winters", "tell me about the farmer", "xqzvj planter", "thanks", "hey", "how are you"]) chat(m); store.accept("gardner"); sel = "gardner"; flash.set("gardner", performance.now() + 4000); }
+if (location.hash === "#rag-demo") { school.skip(LEX, SEEDS); renderSchool(); for (const m of ["what does the cpu do", "why do I need a backup", "how does a router work", "who won the football match", "hey"]) chat(m); }
 draw(); $("lgo").click(); $("wgo").click();
 </script></body></html>

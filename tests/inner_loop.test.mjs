@@ -196,3 +196,33 @@ test("anti-loop: innerLoop se opreste cand nodurile sunt rezolvate si nu face la
   assert.deepEqual(innerLoop(s, t), [], "dupa rezolvare innerLoop trebuie sa returneze []");
   for (const n of s.nodes.values()) if (n.auto) assert.ok(!s.nodes.get(n.parent)?.auto, `varianta nepot: ${n.parent} -> ${n.key}`);
 });
+
+import { castVotes, tally, votesText, voteCandidate } from "../src/morphology.js";
+test("3 voturi: majoritatea decide; context absent = abtinere; 1-1 = egalitate", () => {
+  const A = tally(castVotes({ ok: true, formScore: 1, resonance: 0.9, neighbors: 0 }));
+  assert.equal(A.majority, "accept"); assert.equal(A.yes, 2); assert.equal(A.no, 1);
+  const R = tally(castVotes({ ok: false, formScore: 0, resonance: 0.1, neighbors: 3 }));
+  assert.equal(R.majority, "reject"); assert.equal(R.no, 2);
+  const T = castVotes({ ok: true, formScore: 1, resonance: 0.1, neighbors: undefined });
+  assert.equal(tally(T).majority, "tie"); assert.equal(tally(T).abstain, 1); assert.equal(votesText(T), "form+ tables- context~");
+});
+
+test("3 voturi: voteCandidate - respins cand 2 voturi sunt nu, promovat doar dupa 2 probe, niciodata verified", () => {
+  const tbl = { resonance: (w) => (w === "planter" ? 0.9 : 0) }, ctx = { words: new Set(["the", "planter", "is", "xqzvj"]), known: new Set(["the", "is"]) };
+  const a = voteCandidate("planter", ctx, tbl, { trials: 0 }), b = voteCandidate("planter", ctx, tbl, { trials: 2 });
+  assert.equal(a.decision, "stay"); assert.equal(b.decision, "promote"); assert.equal(b.yes, 3);
+  const x = voteCandidate("xqzvj", ctx, tbl, { trials: 5 }); // context says yes, form and tables say no
+  assert.equal(x.decision, "reject"); assert.equal(x.yes, 1);
+  assert.equal(voteCandidate("zebra", { words: new Set(["zebra"]), known: new Set() }, { resonance: () => 0.1 }).decision, "stay"); // lone word: tie -> stays
+});
+
+test("3 voturi: innerLoop - 2/3 da promoveaza chiar fara context; gunoi cu context bun e totusi taiat; rezultatul arata voturile", () => {
+  const t = ti(), s = new NeuronStore(); s.ingest("planter xqzvj", known); // two unknown words, no known neighbour: context votes no for both
+  assert.equal(s.nodes.get("planter").nb, 0);
+  let seen = ""; for (let i = 0; i < 6; i++) for (const r of innerLoop(s, t, { maxTicks: 3 })) if (r.key === "planter") seen = r.votes;
+  assert.equal(s.nodes.get("planter").trust, "provisional"); assert.ok(seen.startsWith("form+ tables+ context-"), seen);
+  assert.ok(!s.nodes.has("xqzvj"));
+  const g = new NeuronStore(); g.ingest("the is xqzvj", known); // known neighbours: context votes yes, but form and tables vote no
+  for (let i = 0; i < 6; i++) innerLoop(g, t, { maxTicks: 3 });
+  assert.ok(!g.nodes.has("xqzvj"), "context alone must not save garbage");
+});

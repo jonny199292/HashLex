@@ -1,9 +1,9 @@
 // "Voce interioara": propose -> parse -> score -> critique -> promote / quarantine / prune, cu ponderi provizorii.
 // Intrarile noi (din input sau auto-generate) NU intra in modelul principal; doar omul (accept) le duce la "verified".
-import { validateMorphology } from "./morphology.js";
+import { validateMorphology, castVotes, tally, votesText } from "./morphology.js";
 
 export const TRUST = { quarantine: 0.2, provisional: 0.5, verified: 1.0, auto: 0.15 };
-export const CFG = { decay: 0.98, promoteAt: 0.7, keepAt: 0.55, minForm: 0.5, minFormKeep: 0.6, minVariantRes: 0.45, trialsToPromote: 2, maxFails: 3, maxTicks: 3, ttl: 12, budget: 0.15 };
+export const CFG = { decay: 0.98, promoteAt: 0.7, keepAt: 0.55, minForm: 0.5, minFormKeep: 0.6, minVariantRes: 0.45, trialsToPromote: 2, maxFails: 3, maxTicks: 3, ttl: 12, budget: 0.15, voting: true }; // voting: three voters (form, tables, context), majority decides
 
 export const fitness = ({ parse_ok, resonance, novelty, loop }) => 0.45 * parse_ok + 0.30 * resonance + 0.25 * novelty - 0.60 * loop;
 
@@ -22,9 +22,10 @@ export class NeuronStore {
   expire() { let k = 0; for (const [w, n] of this.nodes) if (n.trust !== "verified" && this.now - n.created > CFG.ttl) { this.nodes.delete(w); k++; } return k; }
   ingest(text, known) {
     this.now++; this.expire(); const added = []; this.blocked = [];
-    for (const w of text.toLowerCase().match(/[a-z]+/g) ?? []) if (!known.has(w) && !this.nodes.has(w)) {
+    const all = text.toLowerCase().match(/[a-z]+/g) ?? [], nb = all.filter((x) => known.has(x)).length; // known words in the same text = context for the context voter
+    for (const w of all) if (!known.has(w) && !this.nodes.has(w)) {
       if (this.dialectShare(known.size) >= CFG.budget) { this.blocked.push(w); continue; } // bugetul de carantina e plin
-      if (this._node(w, "quarantine", null)) added.push(w);
+      const nd = this._node(w, "quarantine", null); if (nd) { if (all.length > 1) nd.nb = nb; added.push(w); } // a one-word message has no context: the context voter abstains (counts yes)
     }
     return added;
   }
@@ -58,7 +59,11 @@ export function innerLoop(store, ti, { maxTicks = CFG.maxTicks } = {}) {
     const novelty = 1 / (1 + Math.min(n.trials, 1));
     const f = fitness({ parse_ok, resonance, novelty, loop: 0 }); n.trials++; n.last = store.now;
     let action = "keep";
-    if (!morph.ok || parse_ok < CFG.minForm || f < CFG.keepAt) { n.fails++; n.settled = false; action = n.fails >= CFG.maxFails ? "prune" : "fail"; }
+    const votes = castVotes({ ok: morph.ok, formScore: parse_ok, resonance, neighbors: n.auto && n.parent ? 1 : n.nb }), tl = tally(votes); // nb undefined = lone word: the context voter abstains
+    if (CFG.voting !== false && tl.majority !== "tie") { // no majority (a voter abstained): the weighted fitness below breaks the tie
+      if (tl.majority === "accept") { n.fails = 0; if (n.trials >= CFG.trialsToPromote) { if (n.trust === "quarantine") { n.trust = "provisional"; n.factor = TRUST.provisional; action = "promote"; } n.settled = true; } }
+      else { n.fails++; n.settled = false; action = n.fails >= CFG.maxFails ? "prune" : "fail"; }
+    } else if (!morph.ok || parse_ok < CFG.minForm || f < CFG.keepAt) { n.fails++; n.settled = false; action = n.fails >= CFG.maxFails ? "prune" : "fail"; }
     else if (f >= CFG.promoteAt) { n.fails = 0; if (n.trials >= CFG.trialsToPromote) { if (n.trust === "quarantine") { n.trust = "provisional"; n.factor = TRUST.provisional; action = "promote"; } n.settled = true; } }
     else if (parse_ok < CFG.minFormKeep) { n.fails++; n.settled = false; action = n.fails >= CFG.maxFails ? "prune" : "fail"; }
     else if (n.trials >= CFG.trialsToPromote) { n.settled = true; }
@@ -70,7 +75,7 @@ export function innerLoop(store, ti, { maxTicks = CFG.maxTicks } = {}) {
       if (r) { const loop = store.nodes.has(r.word) ? 1 : 0; variant = { word: r.word, loop, fitness: fitness({ parse_ok: 1, resonance: resonanceOf(ti, r.word), novelty: 1, loop }) }; if (!loop) store._node(r.word, "auto", n.key); }
     }
     store.touch(n.parent ?? "input", n.key);
-    const res = { key: n.key, trial: n.trials, parse_ok: +parse_ok.toFixed(2), resonance: +resonance.toFixed(3), novelty: +novelty.toFixed(3), fitness: +f.toFixed(3), action, w_eff: +store.wEff(n).toFixed(3), variant };
+    const res = { key: n.key, trial: n.trials, parse_ok: +parse_ok.toFixed(2), resonance: +resonance.toFixed(3), novelty: +novelty.toFixed(3), fitness: +f.toFixed(3), votes: votesText(votes), action, w_eff: +store.wEff(n).toFixed(3), variant };
     store.journal.push(res); out.push(res);
     if (action === "prune") store.nodes.delete(n.key);
   }
