@@ -66,7 +66,7 @@
     <div id="log"></div>
     <div class="composer">
       <div class="row">
-        <textarea id="prompt" placeholder="Ask: dot product of (3,-2,6) and (4,3,-1) | What is ai-gaussian? | draw a torus | 3 GB + 512 MB"></textarea>
+        <textarea id="prompt" placeholder="Ask: eval gaussian G(x) alpha=0.8, mu=(0,0,0), x=(1,0,0), sigma=(1,1,1) | to gaussian: hello world | dot product of (3,-2,6) and (4,3,-1) | draw a torus"></textarea>
         <button id="send" class="primary">Send</button>
       </div>
       <div class="row">
@@ -197,7 +197,7 @@ $("bPrune").onclick = async () => {
 
 await refreshScene();
 renderer.start();
-addMsg("bot", "Ready. Try: 'dot product of (3, -2, 6) and (4, 3, -1)', 'What is ai-gaussian?', 'draw a torus', or '12 kg + 45 degrees Celsius'.", { verdict: "LOOKUP", path: "3dgs:init", ms: 0 });
+addMsg("bot", "Ready. Try: 'eval gaussian G(x) ... for alpha=0.8, mu=(0,0,0), x=(1,0,0), sigma=(1,1,1)', 'to gaussian: hello world', 'dot product of (3, -2, 6) and (4, 3, -1)', 'What is ai-gaussian?', or 'draw a torus'.", { verdict: "LOOKUP", path: "3dgs:init", ms: 0 });
 </script>
 </body>
 </html>

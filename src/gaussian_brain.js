@@ -60,6 +60,20 @@ function hash40Hex(str) {
   return (h & mask40).toString(16).padStart(10, "0");
 }
 
+function hash40ToVec3(str) {
+  const hx = hash40Hex(str);
+  const c0 = parseInt(hx.slice(0, 3), 16) / 0xfff;
+  const c1 = parseInt(hx.slice(3, 6), 16) / 0xfff;
+  const c2 = parseInt(hx.slice(6, 10), 16) / 0xffff;
+  const map = (u) => Number(((u * 2 - 1) * 1.4).toFixed(4));
+  return [map(c0), map(c1), map(c2)];
+}
+
+const STOP_WORDS = new Set([
+  "the", "a", "an", "is", "are", "to", "of", "in", "on", "for",
+  "and", "or", "with", "what", "how", "why", "who",
+]);
+
 function parseVec3List(text) {
   const out = [];
   const re = /\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/g;
@@ -316,6 +330,72 @@ export class GaussianBrain {
       }
     }
 
+    // 8. 3D Gaussian density evaluation G(x) = alpha * exp(-0.5 * (x - mu)^T * Sigma^-1 * (x - mu))
+    const hasGaussKw = low.includes("gaussian") || (low.includes("g(x)") && low.includes("exp"));
+    const allVecs = parseVec3List(prompt);
+    const hasNamedParam = /\b(?:alpha|opacity|mu|mean|center|x|p|point|sigma|scale|std)\s*[:=]/i.test(prompt);
+    if (hasGaussKw && (hasNamedParam || allVecs.length >= 2)) {
+      const vec3Param = (names) => {
+        const re = new RegExp(`\\b(?:${names})\\s*[:=]\\s*\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)`, "i");
+        const m = prompt.match(re);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+      };
+      const vec4Param = (names) => {
+        const re = new RegExp(`\\b(?:${names})\\s*[:=]\\s*\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)`, "i");
+        const m = prompt.match(re);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])] : null;
+      };
+      const scalarParam = (names) => {
+        const re = new RegExp(`\\b(?:${names})\\s*[:=]\\s*(-?\\d+(?:\\.\\d+)?)\\b`, "i");
+        const m = prompt.match(re);
+        return m ? Number(m[1]) : null;
+      };
+
+      const alpha = scalarParam("alpha|opacity") ?? 1.0;
+      const mu = vec3Param("mu|mean|center") || [0, 0, 0];
+      let x = vec3Param("x|p|point");
+      if (!x) x = allVecs.length >= 2 ? allVecs[1] : (allVecs[0] || [0, 0, 0]);
+      let scale = vec3Param("sigma|scale|std");
+      if (!scale) {
+        const ss = scalarParam("sigma|scale|std");
+        scale = ss !== null ? [ss, ss, ss] : [1, 1, 1];
+      }
+      const quat = vec4Param("quat|q") || [1, 0, 0, 0];
+
+      if (scale.some((s) => !(s > 0))) {
+        return {
+          verdict: "REJECT",
+          path: "gaussian:eval_3dgs",
+          final: `[3dgs_eval] REJECT: invalid_sigma (${scale.map(fmtNum).join(", ")}) — all components must be > 0`,
+          shape: "torus",
+          overlays: [],
+        };
+      }
+      const cov = cov3d(scale, quat);
+      const inv = inv3x3(cov);
+      if (!inv) {
+        return {
+          verdict: "REJECT",
+          path: "gaussian:eval_3dgs",
+          final: "[3dgs_eval] REJECT: singular_covariance",
+          shape: "torus",
+          overlays: [],
+        };
+      }
+      const d2 = mahalanobisSq(x, mu, inv);
+      const gx = alpha * Math.exp(-0.5 * d2);
+      return {
+        verdict: "LOOKUP",
+        path: "gaussian:eval_3dgs",
+        final: `[3dgs_eval] G(x) = ${fmtNum(gx)} | d_M^2 = ${fmtNum(d2)} | alpha=${fmtNum(alpha)}, mu=(${mu.map(fmtNum).join(", ")}), x=(${x.map(fmtNum).join(", ")}), sigma=(${scale.map(fmtNum).join(", ")})`,
+        shape: "sphere",
+        overlays: [
+          { kind: "vector", label: "mu", mu, dir: [0, 1, 0], len: 0.35, color: [56, 189, 248] },
+          safeVec3Overlay(x, "x", [251, 191, 36]),
+        ],
+      };
+    }
+
     return null;
   }
 
@@ -473,6 +553,63 @@ export class GaussianBrain {
     return scored.slice(0, k);
   }
 
+  // Encoder: project any normal word or phrase into a 3D Gaussian using SVD vocab nodes + hash40 fallback
+  encodeTextToGaussian(text) {
+    const rawTokens = String(text || "").toLowerCase().match(/[a-z0-9][a-z0-9\-]*/g) || [];
+    const filtered = rawTokens.filter((t) => !STOP_WORDS.has(t));
+    const tokens = filtered.length > 0 ? filtered : rawTokens;
+    const matched = [];
+    const unmapped = [];
+    const pts = [];
+    let wSum = 0;
+    const acc = [0, 0, 0];
+
+    for (const tok of tokens) {
+      const g = this.gaussians.get(tok);
+      if (g) {
+        matched.push(tok);
+        pts.push({ p: g.mu, w: 1.0 });
+        acc[0] += g.mu[0]; acc[1] += g.mu[1]; acc[2] += g.mu[2];
+        wSum += 1.0;
+      } else {
+        const p = hash40ToVec3(tok);
+        unmapped.push(tok);
+        pts.push({ p, w: 0.45 });
+        acc[0] += p[0] * 0.45; acc[1] += p[1] * 0.45; acc[2] += p[2] * 0.45;
+        wSum += 0.45;
+      }
+    }
+
+    const mu = wSum > 0
+      ? [
+          Number((acc[0] / wSum).toFixed(4)),
+          Number((acc[1] / wSum).toFixed(4)),
+          Number((acc[2] / wSum).toFixed(4)),
+        ]
+      : [0, 0, 0];
+
+    let scale = [0.24, 0.22, 0.22];
+    if (pts.length >= 2 && wSum > 0) {
+      const varAxis = (ax) => {
+        let s = 0;
+        for (const item of pts) {
+          const d = item.p[ax] - mu[ax];
+          s += item.w * d * d;
+        }
+        return Math.min(0.75, Math.max(0.18, Math.sqrt(s / wSum) + 0.16));
+      };
+      scale = [
+        Number(varAxis(0).toFixed(4)),
+        Number(varAxis(1).toFixed(4)),
+        Number(varAxis(2).toFixed(4)),
+      ];
+    }
+
+    const opacity = Number((0.28 + 0.62 * (matched.length / Math.max(1, tokens.length))).toFixed(3));
+    const neighbors = this.nearestByMahalanobis(mu, 3);
+    return { mu, scale, opacity, hash40: hash40Hex(text), matched, unmapped, neighbors };
+  }
+
   // Exact + Byte-ngram typo match over Gaussian concept nodes
   _findConcept(prompt) {
     const low = prompt.toLowerCase().trim();
@@ -581,6 +718,46 @@ export class GaussianBrain {
 
     // 1. Explicit SDF shape command
     const low = raw.toLowerCase();
+
+    // 0. Friendly greeting -> instant 3DGS projection
+    if (/^(?:hey|hi|hello|salut|buna|yo|sup)[!.\s]*$/i.test(raw)) {
+      const enc = this.encodeTextToGaussian(raw);
+      const nbText = enc.neighbors.length
+        ? `\n[3DGS Mahalanobis nearest]: ${enc.neighbors.map((n) => `${n.label} (d2=${n.d2}, overlap=${n.overlap})`).join(", ")}`
+        : "";
+      return {
+        final: `Hello! Ask a vec3/3DGS formula (e.g. G(x) or dot product), a concept, or send any phrase to project it into 3D Gaussian space.\n[3DGS projection]: mu=(${enc.mu.join(", ")}), scale=(${enc.scale.join(", ")}), alpha=${enc.opacity}, hash40=${enc.hash40}${nbText}`,
+        verdict: "ACCEPT",
+        path: "gaussian:greeting",
+        activeIds: enc.neighbors.map((n) => n.id),
+        neighbors: enc.neighbors,
+        overlays: [{ kind: "vector", label: raw, mu: enc.mu, dir: vNorm(enc.mu), len: Number(Math.max(0.4, vLen(enc.mu)).toFixed(3)), color: [74, 222, 128] }],
+        shape: "sphere",
+        ms: Number((performance.now() - t0).toFixed(3)),
+        votes: "form+ conf+ rules+ (3+/0-)",
+      };
+    }
+
+    // 0b. Explicit text -> 3D Gaussian command
+    const encCmd = raw.match(/^(?:to\s+gaussian|encode|project|embed)\s*[:\-]?\s*(.+)$/i);
+    if (encCmd) {
+      const payload = encCmd[1].trim();
+      const enc = this.encodeTextToGaussian(payload);
+      const nbText = enc.neighbors.length
+        ? `\n[3DGS Mahalanobis nearest]: ${enc.neighbors.map((n) => `${n.label} (d2=${n.d2}, overlap=${n.overlap})`).join(", ")}`
+        : "";
+      return {
+        final: `[text_to_3dgs] "${payload}" -> mu=(${enc.mu.join(", ")}), scale=(${enc.scale.join(", ")}), alpha=${enc.opacity}, hash40=${enc.hash40}\n[svd_matched]: ${enc.matched.join(", ") || "(none)"} | [hash40_projected]: ${enc.unmapped.join(", ") || "(none)"}${nbText}`,
+        verdict: "LOOKUP",
+        path: "gaussian:text_to_3dgs",
+        activeIds: enc.neighbors.map((n) => n.id),
+        neighbors: enc.neighbors,
+        overlays: [{ kind: "vector", label: payload.slice(0, 18), mu: enc.mu, dir: vNorm(enc.mu), len: Number(Math.max(0.4, vLen(enc.mu)).toFixed(3)), color: [56, 189, 248] }],
+        shape: "sphere",
+        ms: Number((performance.now() - t0).toFixed(3)),
+        votes: "form+ conf+ rules+ (3+/0-)",
+      };
+    }
     for (const sh of ["sphere", "box", "cube", "torus", "cone", "capsule"]) {
       if (new RegExp(`\\b(?:show|draw|render)\\s+(?:a\\s+|the\\s+)?${sh}\\b`, "i").test(low)) {
         const sdfShape = sh === "cube" ? "box" : sh;
@@ -648,14 +825,37 @@ export class GaussianBrain {
       };
     }
 
-    // 5. No confident Gaussian match -> honest ABSTAIN (never hallucinate)
+    // 5. Project query into 3D Gaussian space; non-question text returns text_to_3dgs, unanchored questions stay honest ABSTAIN
+    const enc = this.encodeTextToGaussian(raw);
+    const isFactualQuestion = raw.includes("?") || /^(?:what|who|why|when|where|how|is|are|can|do|does|did|will|should|explain|define|prove|ce|cine|cand|unde|cum)\b/i.test(low);
+    const overlay = { kind: "vector", label: raw.slice(0, 18), mu: enc.mu, dir: vNorm(enc.mu), len: Number(Math.max(0.4, vLen(enc.mu)).toFixed(3)), color: isFactualQuestion ? [251, 191, 36] : [56, 189, 248] };
+    const nbText = enc.neighbors.length
+      ? `\n[3DGS Mahalanobis nearest]: ${enc.neighbors.map((n) => `${n.label} (d2=${n.d2}, overlap=${n.overlap})`).join(", ")}`
+      : "";
+
+    if (!isFactualQuestion) {
+      const hasSvd = enc.matched.length > 0;
+      return {
+        final: `[text_to_3dgs] "${raw}" -> mu=(${enc.mu.join(", ")}), scale=(${enc.scale.join(", ")}), alpha=${enc.opacity}, hash40=${enc.hash40}\n[svd_matched]: ${enc.matched.join(", ") || "(none)"} | [hash40_projected]: ${enc.unmapped.join(", ") || "(none)"}${nbText}`,
+        verdict: hasSvd ? "ACCEPT" : "REVISE",
+        path: "gaussian:text_to_3dgs",
+        activeIds: enc.neighbors.map((n) => n.id),
+        neighbors: enc.neighbors,
+        overlays: [overlay],
+        shape: "sphere",
+        ms: Number((performance.now() - t0).toFixed(3)),
+        votes: hasSvd ? "form+ conf+ rules+ (3+/0-)" : "form+ conf~ rules~ (1+/0-)",
+      };
+    }
+
+    const qNear = enc.neighbors.map((n) => `${n.label} (d2=${n.d2})`).join(", ") || "(none)";
     return {
-      final: "[NO_GAUSSIAN / ABSTAIN] No high-opacity Gaussian covers this query. Use 'Learn / Densify' to add a concept in quarantine.",
+      final: `[NO_GAUSSIAN / ABSTAIN] No high-opacity Gaussian covers this query. Use 'Learn / Densify' to add a concept in quarantine.\n[3DGS query projection]: mu=(${enc.mu.join(", ")}), scale=(${enc.scale.join(", ")}), nearest=${qNear}`,
       verdict: "ABSTAIN",
       path: "gaussian:abstain",
-      activeIds: [],
-      neighbors: [],
-      overlays: [],
+      activeIds: enc.neighbors.map((n) => n.id),
+      neighbors: enc.neighbors,
+      overlays: [overlay],
       shape: "torus",
       ms: Number((performance.now() - t0).toFixed(3)),
       votes: "form+ conf- rules~ (1+/1-)",

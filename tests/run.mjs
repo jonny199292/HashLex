@@ -121,4 +121,36 @@ test("densify -> accept / reject -> opacity prune", () => {
   brain.gaussians.delete("quantumblob");
 });
 
+test("3DGS formula evaluation G(x)", () => {
+  const res = brain.answer("eval gaussian G(x) = alpha * exp(-0.5 * (x - mu)^T * Sigma^-1 * (x - mu)) for alpha=0.8, mu=(0,0,0), x=(1,0,0), sigma=(1,1,1)");
+  assert.equal(res.verdict, "LOOKUP");
+  assert.ok(res.final.includes("0.485225"), `unexpected: ${res.final}`);
+  assert.ok(res.final.includes("d_M^2 = 1"), `unexpected: ${res.final}`);
+  assert.equal(res.overlays.length, 2);
+});
+
+test("normal words to 3D Gaussian & greetings", () => {
+  const hi = brain.answer("hey");
+  assert.equal(hi.verdict, "ACCEPT");
+  assert.equal(hi.path, "gaussian:greeting");
+  assert.equal(hi.neighbors.length, 3);
+  assert.equal(hi.overlays.length, 1);
+
+  const enc = brain.answer("to gaussian: fast gpu memory");
+  assert.equal(enc.verdict, "LOOKUP");
+  assert.equal(enc.path, "gaussian:text_to_3dgs");
+  assert.ok(enc.final.includes("mu=("));
+  assert.equal(enc.neighbors.length, 3);
+
+  const word = brain.answer("water");
+  assert.equal(word.verdict, "ACCEPT");
+  assert.equal(word.path, "gaussian:text_to_3dgs");
+  assert.equal(word.neighbors.length, 3);
+
+  const adv = brain.answer("what is a duck on water?");
+  assert.equal(adv.verdict, "ABSTAIN");
+  assert.equal(adv.neighbors.length, 3);
+  assert.equal(adv.overlays.length, 1);
+});
+
 console.log(`\nALL ${passed} TESTS PASSED`);
