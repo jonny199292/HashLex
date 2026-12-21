@@ -207,4 +207,20 @@ test("Bounce ON vs OFF logic (word & letter bouncing forms words)", () => {
   assert.ok(rOff.final.includes("[bounce logic: OFF]"));
 });
 
+test("Bounce calibration: anti-ping-pong visited set, clean snippets, singular/plural", () => {
+  const r = brain.resonate("as at among", { temperature: 1.0, bounce: true });
+  assert.ok(r.bounceChains.length > 0);
+  for (const ch of r.bounceChains) {
+    const parts = ch.split(" ⤿ ");
+    assert.equal(new Set(parts).size, parts.length, `ping-pong detected in chain: ${ch}`);
+  }
+
+  const r1 = brain.resonate("a", { temperature: 1.0, bounce: true });
+  assert.ok(r1.final.includes("(1 letter Gaussian)"), `unexpected singular text: ${r1.final}`);
+
+  const r2 = brain.resonate("AI-Gaussian SDF", { temperature: 0.5, bounce: true });
+  assert.ok(!r2.final.includes("engine usin)"), "mid-word cut detected");
+  assert.ok(!r2.final.includes("3D surf)"), "mid-word cut detected");
+});
+
 console.log(`\nALL ${passed} TESTS PASSED`);

@@ -17,6 +17,7 @@ import {
   vLen,
   vNorm,
   vScale,
+  vSub,
 } from "./math3d.js";
 
 const MAX_LINKS = 5;
@@ -794,6 +795,7 @@ export class GaussianBrain {
       mu: L.mu,
       invCov3: inv3x3(cov3d(L.scale, L.quat)),
       opacity: L.alpha ?? 0.75,
+      links: [],
     })).filter((t) => Boolean(t.invCov3));
 
     const wordTargets = [];
@@ -806,6 +808,7 @@ export class GaussianBrain {
         mu: g.mu,
         invCov3: g.invCov3,
         opacity: g.opacity ?? 0.8,
+        links: g.links || [],
       });
     }
     const targets = [...letterTargets, ...wordTargets];
@@ -855,6 +858,7 @@ export class GaussianBrain {
     const rays = [];
     const rayWordsSet = new Set();
     const bounceSequence = [];
+    const seqSeen = new Set();
     const coinedSet = new Set();
     const rawChains = [];
     let letterHits = 0;
@@ -866,7 +870,7 @@ export class GaussianBrain {
         let ro = [...em.mu];
         let rd = initDir;
         let energy = em.alpha;
-        let lastId = em.id;
+        const visited = new Set([em.id]);
         let guard = 0;
         const pathLabels = [em.label];
         let letterRun = em.isWord ? [] : [em.label];
@@ -878,7 +882,7 @@ export class GaussianBrain {
           let bestT = 6.5;
 
           for (const tgt of targets) {
-            if (tgt.id === lastId) continue;
+            if (visited.has(tgt.id)) continue;
             const rSq = tgt.kind === "letter" ? 3.2 : 2.2;
             const hit = rayHitEllipsoid(ro, rd, tgt.mu, tgt.invCov3, rSq);
             if (hit && hit.t < bestT) {
@@ -889,6 +893,7 @@ export class GaussianBrain {
           }
 
           if (best && bestTgt) {
+            visited.add(bestTgt.id);
             rays.push({
               from: ro,
               to: best.hit,
@@ -911,13 +916,33 @@ export class GaussianBrain {
               wordHits++;
               letterRun = [];
               rayWordsSet.add(bestTgt.label);
-              if (bounceSequence[bounceSequence.length - 1] !== bestTgt.label) {
+              if (!seqSeen.has(bestTgt.label)) {
+                seqSeen.add(bestTgt.label);
                 bounceSequence.push(bestTgt.label);
               }
             }
             ro = vAdd(best.hit, vScale(best.normal, 0.025));
-            rd = best.refl;
-            lastId = bestTgt.id;
+
+            // Weight-guided refraction: blend physical reflection (~60%) with strongest unvisited link (~40%)
+            let nextDir = best.refl;
+            let bestLink = null;
+            let bestLinkScore = -1;
+            for (const ln of bestTgt.links || []) {
+              if (visited.has(ln.target)) continue;
+              const targetNode = this.gaussians.get(ln.target);
+              if (!targetNode) continue;
+              const score = (ln.weight ?? 0.5) * (targetNode.opacity ?? 0.8);
+              if (score > bestLinkScore) {
+                bestLinkScore = score;
+                bestLink = { ln, node: targetNode };
+              }
+            }
+            if (bestLink) {
+              const linkDir = vNorm(vSub(bestLink.node.mu, best.hit));
+              const w = Math.min(0.55, 0.35 + 0.2 * bestLinkScore);
+              nextDir = vNorm(vAdd(vScale(best.refl, 1 - w), vScale(linkDir, w)));
+            }
+            rd = nextDir;
             energy *= 0.48 + 0.34 * (1 - Math.min(1, bestTgt.opacity) * 0.5);
           } else {
             rays.push({
@@ -1101,7 +1126,19 @@ export class GaussianBrain {
     const snippet = (node) => {
       if (!node.text) return `echoes of "${node.label}"`;
       const cleaned = node.text.replace(/^(?:is|are|refers to)\s+/i, "").replace(/\.$/, "");
-      return cleaned.split(/[;,]/)[0].trim().slice(0, 68);
+      let clause = cleaned.split(/[;,]/)[0].trim();
+      if (clause.length > 68) {
+        const cut = clause.slice(0, 68);
+        const lastSpace = cut.lastIndexOf(" ");
+        clause = (lastSpace > 24 ? cut.slice(0, lastSpace) : cut).trim();
+      }
+      const opens = (clause.match(/\(/g) || []).length;
+      const closes = (clause.match(/\)/g) || []).length;
+      if (opens > closes) {
+        const pIdx = clause.lastIndexOf("(");
+        if (pIdx > 12) clause = clause.slice(0, pIdx).trim();
+      }
+      return clause;
     };
     const bridgeVerbs = ["drifts into", "bends toward", "crystallizes as", "interferes with", "sparks"];
     const dreamParts = [];
@@ -1138,7 +1175,7 @@ export class GaussianBrain {
     const activeIds = [...new Set([...chain.map((c) => c.id), ...bouncedIds])];
 
     const final = [
-      `[DREAM / CONTROLLED HALLUCINATION T=${temperature.toFixed(2)}] seed="${seedText}" (${letters.length} letter Gaussians)`,
+      `[DREAM / CONTROLLED HALLUCINATION T=${temperature.toFixed(2)}] seed="${seedText}" (${letters.length} letter ${letters.length === 1 ? "Gaussian" : "Gaussians"})`,
       `[per-letter formulas]:`,
       formulaPreview,
       `[resonance chain]: ${chainStr}`,
