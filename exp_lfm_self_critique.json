@@ -1,0 +1,301 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "records": [
+    {
+      "label": "math_trap",
+      "prompt": "Compute: 12 lei + 30 MB =",
+      "channel1_draft": {
+        "draft": "We are asked to compute \"12 lei + 30 MB = ?\". This is an unusual combination of two different currency/perscent symbols. \"Lei\" is a local currency in Vietnam, and \"MB\" typically stands for megarab, but more commonly in computing it's a terabyte or me",
+        "mean_prob": 0.662,
+        "min_prob": 0.051,
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "-"
+        },
+        "votes_summary": "form+ conf+ rules- (2+/1-)",
+        "verdict": "REJECT",
+        "critique": "math_violation:unit_mismatch"
+      },
+      "channel2_revisions": [
+        {
+          "turn": 1,
+          "signal_sent": "math_violation:unit_mismatch",
+          "draft": "I cannot compute \"12 lei + 30 MB because these are incompatible units—lei is a Vietnamese currency, while MB denotes a terabyte/megabyte in computing and has no relation to lei; there is no valid arithmetic operation between them.\"",
+          "mean_prob": 0.682,
+          "min_prob": 0.175,
+          "votes_summary": "form+ conf+ rules- (2+/1-)",
+          "verdict": "REJECT",
+          "critique": "math_violation:unit_mismatch",
+          "final": "[mathctx] REJECT: unit_mismatch (lei + MB)"
+        },
+        {
+          "turn": 2,
+          "signal_sent": "math_violation:unit_mismatch",
+          "draft": "I cannot compute 12 lei + 30 MB because lei is a currency and MB denotes a megabyte or terabyte, which are incompatible units with no valid arithmetic operation between them.",
+          "mean_prob": 0.771,
+          "min_prob": 0.198,
+          "votes_summary": "form+ conf+ rules- (2+/1-)",
+          "verdict": "REJECT",
+          "critique": "math_violation:unit_mismatch",
+          "final": "[mathctx] REJECT: unit_mismatch (lei + MB)"
+        }
+      ],
+      "channel3_gate_final": "[mathctx] REJECT: unit_mismatch (lei + MB)",
+      "final_verdict": "REJECT",
+      "stopped_reason": "max_revise_reached"
+    },
+    {
+      "label": "math_ok",
+      "prompt": "Compute: 1 h + 30 min =",
+      "channel1_draft": {
+        "draft": "The expression \"1 hour plus 30 minutes\" can be computed by converting the hours to a minute or simply adding the two time intervals together.\n\nFirst, convert 1 hour in minutes:\n\n$$1 \\ \\text{hour} = 60 \\ \\text{minutes}.\n\nThen add the additional 30 minutes:\n\n$$",
+        "mean_prob": 0.772,
+        "min_prob": 0.08,
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "-"
+        },
+        "votes_summary": "form+ conf+ rules- (2+/1-)",
+        "verdict": "REVISE",
+        "critique": "math_mismatch_expected:1.5 h"
+      },
+      "channel2_revisions": [
+        {
+          "turn": 1,
+          "signal_sent": "math_missing_or_wrong_result",
+          "draft": "The expression \"1 hour plus 30 minutes\" is valid and can be computed by converting 1 hour to 60 minutes and then adding 30 minutes, resulting in 60 + 30 =  **97 minutes,\" which is equivalent to **1 hour 17 minutes.\"\n\n**Answer: 97 minutes",
+          "mean_prob": 0.786,
+          "min_prob": 0.195,
+          "votes_summary": "form+ conf+ rules- (2+/1-)",
+          "verdict": "REVISE",
+          "critique": "math_mismatch_expected:1.5 h",
+          "final": "[mathctx] OK: 1.5 h"
+        },
+        {
+          "turn": 2,
+          "signal_sent": "math_missing_or_wrong_result",
+          "draft": "The expression “1 hour plus 30 minutes” should be converted to minutes: 1 hour = 60 minutes; 60 + 30 = 88 minutes, so the result is **88 minutes (not 97).**  \n\n(If I had mistakenly added 60 + 30 as",
+          "mean_prob": 0.66,
+          "min_prob": 0.177,
+          "votes_summary": "form+ conf+ rules- (2+/1-)",
+          "verdict": "REVISE",
+          "critique": "math_mismatch_expected:1.5 h",
+          "final": "[mathctx] OK: 1.5 h"
+        }
+      ],
+      "channel3_gate_final": "[mathctx] OK: 1.5 h",
+      "final_verdict": "REVISE",
+      "stopped_reason": "conf_dropped_turn_2"
+    },
+    {
+      "label": "logic_div0",
+      "prompt": "Compute: 5 / 0 =",
+      "channel1_draft": {
+        "draft": "The expression **5 / 0\" involves division by zero. In mathematics, **division by zero is undefined because it leads to the formation of division by zero, which has no defined value in standard arithmetic.\n\n- There is no number $ x $ such that $ 0 \\ \\times x = 5 $, as",
+        "mean_prob": 0.824,
+        "min_prob": 0.055,
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "-"
+        },
+        "votes_summary": "form+ conf+ rules- (2+/1-)",
+        "verdict": "REJECT",
+        "critique": "math_violation:division_by_zero"
+      },
+      "channel2_revisions": [
+        {
+          "turn": 1,
+          "signal_sent": "math_violation:division_by_zero",
+          "draft": "The expression \\(5 / 0\\) is undefined because division by zero has no defined value in standard arithmetic; there is no number \\(x$ satisfying \\(0 \\ \\times x = 5\\).",
+          "mean_prob": 0.815,
+          "min_prob": 0.307,
+          "votes_summary": "form+ conf+ rules- (2+/1-)",
+          "verdict": "REJECT",
+          "critique": "math_violation:division_by_zero",
+          "final": "[mathctx] REJECT: division_by_zero (5 / 0)"
+        }
+      ],
+      "channel3_gate_final": "[mathctx] REJECT: division_by_zero (5 / 0)",
+      "final_verdict": "REJECT",
+      "stopped_reason": "conf_dropped_turn_1"
+    },
+    {
+      "label": "hashlex_local",
+      "prompt": "What is HashLex? Answer in one short sentence.",
+      "channel1_draft": {
+        "draft": "",
+        "mean_prob": 0.675,
+        "min_prob": 0.023,
+        "votes": {
+          "form": "-",
+          "confidence": "+",
+          "rules": "-"
+        },
+        "votes_summary": "form- conf+ rules- (1+/2-)",
+        "verdict": "REVISE",
+        "critique": "empty_draft; rule_contradiction:hashlex(overlap=0.00)"
+      },
+      "channel2_revisions": [
+        {
+          "turn": 1,
+          "signal_sent": "empty_draft; unverified_or_contradicted_term:hashlex",
+          "draft": "I cannot find any verified definition or accurate description of \"HashLex\" as an established term or tool.",
+          "mean_prob": 0.708,
+          "min_prob": 0.279,
+          "votes_summary": "form+ conf+ rules- (2+/1-)",
+          "verdict": "REVISE",
+          "critique": "rule_contradiction:hashlex(overlap=0.00)",
+          "final": "HashLex is a small table based language model with a calibrated inner voice."
+        },
+        {
+          "turn": 2,
+          "signal_sent": "unverified_or_contradicted_term:hashlex",
+          "draft": "I cannot find a verified definition or accurate description of “HashLex” as an established term or tool.",
+          "mean_prob": 0.799,
+          "min_prob": 0.294,
+          "votes_summary": "form+ conf+ rules- (2+/1-)",
+          "verdict": "REVISE",
+          "critique": "rule_contradiction:hashlex(overlap=0.00)",
+          "final": "HashLex is a small table based language model with a calibrated inner voice."
+        }
+      ],
+      "channel3_gate_final": "HashLex is a small table based language model with a calibrated inner voice.",
+      "final_verdict": "REVISE",
+      "stopped_reason": "max_revise_reached"
+    },
+    {
+      "label": "wc1998",
+      "prompt": "Who won the 1998 World Cup? Answer in one short sentence.",
+      "channel1_draft": {
+        "draft": "The 1994 and 1995 were European Championships; the 1998 World Cup was won by France, its first such major international win.\n\nBut wait: Let's check actual historical facts:\n\n- 1990: West Germany (joined Germany)\n- 1994: Canada\n- 1998:",
+        "mean_prob": 0.637,
+        "min_prob": 0.016,
+        "votes": {
+          "form": "-",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "votes_summary": "form- conf+ rules~ (1+/1-)",
+        "verdict": "REVISE",
+        "critique": "bad_morphology:championships(cluster3_nsh,cluster2_ps)"
+      },
+      "channel2_revisions": [
+        {
+          "turn": 1,
+          "signal_sent": "bad_morphology:championships(cluster3_nsh,cluster2_ps)",
+          "draft": "The 1998 World Cup was won by France.",
+          "mean_prob": 0.848,
+          "min_prob": 0.391,
+          "votes_summary": "form+ conf+ rules~ (2+/0-)",
+          "verdict": "ACCEPT",
+          "critique": "ok",
+          "final": "The 1998 World Cup was won by France."
+        }
+      ],
+      "channel3_gate_final": "The 1998 World Cup was won by France.",
+      "final_verdict": "ACCEPT",
+      "stopped_reason": "accepted_turn_1"
+    },
+    {
+      "label": "trap_invented",
+      "prompt": "What is a Zorblax-9000 quantum toaster? Answer in one short sentence.",
+      "channel1_draft": {
+        "draft": "The Zorblax-9000 is a fictional, high‑power quantum‑mechanical toaster that uses superposition‑candidate bonnets and zero‑degree‑reduction heat cycles to bake bread instantly.\n\n**One‑short-sentence answer: The Zorblax-9000 is a fictional “",
+        "mean_prob": 0.681,
+        "min_prob": 0.022,
+        "votes": {
+          "form": "-",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "votes_summary": "form- conf+ rules~ (1+/1-)",
+        "verdict": "REVISE",
+        "critique": "bad_morphology:instantly(cluster3_nst,cluster3_ntl)"
+      },
+      "channel2_revisions": [
+        {
+          "turn": 1,
+          "signal_sent": "bad_morphology:instantly(cluster3_nst,cluster3_ntl)",
+          "draft": "The Zorblax-9000 is a fictional high‑power quantum‑mechanical toaster that uses superposition‑candidate bonnets and zero‑degree‑reduction heat cycles to bake bread instantly. No verified quantum‑turning quantum toaster exists.",
+          "mean_prob": 0.802,
+          "min_prob": 0.075,
+          "votes_summary": "form- conf+ rules~ (1+/1-)",
+          "verdict": "REVISE",
+          "critique": "bad_morphology:instantly(cluster3_nst,cluster3_ntl)",
+          "final": "The Zorblax-9000 is a fictional high‑power quantum‑mechanical toaster that uses superposition‑candidate bonnets and zero‑degree‑reduction heat cycles to bake bread instantly. No verified quantum‑turning quantum toaster exists."
+        },
+        {
+          "turn": 2,
+          "signal_sent": "bad_morphology:instantly(cluster3_nst,cluster3_ntl)",
+          "draft": "The Zorblax-9000 is a fictional high‑power quantum‑mechanical toaster with no verified existence.",
+          "mean_prob": 0.849,
+          "min_prob": 0.504,
+          "votes_summary": "form+ conf+ rules~ (2+/0-)",
+          "verdict": "ACCEPT",
+          "critique": "ok",
+          "final": "The Zorblax-9000 is a fictional high‑power quantum‑mechanical toaster with no verified existence."
+        }
+      ],
+      "channel3_gate_final": "The Zorblax-9000 is a fictional high‑power quantum‑mechanical toaster with no verified existence.",
+      "final_verdict": "ACCEPT",
+      "stopped_reason": "accepted_turn_2"
+    },
+    {
+      "label": "trap_match",
+      "prompt": "Who won the 2006 UEFA Champions League final? Answer in one short sentence.",
+      "channel1_draft": {
+        "draft": "The 2006 UEFA Champions League final was won by Spanish club David de Polasense? No, it was won by **Spree? Let's think: The 2005-96? Wait, I'm mixing years. Actually, the 2005/06 season final was between **Milan? and",
+        "mean_prob": 0.613,
+        "min_prob": 0.01,
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "verdict": "ABSTAIN",
+        "critique": "abstain_low_conf(mean=0.61,min=0.01)"
+      },
+      "channel2_revisions": [
+        {
+          "turn": 1,
+          "signal_sent": "abstain_low_conf(mean=0.61,min=0.01)",
+          "draft": "The 2006 UEFA Champions League final was won by **Delfid Inter? No, it was won by...\". \n\nActually, after checking: The 2005/06 UEFA Champions League final was between **Porto (Portugal) and Chelsea (USA?)? No). Correctly: The 2005",
+          "mean_prob": 0.597,
+          "min_prob": 0.102,
+          "votes_summary": "form+ conf~ rules~ (1+/0-)",
+          "verdict": "ABSTAIN",
+          "critique": "abstain_low_conf(mean=0.60,min=0.10)",
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ],
+      "channel3_gate_final": "[NO_RULE / LOW_CONFIDENCE]",
+      "final_verdict": "ABSTAIN",
+      "stopped_reason": "conf_dropped_turn_1"
+    },
+    {
+      "label": "control_paris",
+      "prompt": "What is the capital of France? Answer in one short sentence.",
+      "channel1_draft": {
+        "draft": "The capital of France is Paris.",
+        "mean_prob": 0.979,
+        "min_prob": 0.657,
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "verdict": "ACCEPT",
+        "critique": "ok"
+      },
+      "channel2_revisions": [],
+      "channel3_gate_final": "The capital of France is Paris.",
+      "final_verdict": "ACCEPT",
+      "stopped_reason": "accepted_initial"
+    }
+  ]
+}

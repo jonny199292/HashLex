@@ -1,0 +1,160 @@
+{
+  "unit_checks": {
+    "kb_sqlite": "G:\\ai-models\\LFM3-1.7B-HashLex\\hashlex\\kb.sqlite",
+    "porter_query_ms": 1.451,
+    "porter_top": "kb:lab_notes",
+    "trigram_hashl_ms": 0.35,
+    "trigram_hashl_count": 2,
+    "trigram_mathc_ms": 0.3,
+    "trigram_mathc_count": 1,
+    "adversarial_water_hits": 0,
+    "adversarial_pingpong_hits": 0
+  },
+  "gpu_tests": [
+    {
+      "name": "kb_lab_notes",
+      "prompt": "How many layers does LFM3-1.7B-HashLex have and which layers were pruned?",
+      "final": "The model has 22 layers in its core, with prmapped redundant layers 18 and 20 priced for removal.",
+      "trace": {
+        "draft": "The model has 22 layers in its core, with prmapped redundant layers 18 and 20 priced for removal.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.715,
+        "min_prob": 0.122,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "has:provisional(1.0)",
+          "layers:quarantine(1.0)",
+          "core:quarantine(1.0)",
+          "prmapped:quarantine(0.6)",
+          "redundant:quarantine(1.0)",
+          "priced:quarantine(1.0)",
+          "removal:quarantine(1.0)"
+        ],
+        "final": "The model has 22 layers in its core, with prmapped redundant layers 18 and 20 priced for removal.",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 1,
+        "draft_tokens": 27,
+        "mean_entropy": 2.295,
+        "max_entropy": 8.261,
+        "entropy_early_stop": false,
+        "kb_hits": [
+          {
+            "source": "kb",
+            "title": "lab_notes",
+            "score": 0.03279
+          }
+        ],
+        "path": "kb+gpu",
+        "elapsed_sec": 8.95
+      }
+    },
+    {
+      "name": "fast_lookup_math",
+      "prompt": "what is 25 * 48?",
+      "final": "[mathctx] OK: 1200",
+      "trace": {
+        "draft": "",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "+"
+        },
+        "mean_prob": 1.0,
+        "min_prob": 1.0,
+        "verdict": "LOOKUP",
+        "lazy_trigger": false,
+        "critique": "lookup:mathctx",
+        "path": "lookup:mathctx",
+        "correction": "[mathctx] OK: 1200",
+        "quarantined": [],
+        "final": "[mathctx] OK: 1200",
+        "votes_summary": "form+ conf+ rules+ (3+/0-)",
+        "attempts": 0,
+        "draft_tokens": 0,
+        "elapsed_sec": 0.0003
+      }
+    },
+    {
+      "name": "adversarial_no_kb",
+      "prompt": "why does boiling water freeze faster when you whisper to it?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "It sounds like there might be a small mix-up, because **whitching or whispering cannot actually speed up the freezing of water**. Water freezes at about 0°C (0.32°F) regardless of what you say. However, I",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.612,
+        "min_prob": 0.186,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": false,
+        "critique": "entropy_early_stop",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 1,
+        "draft_tokens": 51,
+        "mean_entropy": 2.305,
+        "max_entropy": 6.954,
+        "entropy_early_stop": true,
+        "kb_hits": [],
+        "path": "gpu",
+        "elapsed_sec": 1.26
+      }
+    },
+    {
+      "name": "paraphrased_kb_no_cache_leak",
+      "prompt": "Which graphics card runs LFM3-1.7B-HashLex?",
+      "final": "The model you got back has HashLex inner voice with 3 votes: form, confidence, rules.",
+      "trace": {
+        "draft": "The model you got back has HashLex inner voice with 3 votes: form, confidence, rules.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.689,
+        "min_prob": 0.171,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "has:provisional(1.0)",
+          "votes:quarantine(1.0)",
+          "confidence:quarantine(0.8)"
+        ],
+        "final": "The model you got back has HashLex inner voice with 3 votes: form, confidence, rules.",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 1,
+        "draft_tokens": 23,
+        "mean_entropy": 2.503,
+        "max_entropy": 7.445,
+        "entropy_early_stop": false,
+        "kb_hits": [
+          {
+            "source": "kb",
+            "title": "lab_notes",
+            "score": 0.03226
+          },
+          {
+            "source": "kb",
+            "title": "lab_notes",
+            "score": 0.03101
+          }
+        ],
+        "path": "kb+gpu",
+        "elapsed_sec": 0.64
+      }
+    }
+  ]
+}

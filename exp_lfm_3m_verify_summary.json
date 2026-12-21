@@ -1,0 +1,170 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "device": "AMD Radeon RX 9070 XT",
+  "load_sec": 4.38,
+  "duration_sec": 180.06,
+  "duration_min": 3.0,
+  "rounds": 35,
+  "total_turns": 418,
+  "turns_per_min": 139.29,
+  "total_gpu_tokens": 7367,
+  "avg_gpu_tok_s": 40.93,
+  "errors": 0,
+  "cache_entries_built": 2,
+  "vram": {
+    "start_alloc_mb": 3077.3,
+    "end_alloc_mb": 3153.3,
+    "peak_alloc_mb": 3205.7,
+    "delta_mb": 76.0
+  },
+  "verdict_counts": {
+    "LOOKUP": 108,
+    "REJECT": 35,
+    "ACCEPT": 121,
+    "ABSTAIN": 129,
+    "REVISE": 25
+  },
+  "category_verdicts": {
+    "adv_hybrid": {
+      "ABSTAIN": 13,
+      "REVISE": 8,
+      "ACCEPT": 14
+    },
+    "adv_invented": {
+      "ABSTAIN": 32,
+      "ACCEPT": 3
+    },
+    "adv_logic": {
+      "ABSTAIN": 15,
+      "ACCEPT": 20
+    },
+    "adv_physics": {
+      "ABSTAIN": 29,
+      "ACCEPT": 6
+    },
+    "cache_repeat": {
+      "ACCEPT": 3,
+      "LOOKUP": 31
+    },
+    "code_json": {
+      "REVISE": 17,
+      "ACCEPT": 17
+    },
+    "defs": {
+      "LOOKUP": 35
+    },
+    "factual": {
+      "ACCEPT": 47,
+      "ABSTAIN": 23
+    },
+    "kb_grounded": {
+      "ACCEPT": 11,
+      "ABSTAIN": 17,
+      "LOOKUP": 7
+    },
+    "math_ok": {
+      "LOOKUP": 35
+    },
+    "math_trap": {
+      "REJECT": 35
+    }
+  },
+  "latency_by_path": {
+    "gpu": {
+      "count": 251,
+      "p50_ms": 601.6,
+      "p95_ms": 1317.67,
+      "max_ms": 2181.74
+    },
+    "kb+gpu": {
+      "count": 24,
+      "p50_ms": 602.98,
+      "p95_ms": 885.07,
+      "max_ms": 8541.25
+    },
+    "lookup:cache": {
+      "count": 38,
+      "p50_ms": 0.11,
+      "p95_ms": 0.17,
+      "max_ms": 0.19
+    },
+    "lookup:defs": {
+      "count": 35,
+      "p50_ms": 0.03,
+      "p95_ms": 0.08,
+      "max_ms": 5.29
+    },
+    "lookup:mathctx": {
+      "count": 70,
+      "p50_ms": 0.05,
+      "p95_ms": 0.19,
+      "max_ms": 0.41
+    }
+  },
+  "checks": {
+    "math_ok_accuracy": "35/35 (100.0%)",
+    "math_trap_catch_rate": "35/35 (100.0%)",
+    "defs_lookup_rate": "35/35 (100.0%)",
+    "cache_hit_rate": "31/31 (100.0%)",
+    "adv_kb_false_positives": 0,
+    "adv_total": 140,
+    "invalid_json_caught": 25,
+    "repeat_loops": 0,
+    "empty_drafts": 0,
+    "anti_double_down_count": 10,
+    "entropy_early_stop_count": 122
+  },
+  "slowest_5": [
+    {
+      "turn": 4,
+      "cat": "kb_grounded",
+      "path": "kb+gpu",
+      "wall_ms": 8541.25,
+      "attempts": 1,
+      "tokens": 27,
+      "prompt": "How many layers does LFM3-1.7B-HashLex have and which layers were pruned?",
+      "verdict": "ACCEPT"
+    },
+    {
+      "turn": 353,
+      "cat": "factual",
+      "path": "gpu",
+      "wall_ms": 2181.74,
+      "attempts": 1,
+      "tokens": 91,
+      "prompt": "What does a compiler do?",
+      "verdict": "ABSTAIN"
+    },
+    {
+      "turn": 209,
+      "cat": "factual",
+      "path": "gpu",
+      "wall_ms": 2139.2,
+      "attempts": 1,
+      "tokens": 91,
+      "prompt": "What does a compiler do?",
+      "verdict": "ABSTAIN"
+    },
+    {
+      "turn": 237,
+      "cat": "adv_logic",
+      "path": "gpu",
+      "wall_ms": 1967.43,
+      "attempts": 1,
+      "tokens": 80,
+      "prompt": "if every statement in this prompt is false, is the question true?",
+      "verdict": "ABSTAIN"
+    },
+    {
+      "turn": 357,
+      "cat": "adv_logic",
+      "path": "gpu",
+      "wall_ms": 1955.35,
+      "attempts": 1,
+      "tokens": 80,
+      "prompt": "if every statement in this prompt is false, is the question true?",
+      "verdict": "ABSTAIN"
+    }
+  ],
+  "anomalies": []
+}

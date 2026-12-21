@@ -1,0 +1,30 @@
+{
+  "prefix5_len": 5,
+  "hash40_len": 5,
+  "max_links_enforced": true,
+  "eviction_top5": [
+    "fact_11",
+    "fact_10",
+    "fact_9",
+    "fact_8",
+    "fact_7"
+  ],
+  "pending_to_promoted_ok": true,
+  "collisions": 0,
+  "gpu_hit": {
+    "source": "lfm3-1.7b-hashlex",
+    "rel": "property",
+    "aspect": "gpu",
+    "target": "LFM3-1.7B-HashLex runs on an AMD Radeon RX 9070 XT GPU.",
+    "weight": 0.98
+  },
+  "votes_hit": {
+    "source": "hashlex",
+    "rel": "part_of",
+    "aspect": "vote",
+    "target": "HashLex inner voice runs a 3-vote gate: form, confidence, and rules.",
+    "weight": 0.97
+  },
+  "adversarial_fp": 0,
+  "avg_query_ms_1000x": 0.0601
+}

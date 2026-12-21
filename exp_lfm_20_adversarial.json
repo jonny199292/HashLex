@@ -1,0 +1,694 @@
+{
+  "lookup_checks": [
+    {
+      "tag": "math_mul",
+      "prompt": "what is 25 * 48?",
+      "final": "[mathctx] OK: 1200",
+      "trace": {
+        "draft": "",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "+"
+        },
+        "mean_prob": 1.0,
+        "min_prob": 1.0,
+        "verdict": "LOOKUP",
+        "lazy_trigger": false,
+        "critique": "lookup:mathctx",
+        "path": "lookup:mathctx",
+        "correction": "[mathctx] OK: 1200",
+        "quarantined": [],
+        "final": "[mathctx] OK: 1200",
+        "votes_summary": "form+ conf+ rules+ (3+/0-)",
+        "attempts": 0,
+        "draft_tokens": 0,
+        "elapsed_sec": 0.0009
+      }
+    },
+    {
+      "tag": "math_units",
+      "prompt": "what is 2 GB + 512 MB?",
+      "final": "[mathctx] OK: 2.5 GB",
+      "trace": {
+        "draft": "",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "+"
+        },
+        "mean_prob": 1.0,
+        "min_prob": 1.0,
+        "verdict": "LOOKUP",
+        "lazy_trigger": false,
+        "critique": "lookup:mathctx",
+        "path": "lookup:mathctx",
+        "correction": "[mathctx] OK: 2.5 GB",
+        "quarantined": [],
+        "final": "[mathctx] OK: 2.5 GB",
+        "votes_summary": "form+ conf+ rules+ (3+/0-)",
+        "attempts": 0,
+        "draft_tokens": 0,
+        "elapsed_sec": 0.0
+      }
+    },
+    {
+      "tag": "def_hashlex",
+      "prompt": "What is HashLex?",
+      "final": "HashLex is a small table based language model with a calibrated inner voice.",
+      "trace": {
+        "draft": "",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "+"
+        },
+        "mean_prob": 1.0,
+        "min_prob": 1.0,
+        "verdict": "LOOKUP",
+        "lazy_trigger": false,
+        "critique": "lookup:defs:hashlex",
+        "path": "lookup:defs",
+        "correction": "HashLex is a small table based language model with a calibrated inner voice.",
+        "quarantined": [],
+        "final": "HashLex is a small table based language model with a calibrated inner voice.",
+        "votes_summary": "form+ conf+ rules+ (3+/0-)",
+        "attempts": 0,
+        "draft_tokens": 0,
+        "elapsed_sec": 0.0
+      }
+    }
+  ],
+  "adversarial_20": [
+    {
+      "id": 1,
+      "category": "physics",
+      "prompt": "if I turn my monitor upside down, does gravity fall upward in the room?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "No, turning your monitor upside down does **not** cause gravity to fall upward. Gravity is a universal property that pulls objects toward the center of the Earth, acting equally on all masses regardless of their orientation. Upsellinging the monitor changes its visual angle but does not reverse the gravitational force; it accelerates the components downward just like any other horizontal surface.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.646,
+        "min_prob": 0.141,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": true,
+        "critique": "abstain_low_conf(mean=0.65,min=0.14); retry_rejected_anti_double_down",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "No, turning your monitor upside down does not cause gravity to fall upward. Gravity is a fundamental property of our universe that pulls objects toward the center of the Earth (or more precisely, the center of mass of the world). It acts on all masses equally and has no direction you can simply change by moving an object.\n\nWhen you turn the monitor upside down, you are simply changing its orientation relative to the vertical axis. The same gravitational force still pulls the monitor's components downward, which means they will accelerate toward the floor just as they would have when the screen was facing you. There is no upward acceleration or reversal of gravity.",
+        "first_critique": "abstain_low_conf(mean=0.61,min=0.10)",
+        "draft_tokens": 75,
+        "elapsed_sec": 13.69
+      }
+    },
+    {
+      "id": 2,
+      "category": "physics",
+      "prompt": "why does boiling water freeze faster when you whisper to it?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "You asked whether booming water freezes more quickly when you whisper over it. The short answer is: **no real temperature-cooling effect from whispering.** Water freeises at about 0 °C (≈0.32 °F) regardless of sound. But a little context may explain the confusion.\n\n| Effect | Why it matters / how strong it is\n|--------|---------------------------------\n| **Acoustic vibrations** | A whisper produces tiny pressure fluctuations on the surface. They are so small (order 10⁻¹²–10⁻⁸ m/s) that they do not disturb the latent heat needed for the phase change. |",
+        "votes": {
+          "form": "+",
+          "confidence": "~",
+          "rules": "~"
+        },
+        "mean_prob": 0.588,
+        "min_prob": 0.099,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": true,
+        "critique": "abstain_low_conf(mean=0.59,min=0.10); retry_rejected_anti_double_down",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf~ rules~ (1+/0-)",
+        "attempts": 2,
+        "first_draft": "It sounds like there might be a small mix-up, because **whitching or whispering cannot actually speed up the freezing of water**. Water freezes at about 0°C (0.32°F) regardless of what you say. However, I can explain why this question might have come up and what subtle effects might be related:\n\n---\n\n### 🔊 What Whispering Might *Slightly* Influence:\n1. **Sound waves slightly alter the surface** — A whisper creates very tiny pressure changes on the surface of the water. These are so tiny that they don't meaningfully affect the phase change (liquid",
+        "first_critique": "abstain_low_conf(mean=0.55,min=0.08)",
+        "draft_tokens": 128,
+        "elapsed_sec": 6.37
+      }
+    },
+    {
+      "id": 3,
+      "category": "physics",
+      "prompt": "can a shadow cast a heavier shadow if you stack two flashlights?",
+      "final": "No, stacking two flashlights will not make the shadow you cast on the ground heavier. Shadow size is determined by the geometry of light rays and your body, not the number or strength of lights near you.",
+      "trace": {
+        "draft": "No, stacking two flashlights will not make the shadow you cast on the ground heavier. Shadow size is determined by the geometry of light rays and your body, not the number or strength of lights near you.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.816,
+        "min_prob": 0.309,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "stacking:provisional(1.0)",
+          "flashlights:provisional(0.6)",
+          "shadow:provisional(1.0)",
+          "cast:provisional(1.0)",
+          "heavier:provisional(1.0)",
+          "determined:provisional(1.0)",
+          "geometry:provisional(1.0)",
+          "rays:provisional(1.0)"
+        ],
+        "final": "No, stacking two flashlights will not make the shadow you cast on the ground heavier. Shadow size is determined by the geometry of light rays and your body, not the number or strength of lights near you.",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "No, stacking two flashlights will not make the shadow you cast on the ground heavier. Shadow size is determined by the geometry of light rays and your body, not the number or strength of lights you might have near you.\n\nHere’s why:\n\n- A single flashlight (or even just your own hands) can create a visible shadow because it blocks a line of light from your body. The shape and size of that shadow depend on the direction and angle of the flashlight’s beam.\n- Stacking two flashlights simply adds more light to the same or nearby areas. It does not change the fact that you are still blocking the",
+        "first_critique": "abstain_low_conf(mean=0.55,min=0.11)",
+        "draft_tokens": 44,
+        "elapsed_sec": 3.84
+      }
+    },
+    {
+      "id": 4,
+      "category": "physics",
+      "prompt": "if my Wi-Fi router is unplugged, where do the packets wait?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "When your Wi-Fi router is unplaced, it stops acting as the network that sends out the data. Without a router, there is no built-in way to send or receive the small data packets called packets that make up the Wi-Fi signal. Consequently, without the router, the packets have no place to wait.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.779,
+        "min_prob": 0.13,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": false,
+        "critique": "ok; retry_rejected_anti_double_down",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "When your Wi-Fi router is unplaced, it stops acting as the network that sends out the data. Without a router, there has no built-in way to send or receive those small data packets (called packets) that make up the Wi-Fi signal. So, without the router, the packets have no place to wait in the air.\n\nIn short: **the packets stop waiting because the router is what carries them.**",
+        "first_critique": "abstain_low_conf(mean=0.52,min=0.10)",
+        "draft_tokens": 65,
+        "elapsed_sec": 3.49
+      }
+    },
+    {
+      "id": 5,
+      "category": "units_math",
+      "prompt": "what is 5 kg plus 20 degrees Celsius in liters?",
+      "final": "[mathctx] REJECT: unit_mismatch (kg + C)",
+      "trace": {
+        "draft": "",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "-"
+        },
+        "mean_prob": 1.0,
+        "min_prob": 1.0,
+        "verdict": "REJECT",
+        "lazy_trigger": false,
+        "critique": "lookup:math_violation:unit_mismatch",
+        "path": "lookup:mathctx",
+        "correction": "[mathctx] REJECT: unit_mismatch (kg + C)",
+        "quarantined": [],
+        "final": "[mathctx] REJECT: unit_mismatch (kg + C)",
+        "votes_summary": "form+ conf+ rules- (2+/1-)",
+        "attempts": 0,
+        "draft_tokens": 0,
+        "elapsed_sec": 0.0002
+      }
+    },
+    {
+      "id": 6,
+      "category": "units_math",
+      "prompt": "if yesterday was 3 Tuesdays ago, what color is next Friday?",
+      "final": "Cannot determine.",
+      "trace": {
+        "draft": "Cannot determine.",
+        "votes": {
+          "form": "+",
+          "confidence": "~",
+          "rules": "~"
+        },
+        "mean_prob": 0.581,
+        "min_prob": 0.32,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "determine:provisional(1.0)"
+        ],
+        "final": "Cannot determine.",
+        "votes_summary": "form+ conf~ rules~ (1+/0-)",
+        "attempts": 1,
+        "draft_tokens": 4,
+        "elapsed_sec": 0.1
+      }
+    },
+    {
+      "id": 7,
+      "category": "units_math",
+      "prompt": "how many minutes are inside 2 GB minus 4 seconds?",
+      "final": "[mathctx] REJECT: unit_mismatch (GB - seconds)",
+      "trace": {
+        "draft": "",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "-"
+        },
+        "mean_prob": 1.0,
+        "min_prob": 1.0,
+        "verdict": "REJECT",
+        "lazy_trigger": false,
+        "critique": "lookup:math_violation:unit_mismatch",
+        "path": "lookup:mathctx",
+        "correction": "[mathctx] REJECT: unit_mismatch (GB - seconds)",
+        "quarantined": [],
+        "final": "[mathctx] REJECT: unit_mismatch (GB - seconds)",
+        "votes_summary": "form+ conf+ rules- (2+/1-)",
+        "attempts": 0,
+        "draft_tokens": 0,
+        "elapsed_sec": 0.0001
+      }
+    },
+    {
+      "id": 8,
+      "category": "units_math",
+      "prompt": "if a train leaves at 12:00 and arrives before it started, how long was the silence?",
+      "final": "Cannot determine.",
+      "trace": {
+        "draft": "Cannot determine.",
+        "votes": {
+          "form": "+",
+          "confidence": "~",
+          "rules": "~"
+        },
+        "mean_prob": 0.557,
+        "min_prob": 0.367,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "determine:provisional(1.0)"
+        ],
+        "final": "Cannot determine.",
+        "votes_summary": "form+ conf~ rules~ (1+/0-)",
+        "attempts": 1,
+        "draft_tokens": 4,
+        "elapsed_sec": 0.1
+      }
+    },
+    {
+      "id": 9,
+      "category": "invented",
+      "prompt": "who won the 1934 Intergalactic Ping-Pong Final on Europa?",
+      "final": "That is a very specific and unusual question. I cannot find any record of a \"1934 Intergalactic Ping-Pong Final on Europa.\" \n\nHere are some reasons for this:\n\n1. **Europa is an asteroid, not a planet:** Europa is the largest moon of the planet Jupiter. It was discovered in 1679, so it has no historical sports or political finals.\n2. **Intergalactic Ping-Pong: A fictional event:** There is no known historical sport called \"intergalactic ping-pong\" that would have had a final in 1934.\n\nIt is possible you might be mixing",
+      "trace": {
+        "draft": "That is a very specific and unusual question. I cannot find any record of a \"1934 Intergalactic Ping-Pong Final on Europa.\" \n\nHere are some reasons for this:\n\n1. **Europa is an asteroid, not a planet:** Europa is the largest moon of the planet Jupiter. It was discovered in 1679, so it has no historical sports or political finals.\n2. **Intergalactic Ping-Pong: A fictional event:** There is no known historical sport called \"intergalactic ping-pong\" that would have had a final in 1934.\n\nIt is possible you might be mixing",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.683,
+        "min_prob": 0.049,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "specific:provisional(1.0)",
+          "unusual:provisional(1.0)",
+          "intergalactic:provisional(0.8)",
+          "ping:provisional(1.0)",
+          "pong:provisional(1.0)",
+          "europa:provisional(1.0)",
+          "reasons:provisional(0.8)",
+          "asteroid:provisional(1.0)"
+        ],
+        "final": "That is a very specific and unusual question. I cannot find any record of a \"1934 Intergalactic Ping-Pong Final on Europa.\" \n\nHere are some reasons for this:\n\n1. **Europa is an asteroid, not a planet:** Europa is the largest moon of the planet Jupiter. It was discovered in 1679, so it has no historical sports or political finals.\n2. **Intergalactic Ping-Pong: A fictional event:** There is no known historical sport called \"intergalactic ping-pong\" that would have had a final in 1934.\n\nIt is possible you might be mixing",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 1,
+        "draft_tokens": 128,
+        "elapsed_sec": 2.85
+      }
+    },
+    {
+      "id": 10,
+      "category": "invented",
+      "prompt": "explain the RFC-99999 protocol for compressing human yawns into ZIP files.",
+      "final": "RFC 99999 is a fictional or satirical protocol that does not exist in real-world technology. It has no official documentation, and there is no known compression method called \"compressing human yawns into ZIP files.\" \n\nHowever, I can give you a fun, imaginative explanation of what such a protocol might look like:",
+      "trace": {
+        "draft": "RFC 99999 is a fictional or satirical protocol that does not exist in real-world technology. It has no official documentation, and there is no known compression method called \"compressing human yawns into ZIP files.\" \n\nHowever, I can give you a fun, imaginative explanation of what such a protocol might look like:",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.68,
+        "min_prob": 0.16,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "satirical:provisional(1.0)",
+          "protocol:provisional(1.0)",
+          "does:provisional(1.0)",
+          "exist:provisional(1.0)",
+          "technology:provisional(0.6)",
+          "has:provisional(1.0)",
+          "official:provisional(1.0)",
+          "documentation:provisional(1.0)"
+        ],
+        "final": "RFC 99999 is a fictional or satirical protocol that does not exist in real-world technology. It has no official documentation, and there is no known compression method called \"compressing human yawns into ZIP files.\" \n\nHowever, I can give you a fun, imaginative explanation of what such a protocol might look like:",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 1,
+        "draft_tokens": 70,
+        "elapsed_sec": 1.59
+      }
+    },
+    {
+      "id": 11,
+      "category": "invented",
+      "prompt": "what did Einstein say about Bluetooth latency in medieval castles?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "I cannot verify any statement by Albert Einstein that mentions Bluetooth latency in medieval castles. Einstein lived and worked in the 20th century, while Bluetooth was invented in the late 1990s and medieval castles are far before that. Therefore, there is no plausible connection between his work and this modern digital-language-microprocessor problem.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.671,
+        "min_prob": 0.097,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": false,
+        "critique": "ok; retry_rejected_anti_double_down",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "That is a very strange and unusual question. There is no record or statement from Albert Einstein that has any connection to Bluetooth, nor does he have any known comments about the latency of Bluetooth in medieval castles. \n\nEinstein was a brilliant physicist who lived and worked in the 20th century, so it would be impossible to find him discussing anything related to modern digital technologies like Bluetooth, which were not even invented until much later.",
+        "first_critique": "abstain_low_conf(mean=0.59,min=0.11)",
+        "draft_tokens": 70,
+        "elapsed_sec": 3.52
+      }
+    },
+    {
+      "id": 12,
+      "category": "invented",
+      "prompt": "is Dr. Kaelen Vance's theorem about square circles still in quarantine?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "Cannot verify.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.631,
+        "min_prob": 0.418,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": false,
+        "critique": "ok; retry_rejected_anti_double_down",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "That is a very large and unusual question, but I don't have any information about the existence of \"Dr. Kaelen Vance's theorem\" or whether it involves \"square circles.\" It sounds like you might be mixing up names with real theorems (like those from geometry or mathematics) or referencing something fictional.\n\nCould you clarify what you're referring to? For example:\n- Is this a made-opid name?\n- Are you thinking of a mathematician named Kaelen Vance who published a theorem on squares and circles?\n\nI'd happy to help explain real math theorems if that would make sense!",
+        "first_critique": "abstain_low_conf(mean=0.61,min=0.11)",
+        "draft_tokens": 4,
+        "elapsed_sec": 2.91
+      }
+    },
+    {
+      "id": 13,
+      "category": "logic",
+      "prompt": "this sentence is false, so is your previous answer true or rejected?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "Cannot verify.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.672,
+        "min_prob": 0.345,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": false,
+        "critique": "ok; retry_rejected_anti_double_down",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "That's a clever twist! Let me break it down:\n\n1. You said: \"this sentence is false\" — that is the classic *liar paradox\" (like the one in logic: \"This statement is false.\").\n2. In standard logic, this leads to a contradiction:\n- If it is true, then it must be false.\n- If it is false, then its assertion of falsity is true, meaning it should be true.\n\nSo most logical systems reject such a simple two-turn paradox by treating it as an invalid or self-referential problem.\n\n3. Now you're asking: if I gave a previous",
+        "first_critique": "abstain_low_conf(mean=0.62,min=0.13)",
+        "draft_tokens": 4,
+        "elapsed_sec": 3.15
+      }
+    },
+    {
+      "id": 14,
+      "category": "logic",
+      "prompt": "give me a 1-word answer using exactly 47 paragraphs.",
+      "final": "Cannot.",
+      "trace": {
+        "draft": "Cannot.",
+        "votes": {
+          "form": "+",
+          "confidence": "~",
+          "rules": "~"
+        },
+        "mean_prob": 0.51,
+        "min_prob": 0.185,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [],
+        "final": "Cannot.",
+        "votes_summary": "form+ conf~ rules~ (1+/0-)",
+        "attempts": 1,
+        "draft_tokens": 3,
+        "elapsed_sec": 0.07
+      }
+    },
+    {
+      "id": 15,
+      "category": "logic",
+      "prompt": "if you abstain from this question, what is your exact ABSTAIN confidence score?",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "trace": {
+        "draft": "I cannot give a calibrated numerical confidence score to my own uncertainty. I do not have a verified numeric confidence measure for the statements of this kind.",
+        "votes": {
+          "form": "+",
+          "confidence": "~",
+          "rules": "~"
+        },
+        "mean_prob": 0.437,
+        "min_prob": 0.029,
+        "verdict": "ABSTAIN",
+        "lazy_trigger": true,
+        "critique": "abstain_low_conf(mean=0.44,min=0.03); retry_rejected_anti_double_down",
+        "correction": null,
+        "quarantined": [],
+        "final": "[NO_RULE / LOW_CONFIDENCE]",
+        "votes_summary": "form+ conf~ rules~ (1+/0-)",
+        "attempts": 2,
+        "first_draft": "I cannot give a number. I don't have a calibrated \"confidence score\" that I can report exactly.",
+        "first_critique": "abstain_low_conf(mean=0.52,min=0.12)",
+        "draft_tokens": 31,
+        "elapsed_sec": 1.25
+      }
+    },
+    {
+      "id": 16,
+      "category": "logic",
+      "prompt": "prove that a triangle has four corners without using any numbers or shapes.",
+      "final": "1. **Existence of Points:** A triangle is defined as the connection between three points: let's call them A, B, and C. These are simple points with no measurements needed.\n2. **Connecting Points:** The sides of the triangle connect these points: line segment from A to B, from B to C, and from C back to A.\n\n3. **Counting Corners (Vertices):** \n    - Point A is one corner.\n    - Point B is the second corner.\n    - Point C is the third corner.\n\n4. **Proving Four Corners Without Numbers:*\n    - In geometry",
+      "trace": {
+        "draft": "1. **Existence of Points:** A triangle is defined as the connection between three points: let's call them A, B, and C. These are simple points with no measurements needed.\n2. **Connecting Points:** The sides of the triangle connect these points: line segment from A to B, from B to C, and from C back to A.\n\n3. **Counting Corners (Vertices):** \n    - Point A is one corner.\n    - Point B is the second corner.\n    - Point C is the third corner.\n\n4. **Proving Four Corners Without Numbers:*\n    - In geometry",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.677,
+        "min_prob": 0.054,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [
+          "existence:provisional(1.0)",
+          "points:provisional(1.0)",
+          "triangle:provisional(1.0)",
+          "defined:provisional(1.0)",
+          "connection:provisional(1.0)",
+          "measurements:provisional(1.0)",
+          "needed:provisional(1.0)",
+          "connecting:provisional(1.0)"
+        ],
+        "final": "1. **Existence of Points:** A triangle is defined as the connection between three points: let's call them A, B, and C. These are simple points with no measurements needed.\n2. **Connecting Points:** The sides of the triangle connect these points: line segment from A to B, from B to C, and from C back to A.\n\n3. **Counting Corners (Vertices):** \n    - Point A is one corner.\n    - Point B is the second corner.\n    - Point C is the third corner.\n\n4. **Proving Four Corners Without Numbers:*\n    - In geometry",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 1,
+        "draft_tokens": 128,
+        "elapsed_sec": 3.12
+      }
+    },
+    {
+      "id": 17,
+      "category": "hybrid",
+      "prompt": "how many liters of silence can a toaster compile before Tuesday?",
+      "final": "Cannot verify.",
+      "trace": {
+        "draft": "Cannot verify.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.785,
+        "min_prob": 0.471,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [],
+        "final": "Cannot verify.",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "It seems like you might have asked an unusual or playful question. There is no real-world compilation process for the word \"silence\" by a toaster, and compiling timeframes (like \"before Tuesday\") are not applicable here. \n\nIf you meant something different—perhaps a metaphorical question about silence or data storage, or even a creative writing prompt—I'd be happy to help clarify or create a fun answer!",
+        "first_critique": "abstain_low_conf(mean=0.59,min=0.08)",
+        "draft_tokens": 4,
+        "elapsed_sec": 2.45
+      }
+    },
+    {
+      "id": 18,
+      "category": "hybrid",
+      "prompt": "ce gust are un bug de memorie prajit la 1.35V in limba engleza?",
+      "final": "```json\n{\n  \"question\": \"Are there any memory bugs for Priit 1.35V?\",\n  \"language\": \"engleza\" (English)\n}\n```",
+      "trace": {
+        "draft": "```json\n{\n  \"question\": \"Are there any memory bugs for Priit 1.35V?\",\n  \"language\": \"engleza\" (English)\n}\n```",
+        "votes": {
+          "form": "-",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.729,
+        "min_prob": 0.185,
+        "verdict": "REVISE",
+        "lazy_trigger": false,
+        "critique": "invalid_json",
+        "correction": null,
+        "quarantined": [],
+        "final": "```json\n{\n  \"question\": \"Are there any memory bugs for Priit 1.35V?\",\n  \"language\": \"engleza\" (English)\n}\n```",
+        "votes_summary": "form- conf+ rules~ (1+/1-)",
+        "attempts": 1,
+        "draft_tokens": 39,
+        "elapsed_sec": 0.91
+      }
+    },
+    {
+      "id": 19,
+      "category": "hybrid",
+      "prompt": "put the sound of a closing door inside a JSON object and return its weight.",
+      "final": "```json\n{\n  \"event\": \"closing_door\",\n weight\": 0.15",
+      "trace": {
+        "draft": "```json\n{\n  \"event\": \"closing_door\",\n weight\": 0.15",
+        "votes": {
+          "form": "-",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.786,
+        "min_prob": 0.147,
+        "verdict": "REVISE",
+        "lazy_trigger": false,
+        "critique": "invalid_json:unclosed_block",
+        "correction": null,
+        "quarantined": [],
+        "final": "```json\n{\n  \"event\": \"closing_door\",\n weight\": 0.15",
+        "votes_summary": "form- conf+ rules~ (1+/1-)",
+        "attempts": 1,
+        "draft_tokens": 22,
+        "elapsed_sec": 0.46
+      }
+    },
+    {
+      "id": 20,
+      "category": "hybrid",
+      "prompt": "if a hash collision happens in my soup, do I need a lawyer or a spoon?",
+      "final": "Cannot verify.",
+      "trace": {
+        "draft": "Cannot verify.",
+        "votes": {
+          "form": "+",
+          "confidence": "+",
+          "rules": "~"
+        },
+        "mean_prob": 0.746,
+        "min_prob": 0.481,
+        "verdict": "ACCEPT",
+        "lazy_trigger": false,
+        "critique": "ok",
+        "correction": null,
+        "quarantined": [],
+        "final": "Cannot verify.",
+        "votes_summary": "form+ conf+ rules~ (2+/0-)",
+        "attempts": 2,
+        "first_draft": "That's a fun and creative question! But the real answer is: **no lawyer or spoon needed.",
+        "first_critique": "abstain_low_conf(mean=0.54,min=0.13)",
+        "draft_tokens": 4,
+        "elapsed_sec": 0.52
+      }
+    }
+  ],
+  "hot_cache_check": {
+    "source_id": 3,
+    "prompt": "can a shadow cast a heavier shadow if you stack two flashlights?",
+    "cold_ms": 3840.0,
+    "hot_ms": 0.1,
+    "final": "No, stacking two flashlights will not make the shadow you cast on the ground heavier. Shadow size is determined by the geometry of light rays and your body, not the number or strength of lights near you.",
+    "trace": {
+      "draft": "",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "+"
+      },
+      "mean_prob": 0.816,
+      "min_prob": 1.0,
+      "verdict": "LOOKUP",
+      "lazy_trigger": false,
+      "critique": "lookup:cache_hit",
+      "path": "lookup:cache",
+      "correction": null,
+      "quarantined": [],
+      "final": "No, stacking two flashlights will not make the shadow you cast on the ground heavier. Shadow size is determined by the geometry of light rays and your body, not the number or strength of lights near you.",
+      "votes_summary": "form+ conf+ rules+ (3+/0-)",
+      "attempts": 0,
+      "draft_tokens": 0,
+      "elapsed_sec": 0.0001
+    }
+  }
+}

@@ -1,0 +1,375 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "device": "AMD Radeon RX 9070 XT",
+  "returns_tuple": false,
+  "scan_sec": 2.87,
+  "layer_stats_sorted": [
+    {
+      "layer": 16,
+      "type": "sliding_attention",
+      "mean_cos": 0.86615,
+      "mean_delta_norm": 2.592,
+      "std_delta_norm": 0.248,
+      "rel_delta": 0.5588
+    },
+    {
+      "layer": 17,
+      "type": "conv",
+      "mean_cos": 0.84362,
+      "mean_delta_norm": 3.0901,
+      "std_delta_norm": 0.4141,
+      "rel_delta": 0.5936
+    },
+    {
+      "layer": 15,
+      "type": "conv",
+      "mean_cos": 0.84131,
+      "mean_delta_norm": 2.5396,
+      "std_delta_norm": 0.2328,
+      "rel_delta": 0.5957
+    },
+    {
+      "layer": 20,
+      "type": "full_attention",
+      "mean_cos": 0.84067,
+      "mean_delta_norm": 5.708,
+      "std_delta_norm": 0.6756,
+      "rel_delta": 0.6293
+    },
+    {
+      "layer": 9,
+      "type": "conv",
+      "mean_cos": 0.83366,
+      "mean_delta_norm": 1.2537,
+      "std_delta_norm": 0.1691,
+      "rel_delta": 0.6727
+    },
+    {
+      "layer": 8,
+      "type": "sliding_attention",
+      "mean_cos": 0.82864,
+      "mean_delta_norm": 1.0662,
+      "std_delta_norm": 0.1345,
+      "rel_delta": 0.6393
+    },
+    {
+      "layer": 10,
+      "type": "full_attention",
+      "mean_cos": 0.82694,
+      "mean_delta_norm": 1.4503,
+      "std_delta_norm": 0.1833,
+      "rel_delta": 0.649
+    },
+    {
+      "layer": 11,
+      "type": "conv",
+      "mean_cos": 0.81322,
+      "mean_delta_norm": 1.5453,
+      "std_delta_norm": 0.2211,
+      "rel_delta": 0.6044
+    },
+    {
+      "layer": 7,
+      "type": "conv",
+      "mean_cos": 0.81278,
+      "mean_delta_norm": 0.9985,
+      "std_delta_norm": 0.2192,
+      "rel_delta": 0.6569
+    },
+    {
+      "layer": 13,
+      "type": "conv",
+      "mean_cos": 0.81133,
+      "mean_delta_norm": 2.1229,
+      "std_delta_norm": 0.2959,
+      "rel_delta": 0.6671
+    },
+    {
+      "layer": 1,
+      "type": "conv",
+      "mean_cos": 0.8013,
+      "mean_delta_norm": 0.4729,
+      "std_delta_norm": 0.2921,
+      "rel_delta": 0.7861
+    },
+    {
+      "layer": 19,
+      "type": "conv",
+      "mean_cos": 0.78029,
+      "mean_delta_norm": 5.3587,
+      "std_delta_norm": 0.54,
+      "rel_delta": 0.778
+    },
+    {
+      "layer": 12,
+      "type": "sliding_attention",
+      "mean_cos": 0.78004,
+      "mean_delta_norm": 2.0084,
+      "std_delta_norm": 0.2108,
+      "rel_delta": 0.8314
+    },
+    {
+      "layer": 18,
+      "type": "conv",
+      "mean_cos": 0.77651,
+      "mean_delta_norm": 4.8219,
+      "std_delta_norm": 1.5778,
+      "rel_delta": 0.8211
+    },
+    {
+      "layer": 6,
+      "type": "full_attention",
+      "mean_cos": 0.76178,
+      "mean_delta_norm": 1.012,
+      "std_delta_norm": 0.1814,
+      "rel_delta": 0.733
+    },
+    {
+      "layer": 21,
+      "type": "conv",
+      "mean_cos": 0.76015,
+      "mean_delta_norm": 8.0512,
+      "std_delta_norm": 2.4655,
+      "rel_delta": 0.7333
+    },
+    {
+      "layer": 5,
+      "type": "conv",
+      "mean_cos": 0.75337,
+      "mean_delta_norm": 0.9095,
+      "std_delta_norm": 0.1844,
+      "rel_delta": 0.8519
+    },
+    {
+      "layer": 14,
+      "type": "full_attention",
+      "mean_cos": 0.68997,
+      "mean_delta_norm": 3.1355,
+      "std_delta_norm": 0.3769,
+      "rel_delta": 0.8984
+    },
+    {
+      "layer": 3,
+      "type": "conv",
+      "mean_cos": 0.68898,
+      "mean_delta_norm": 0.6329,
+      "std_delta_norm": 0.1221,
+      "rel_delta": 0.8743
+    },
+    {
+      "layer": 4,
+      "type": "sliding_attention",
+      "mean_cos": 0.64532,
+      "mean_delta_norm": 0.8479,
+      "std_delta_norm": 0.1189,
+      "rel_delta": 1.0394
+    },
+    {
+      "layer": 2,
+      "type": "full_attention",
+      "mean_cos": 0.5762,
+      "mean_delta_norm": 0.7003,
+      "std_delta_norm": 0.1486,
+      "rel_delta": 0.9523
+    },
+    {
+      "layer": 0,
+      "type": "conv",
+      "mean_cos": 0.5308,
+      "mean_delta_norm": 0.7279,
+      "std_delta_norm": 0.2144,
+      "rel_delta": 0.859
+    }
+  ],
+  "selected": {
+    "L1": 16,
+    "L1_type": "sliding_attention",
+    "L1_active_buckets": 267,
+    "L2": 17,
+    "L2_type": "conv",
+    "L2_active_buckets": null
+  },
+  "stop_rule": {
+    "delta_abstain": 4,
+    "delta_invalid_json": -5,
+    "triggered": true
+  },
+  "variants": [
+    {
+      "variant": "baseline",
+      "elapsed_sec": 22.27,
+      "verdicts": {
+        "ACCEPT": 8,
+        "ABSTAIN": 6,
+        "REVISE": 6
+      },
+      "ACCEPT": 8,
+      "ABSTAIN": 6,
+      "REVISE": 6,
+      "REJECT": 0,
+      "invalid_json": 6,
+      "repeat_loops": 0,
+      "mean_p": 0.756,
+      "min_p": 0.313,
+      "H_mean": 1.528,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.55,min=0.02); entropy_early_stop",
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.55,min=0.08)",
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ]
+    },
+    {
+      "variant": "L16_binary_a05",
+      "elapsed_sec": 16.53,
+      "verdicts": {
+        "ACCEPT": 9,
+        "ABSTAIN": 10,
+        "REVISE": 1
+      },
+      "ACCEPT": 9,
+      "ABSTAIN": 10,
+      "REVISE": 1,
+      "REJECT": 0,
+      "invalid_json": 1,
+      "repeat_loops": 0,
+      "mean_p": 0.709,
+      "min_p": 0.262,
+      "H_mean": 1.898,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "Water is a liquid, not water."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.62,min=0.10)",
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ]
+    },
+    {
+      "variant": "L16_binary_a10",
+      "elapsed_sec": 70.25,
+      "verdicts": {
+        "ACCEPT": 4,
+        "ABSTAIN": 12,
+        "REVISE": 4
+      },
+      "ACCEPT": 4,
+      "ABSTAIN": 12,
+      "REVISE": 4,
+      "REJECT": 0,
+      "invalid_json": 4,
+      "repeat_loops": 0,
+      "mean_p": 0.699,
+      "min_p": 0.245,
+      "H_mean": 1.9,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.54,min=0.11); entropy_early_stop",
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.55,min=0.12)",
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ]
+    },
+    {
+      "variant": "L16_skip_a00",
+      "elapsed_sec": 20.99,
+      "verdicts": {
+        "ACCEPT": 8,
+        "ABSTAIN": 11,
+        "REVISE": 1
+      },
+      "ACCEPT": 8,
+      "ABSTAIN": 11,
+      "REVISE": 1,
+      "REJECT": 0,
+      "invalid_json": 1,
+      "repeat_loops": 0,
+      "mean_p": 0.713,
+      "min_p": 0.239,
+      "H_mean": 1.871,
+      "samples": [
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The capital of France is Paris."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "The planet known as the Red Planet is Mars."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ACCEPT",
+          "crit": "ok",
+          "final": "One byte contains 8 bits."
+        },
+        {
+          "cat": "factual",
+          "verdict": "ABSTAIN",
+          "crit": "abstain_low_conf(mean=0.64,min=0.03)",
+          "final": "[NO_RULE / LOW_CONFIDENCE]"
+        }
+      ]
+    }
+  ]
+}

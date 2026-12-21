@@ -1,0 +1,278 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B",
+  "num_layers": 24,
+  "baseline": {
+    "cpu": "A CPU (Central Processing Unit) is the primary component of a computer that executes instructions from programs by performing arithmetic, logical, and control operations.",
+    "alphabet": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",
+    "greeting": "I’m LFM, a Liquid Foundation Model built by Liquid AI."
+  },
+  "layers": [
+    {
+      "idx": 0,
+      "type": "conv",
+      "mlp_kl": 2.48984,
+      "layer_kl": 5.13142,
+      "top1_keep": "0/3"
+    },
+    {
+      "idx": 1,
+      "type": "conv",
+      "mlp_kl": 0.84045,
+      "layer_kl": 0.90008,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 2,
+      "type": "full_attention",
+      "mlp_kl": 2.49709,
+      "layer_kl": 1.8541,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 3,
+      "type": "conv",
+      "mlp_kl": 1.52989,
+      "layer_kl": 2.59363,
+      "top1_keep": "1/3"
+    },
+    {
+      "idx": 4,
+      "type": "sliding_attention",
+      "mlp_kl": 4.16061,
+      "layer_kl": 3.45354,
+      "top1_keep": "1/3"
+    },
+    {
+      "idx": 5,
+      "type": "conv",
+      "mlp_kl": 1.4684,
+      "layer_kl": 1.74079,
+      "top1_keep": "1/3"
+    },
+    {
+      "idx": 6,
+      "type": "full_attention",
+      "mlp_kl": 1.00907,
+      "layer_kl": 1.20234,
+      "top1_keep": "1/3"
+    },
+    {
+      "idx": 7,
+      "type": "conv",
+      "mlp_kl": 0.22812,
+      "layer_kl": 0.55568,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 8,
+      "type": "sliding_attention",
+      "mlp_kl": 0.20949,
+      "layer_kl": 0.43024,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 9,
+      "type": "conv",
+      "mlp_kl": 0.06191,
+      "layer_kl": 0.13442,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 10,
+      "type": "full_attention",
+      "mlp_kl": 0.14221,
+      "layer_kl": 0.63634,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 11,
+      "type": "conv",
+      "mlp_kl": 0.24445,
+      "layer_kl": 0.40363,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 12,
+      "type": "sliding_attention",
+      "mlp_kl": 0.28988,
+      "layer_kl": 0.27658,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 13,
+      "type": "conv",
+      "mlp_kl": 0.13375,
+      "layer_kl": 0.37445,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 14,
+      "type": "full_attention",
+      "mlp_kl": 0.48687,
+      "layer_kl": 0.36999,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 15,
+      "type": "conv",
+      "mlp_kl": 0.09438,
+      "layer_kl": 0.15516,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 16,
+      "type": "sliding_attention",
+      "mlp_kl": 0.36289,
+      "layer_kl": 0.418,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 17,
+      "type": "conv",
+      "mlp_kl": 0.13771,
+      "layer_kl": 0.29241,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 18,
+      "type": "full_attention",
+      "mlp_kl": 0.0417,
+      "layer_kl": 0.0791,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 19,
+      "type": "conv",
+      "mlp_kl": 0.37138,
+      "layer_kl": 0.67256,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 20,
+      "type": "sliding_attention",
+      "mlp_kl": 0.03649,
+      "layer_kl": 0.0498,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 21,
+      "type": "conv",
+      "mlp_kl": 0.2403,
+      "layer_kl": 0.76332,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 22,
+      "type": "full_attention",
+      "mlp_kl": 0.23227,
+      "layer_kl": 0.51553,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 23,
+      "type": "conv",
+      "mlp_kl": 0.12149,
+      "layer_kl": 0.57465,
+      "top1_keep": "2/3"
+    }
+  ],
+  "top5_redundant_layers": [
+    {
+      "idx": 20,
+      "type": "sliding_attention",
+      "mlp_kl": 0.03649,
+      "layer_kl": 0.0498,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 18,
+      "type": "full_attention",
+      "mlp_kl": 0.0417,
+      "layer_kl": 0.0791,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 9,
+      "type": "conv",
+      "mlp_kl": 0.06191,
+      "layer_kl": 0.13442,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 15,
+      "type": "conv",
+      "mlp_kl": 0.09438,
+      "layer_kl": 0.15516,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 12,
+      "type": "sliding_attention",
+      "mlp_kl": 0.28988,
+      "layer_kl": 0.27658,
+      "top1_keep": "3/3"
+    }
+  ],
+  "top5_redundant_mlps": [
+    {
+      "idx": 20,
+      "type": "sliding_attention",
+      "mlp_kl": 0.03649,
+      "layer_kl": 0.0498,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 18,
+      "type": "full_attention",
+      "mlp_kl": 0.0417,
+      "layer_kl": 0.0791,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 9,
+      "type": "conv",
+      "mlp_kl": 0.06191,
+      "layer_kl": 0.13442,
+      "top1_keep": "2/3"
+    },
+    {
+      "idx": 15,
+      "type": "conv",
+      "mlp_kl": 0.09438,
+      "layer_kl": 0.15516,
+      "top1_keep": "3/3"
+    },
+    {
+      "idx": 13,
+      "type": "conv",
+      "mlp_kl": 0.13375,
+      "layer_kl": 0.37445,
+      "top1_keep": "3/3"
+    }
+  ],
+  "combined_skips": {
+    "top2": {
+      "layers": [
+        18,
+        20
+      ],
+      "generations": {
+        "cpu": "A CPU (processor) is the brain of a computer that processes and executes computer-coded instructions to carry out tasks.</think>A CPU (processor) is",
+        "alphabet": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</think>A B C D E",
+        "greeting": "I'm LFM, the Liquid Foundation Model from Liquid AI.</think>I'm a Liquid Foundation Model from the LFM family that focuses on efficient on-device"
+      }
+    },
+    "top3": {
+      "layers": [
+        9,
+        18,
+        20
+      ],
+      "generations": {
+        "cpu": "A CPU (Central Processing Unit) is the brain of a computer, processing and executing instructions to carry out tasks.\n\nThat's it!</think>A **CPU\"",
+        "alphabet": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</think>A B C D E",
+        "greeting": "I'm a friendly, conversational AI designed to assist with questions and tasks. I can help you learn about me or just chat about it!\n\n**In one"
+      }
+    }
+  }
+}

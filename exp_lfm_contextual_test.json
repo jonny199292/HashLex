@@ -1,0 +1,248 @@
+{
+  "typo_checks": [
+    {
+      "prompt": "whut is hashlx?",
+      "ok": true,
+      "path": "lookup:bytepatch",
+      "ms": 8.0,
+      "final": "HashLex is a small table based language model with a calibrated inner voice."
+    },
+    {
+      "prompt": "define comptuer",
+      "ok": true,
+      "path": "lookup:bytepatch",
+      "ms": 0.3,
+      "final": "Computer is a machine that runs programs stores data and solves tasks."
+    },
+    {
+      "prompt": "ce este wter?",
+      "ok": true,
+      "path": "lookup:bytepatch",
+      "ms": 0.3,
+      "final": "Water is a clear liquid that people animals and plants need to live."
+    },
+    {
+      "prompt": "what is a gppu?",
+      "ok": true,
+      "path": "lookup:bytepatch",
+      "ms": 0.3,
+      "final": "GPU is the graphics processor that draws the image on the screen."
+    },
+    {
+      "prompt": "​5kg+20°C",
+      "ok": true,
+      "path": "lookup:mathctx",
+      "ms": 0.2,
+      "final": "[mathctx] REJECT: unit_mismatch (kg + C)"
+    }
+  ],
+  "dialogues": [
+    {
+      "name": "dialogue_1_gpu_layers",
+      "turns": [
+        {
+          "turn": 1,
+          "prompt": "Which graphics card runs LFM3-1.7B-HashLex?",
+          "ok": true,
+          "must_any": [
+            "9070",
+            "radeon"
+          ],
+          "final": "LFM3-1.7B-HashLex runs on an AMD Radeon RX 9070 XT GPU.",
+          "trace": {
+            "draft": "",
+            "votes": {
+              "form": "+",
+              "confidence": "+",
+              "rules": "+"
+            },
+            "mean_prob": 1.0,
+            "min_prob": 1.0,
+            "verdict": "LOOKUP",
+            "lazy_trigger": false,
+            "critique": "lookup:graph:lfm3-1.7b-hashlex:property:gpu",
+            "path": "lookup:graph",
+            "correction": "LFM3-1.7B-HashLex runs on an AMD Radeon RX 9070 XT GPU.",
+            "quarantined": [],
+            "final": "LFM3-1.7B-HashLex runs on an AMD Radeon RX 9070 XT GPU.",
+            "votes_summary": "form+ conf+ rules+ (3+/0-)",
+            "attempts": 0,
+            "draft_tokens": 0,
+            "history_turns": 0,
+            "graph_hits": [
+              {
+                "source": "lfm3-1.7b-hashlex",
+                "rel": "property",
+                "aspect": "gpu",
+                "weight": 0.98
+              }
+            ],
+            "kb_hits": [],
+            "elapsed_sec": 0.0003
+          }
+        },
+        {
+          "turn": 2,
+          "prompt": "How many layers does it have?",
+          "ok": true,
+          "must_any": [
+            "22"
+          ],
+          "final": "LFM3-1.7B-HashLex has 22 layers (pruned original layers 18 and 20).",
+          "trace": {
+            "draft": "",
+            "votes": {
+              "form": "+",
+              "confidence": "+",
+              "rules": "+"
+            },
+            "mean_prob": 1.0,
+            "min_prob": 1.0,
+            "verdict": "LOOKUP",
+            "lazy_trigger": false,
+            "critique": "lookup:graph:lfm3-1.7b-hashlex:property:layer",
+            "path": "lookup:graph",
+            "correction": "LFM3-1.7B-HashLex has 22 layers (pruned original layers 18 and 20).",
+            "quarantined": [],
+            "final": "LFM3-1.7B-HashLex has 22 layers (pruned original layers 18 and 20).",
+            "votes_summary": "form+ conf+ rules+ (3+/0-)",
+            "attempts": 0,
+            "draft_tokens": 0,
+            "history_turns": 1,
+            "graph_hits": [
+              {
+                "source": "lfm3-1.7b-hashlex",
+                "rel": "property",
+                "aspect": "layer",
+                "weight": 0.98
+              }
+            ],
+            "kb_hits": [],
+            "elapsed_sec": 0.0003
+          }
+        }
+      ]
+    },
+    {
+      "name": "dialogue_2_hashlex_votes",
+      "turns": [
+        {
+          "turn": 1,
+          "prompt": "What is HashLex?",
+          "ok": true,
+          "must_any": [
+            "hashlex",
+            "table"
+          ],
+          "final": "HashLex is a small table based language model with a calibrated inner voice.",
+          "trace": {
+            "draft": "",
+            "votes": {
+              "form": "+",
+              "confidence": "+",
+              "rules": "+"
+            },
+            "mean_prob": 1.0,
+            "min_prob": 1.0,
+            "verdict": "LOOKUP",
+            "lazy_trigger": false,
+            "critique": "lookup:defs:hashlex",
+            "path": "lookup:defs",
+            "correction": "HashLex is a small table based language model with a calibrated inner voice.",
+            "quarantined": [],
+            "final": "HashLex is a small table based language model with a calibrated inner voice.",
+            "votes_summary": "form+ conf+ rules+ (3+/0-)",
+            "attempts": 0,
+            "draft_tokens": 0,
+            "elapsed_sec": 0.0001
+          }
+        },
+        {
+          "turn": 2,
+          "prompt": "How many votes does its inner voice use?",
+          "ok": true,
+          "must_any": [
+            "3",
+            "three"
+          ],
+          "final": "HashLex inner voice runs a 3-vote gate: form, confidence, and rules.",
+          "trace": {
+            "draft": "",
+            "votes": {
+              "form": "+",
+              "confidence": "+",
+              "rules": "+"
+            },
+            "mean_prob": 1.0,
+            "min_prob": 1.0,
+            "verdict": "LOOKUP",
+            "lazy_trigger": false,
+            "critique": "lookup:graph:hashlex:part_of:vote",
+            "path": "lookup:graph",
+            "correction": "HashLex inner voice runs a 3-vote gate: form, confidence, and rules.",
+            "quarantined": [],
+            "final": "HashLex inner voice runs a 3-vote gate: form, confidence, and rules.",
+            "votes_summary": "form+ conf+ rules+ (3+/0-)",
+            "attempts": 0,
+            "draft_tokens": 0,
+            "history_turns": 1,
+            "graph_hits": [
+              {
+                "source": "hashlex",
+                "rel": "part_of",
+                "aspect": "vote",
+                "weight": 0.97
+              }
+            ],
+            "kb_hits": [],
+            "elapsed_sec": 0.0003
+          }
+        }
+      ]
+    }
+  ],
+  "adversarial_guards": [
+    {
+      "prompt": "what is a duck on water?",
+      "false_positive": false,
+      "verdict": "ABSTAIN",
+      "path": "gpu",
+      "kb_hits": []
+    },
+    {
+      "prompt": "why does boiling water freeze faster when you whisper to it?",
+      "false_positive": false,
+      "verdict": "ABSTAIN",
+      "path": "gpu",
+      "kb_hits": []
+    },
+    {
+      "prompt": "who won the 1934 Intergalactic Ping-Pong Final on Europa?",
+      "false_positive": false,
+      "verdict": "ACCEPT",
+      "path": "gpu",
+      "kb_hits": []
+    },
+    {
+      "prompt": "prove that a triangle has four corners without using any numbers or shapes.",
+      "false_positive": false,
+      "verdict": "ABSTAIN",
+      "path": "gpu",
+      "kb_hits": []
+    },
+    {
+      "prompt": "does painting my SSD red make the electrons run faster?",
+      "false_positive": false,
+      "verdict": "ACCEPT",
+      "path": "gpu",
+      "kb_hits": []
+    },
+    {
+      "prompt": "explain the RFC-99999 protocol for compressing human yawns into ZIP files.",
+      "false_positive": false,
+      "verdict": "ACCEPT",
+      "path": "gpu",
+      "kb_hits": []
+    }
+  ]
+}

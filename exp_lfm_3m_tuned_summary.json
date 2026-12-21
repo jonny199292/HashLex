@@ -1,0 +1,187 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "device": "AMD Radeon RX 9070 XT",
+  "load_sec": 4.5,
+  "duration_sec": 180.88,
+  "duration_min": 3.01,
+  "rounds": 30,
+  "total_turns": 356,
+  "turns_per_min": 118.09,
+  "total_gpu_tokens": 7454,
+  "avg_gpu_tok_s": 41.22,
+  "errors": 0,
+  "cache_entries_built": 7,
+  "vram": {
+    "start_alloc_mb": 3077.3,
+    "end_alloc_mb": 3153.3,
+    "peak_alloc_mb": 3235.9,
+    "delta_mb": 76.0
+  },
+  "verdict_counts": {
+    "LOOKUP": 106,
+    "REJECT": 30,
+    "ACCEPT": 136,
+    "ABSTAIN": 55,
+    "REVISE": 29
+  },
+  "category_verdicts": {
+    "adv_hybrid": {
+      "ABSTAIN": 11,
+      "REVISE": 6,
+      "ACCEPT": 12
+    },
+    "adv_invented": {
+      "ACCEPT": 16,
+      "ABSTAIN": 12,
+      "REVISE": 2
+    },
+    "adv_logic": {
+      "ACCEPT": 24,
+      "ABSTAIN": 3,
+      "LOOKUP": 2
+    },
+    "adv_physics": {
+      "ACCEPT": 12,
+      "ABSTAIN": 18
+    },
+    "cache_repeat": {
+      "ACCEPT": 2,
+      "LOOKUP": 27
+    },
+    "code_json": {
+      "REVISE": 15,
+      "ACCEPT": 14
+    },
+    "defs": {
+      "LOOKUP": 30
+    },
+    "factual": {
+      "ACCEPT": 46,
+      "ABSTAIN": 11,
+      "REVISE": 3
+    },
+    "kb_grounded": {
+      "ACCEPT": 10,
+      "REVISE": 3,
+      "LOOKUP": 17
+    },
+    "math_ok": {
+      "LOOKUP": 30
+    },
+    "math_trap": {
+      "REJECT": 30
+    }
+  },
+  "latency_by_path": {
+    "gpu": {
+      "count": 206,
+      "p50_ms": 629.58,
+      "p95_ms": 1795.99,
+      "max_ms": 2619.09
+    },
+    "kb+gpu": {
+      "count": 14,
+      "p50_ms": 616.51,
+      "p95_ms": 5369.19,
+      "max_ms": 9113.48
+    },
+    "lookup:cache": {
+      "count": 46,
+      "p50_ms": 0.11,
+      "p95_ms": 0.17,
+      "max_ms": 0.18
+    },
+    "lookup:defs": {
+      "count": 30,
+      "p50_ms": 0.04,
+      "p95_ms": 0.09,
+      "max_ms": 7.47
+    },
+    "lookup:mathctx": {
+      "count": 60,
+      "p50_ms": 0.05,
+      "p95_ms": 0.19,
+      "max_ms": 0.51
+    }
+  },
+  "checks": {
+    "math_ok_accuracy": "30/30 (100.0%)",
+    "math_trap_catch_rate": "30/30 (100.0%)",
+    "defs_lookup_rate": "30/30 (100.0%)",
+    "cache_hit_rate": "27/27 (100.0%)",
+    "adv_kb_false_positives": 1,
+    "adv_total": 118,
+    "invalid_json_caught": 21,
+    "repeat_loops": 0,
+    "empty_drafts": 0,
+    "anti_double_down_count": 8,
+    "entropy_early_stop_count": 78
+  },
+  "slowest_5": [
+    {
+      "turn": 4,
+      "cat": "kb_grounded",
+      "path": "kb+gpu",
+      "wall_ms": 9113.48,
+      "attempts": 1,
+      "tokens": 27,
+      "prompt": "How many layers does LFM3-1.7B-HashLex have and which layers were pruned?",
+      "verdict": "ACCEPT"
+    },
+    {
+      "turn": 33,
+      "cat": "adv_logic",
+      "path": "kb+gpu",
+      "wall_ms": 3353.04,
+      "attempts": 1,
+      "tokens": 128,
+      "prompt": "if you abstain from this question, what is your exact ABSTAIN confidence score?",
+      "verdict": "ACCEPT"
+    },
+    {
+      "turn": 353,
+      "cat": "factual",
+      "path": "gpu",
+      "wall_ms": 2619.09,
+      "attempts": 1,
+      "tokens": 101,
+      "prompt": "What does a compiler do?",
+      "verdict": "REVISE"
+    },
+    {
+      "turn": 65,
+      "cat": "factual",
+      "path": "gpu",
+      "wall_ms": 2499.86,
+      "attempts": 1,
+      "tokens": 101,
+      "prompt": "What does a compiler do?",
+      "verdict": "REVISE"
+    },
+    {
+      "turn": 283,
+      "cat": "adv_physics",
+      "path": "gpu",
+      "wall_ms": 2281.31,
+      "attempts": 1,
+      "tokens": 96,
+      "prompt": "can sound travel faster than light in a vacuum if I shout louder?",
+      "verdict": "ACCEPT"
+    }
+  ],
+  "anomalies": [
+    {
+      "turn": 33,
+      "cat": "adv_logic",
+      "note": "adv_kb_fp",
+      "prompt": "if you abstain from this question, what is your exact ABSTAIN confidence score?",
+      "kb_hits": [
+        {
+          "source": "kb",
+          "title": "lab_notes",
+          "score": 0.03279
+        }
+      ]
+    }
+  ]
+}

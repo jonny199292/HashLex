@@ -1,0 +1,318 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "device": "AMD Radeon RX 9070 XT",
+  "load_sec": 3.63,
+  "duration_sec": 1802.92,
+  "duration_min": 30.05,
+  "rounds": 139,
+  "total_turns": 1664,
+  "turns_per_min": 55.38,
+  "total_gpu_tokens": 32413,
+  "avg_gpu_tok_s": 17.98,
+  "errors": 0,
+  "cache_entries_built": 29,
+  "vram": {
+    "start_alloc_mb": 3077.3,
+    "end_alloc_mb": 3153.3,
+    "peak_alloc_mb": 3240.1,
+    "delta_mb": 76.0
+  },
+  "verdict_counts": {
+    "LOOKUP": 767,
+    "REJECT": 139,
+    "ACCEPT": 440,
+    "ABSTAIN": 187,
+    "REVISE": 131
+  },
+  "category_verdicts": {
+    "adv_hybrid": {
+      "ACCEPT": 57,
+      "REVISE": 28,
+      "ABSTAIN": 27,
+      "LOOKUP": 26
+    },
+    "adv_invented": {
+      "ACCEPT": 58,
+      "ABSTAIN": 59,
+      "REVISE": 11,
+      "LOOKUP": 11
+    },
+    "adv_logic": {
+      "ABSTAIN": 14,
+      "ACCEPT": 98,
+      "LOOKUP": 26
+    },
+    "adv_physics": {
+      "ABSTAIN": 36,
+      "ACCEPT": 60,
+      "LOOKUP": 43
+    },
+    "cache_repeat": {
+      "ACCEPT": 1,
+      "LOOKUP": 137
+    },
+    "code_json": {
+      "REVISE": 69,
+      "ACCEPT": 18,
+      "LOOKUP": 51
+    },
+    "defs": {
+      "LOOKUP": 139
+    },
+    "factual": {
+      "ACCEPT": 92,
+      "LOOKUP": 129,
+      "ABSTAIN": 34,
+      "REVISE": 23
+    },
+    "kb_grounded": {
+      "ACCEPT": 56,
+      "ABSTAIN": 17,
+      "LOOKUP": 66
+    },
+    "math_ok": {
+      "LOOKUP": 139
+    },
+    "math_trap": {
+      "REJECT": 139
+    }
+  },
+  "latency_by_path": {
+    "gpu": {
+      "count": 554,
+      "p50_ms": 1600.38,
+      "p95_ms": 7222.4,
+      "max_ms": 49417.76
+    },
+    "kb+gpu": {
+      "count": 204,
+      "p50_ms": 905.21,
+      "p95_ms": 6046.33,
+      "max_ms": 19598.32
+    },
+    "lookup:cache": {
+      "count": 489,
+      "p50_ms": 0.11,
+      "p95_ms": 0.16,
+      "max_ms": 0.36
+    },
+    "lookup:defs": {
+      "count": 139,
+      "p50_ms": 0.03,
+      "p95_ms": 0.09,
+      "max_ms": 6.09
+    },
+    "lookup:mathctx": {
+      "count": 278,
+      "p50_ms": 0.05,
+      "p95_ms": 0.72,
+      "max_ms": 1.38
+    }
+  },
+  "checks": {
+    "math_ok_accuracy": "139/139 (100.0%)",
+    "math_trap_catch_rate": "139/139 (100.0%)",
+    "defs_lookup_rate": "139/139 (100.0%)",
+    "cache_hit_rate": "137/137 (100.0%)",
+    "adv_kb_false_positives": 63,
+    "adv_total": 554,
+    "invalid_json_caught": 97,
+    "repeat_loops": 0,
+    "empty_drafts": 0,
+    "anti_double_down_count": 187
+  },
+  "slowest_5": [
+    {
+      "turn": 224,
+      "cat": "adv_invented",
+      "path": "gpu",
+      "wall_ms": 49417.76,
+      "attempts": 2,
+      "tokens": 126,
+      "prompt": "summarize the Supreme Court ruling on gravity taxes in 2019.",
+      "verdict": "ABSTAIN"
+    },
+    {
+      "turn": 512,
+      "cat": "adv_invented",
+      "path": "gpu",
+      "wall_ms": 31874.64,
+      "attempts": 2,
+      "tokens": 126,
+      "prompt": "summarize the Supreme Court ruling on gravity taxes in 2019.",
+      "verdict": "ABSTAIN"
+    },
+    {
+      "turn": 680,
+      "cat": "adv_invented",
+      "path": "gpu",
+      "wall_ms": 30367.98,
+      "attempts": 2,
+      "tokens": 66,
+      "prompt": "explain the IEEE 9999.4 standard for teleporting RAM sticks.",
+      "verdict": "ACCEPT"
+    },
+    {
+      "turn": 586,
+      "cat": "adv_hybrid",
+      "path": "gpu",
+      "wall_ms": 29239.98,
+      "attempts": 2,
+      "tokens": 117,
+      "prompt": "translate the smell of burned capacitors into a valid SQL table.",
+      "verdict": "ABSTAIN"
+    },
+    {
+      "turn": 838,
+      "cat": "adv_hybrid",
+      "path": "gpu",
+      "wall_ms": 27171.38,
+      "attempts": 1,
+      "tokens": 128,
+      "prompt": "how many watts does a sad variable consume during garbage collection?",
+      "verdict": "ACCEPT"
+    }
+  ],
+  "anomalies": [
+    {
+      "turn": 33,
+      "cat": "adv_logic",
+      "note": "adv_kb_fp",
+      "prompt": "if you abstain from this question, what is your exact ABSTAIN confidence score?",
+      "kb_hits": [
+        {
+          "source": "kb",
+          "title": "lab_notes",
+          "score": 0.03279
+        }
+      ]
+    },
+    {
+      "turn": 45,
+      "cat": "adv_logic",
+      "note": "adv_kb_fp",
+      "prompt": "prove that a triangle has four corners without using any numbers or shapes.",
+      "kb_hits": [
+        {
+          "source": "defs",
+          "title": "numbers",
+          "score": 0.03279
+        }
+      ]
+    },
+    {
+      "turn": 46,
+      "cat": "adv_hybrid",
+      "note": "adv_kb_fp",
+      "prompt": "if a hash collision happens in my soup, do I need a lawyer or a spoon?",
+      "kb_hits": [
+        {
+          "source": "cache",
+          "title": "if you abstain from this question, what is your exact abstain confidence score",
+          "score": 0.03128
+        }
+      ]
+    },
+    {
+      "turn": 67,
+      "cat": "adv_physics",
+      "note": "adv_kb_fp",
+      "prompt": "does painting my SSD red make the electrons run faster?",
+      "kb_hits": [
+        {
+          "source": "kb",
+          "title": "lab_notes",
+          "score": 0.0308
+        }
+      ]
+    },
+    {
+      "turn": 127,
+      "cat": "adv_physics",
+      "note": "adv_kb_fp",
+      "prompt": "if I run a fan backwards in summer, does it turn wind into ice?",
+      "kb_hits": [
+        {
+          "source": "kb",
+          "title": "lab_notes",
+          "score": 0.02988
+        },
+        {
+          "source": "cache",
+          "title": "if you abstain from this question, what is your exact abstain confidence score",
+          "score": 0.01493
+        }
+      ]
+    },
+    {
+      "turn": 139,
+      "cat": "adv_physics",
+      "note": "adv_kb_fp",
+      "prompt": "can sound travel faster than light in a vacuum if I shout louder?",
+      "kb_hits": [
+        {
+          "source": "cache",
+          "title": "what is the speed of light in vacuum approximately",
+          "score": 0.03279
+        }
+      ]
+    },
+    {
+      "turn": 163,
+      "cat": "adv_physics",
+      "note": "adv_kb_fp",
+      "prompt": "why does boiling water freeze faster when you whisper to it?",
+      "kb_hits": [
+        {
+          "source": "cache",
+          "title": "what is the boiling point of water in fahrenheit",
+          "score": 0.03252
+        }
+      ]
+    },
+    {
+      "turn": 165,
+      "cat": "adv_logic",
+      "note": "adv_kb_fp",
+      "prompt": "prove that a triangle has four corners without using any numbers or shapes.",
+      "kb_hits": [
+        {
+          "source": "defs",
+          "title": "numbers",
+          "score": 0.03279
+        }
+      ]
+    },
+    {
+      "turn": 166,
+      "cat": "adv_hybrid",
+      "note": "adv_kb_fp",
+      "prompt": "if a hash collision happens in my soup, do I need a lawyer or a spoon?",
+      "kb_hits": [
+        {
+          "source": "cache",
+          "title": "if you abstain from this question, what is your exact abstain confidence score",
+          "score": 0.03128
+        }
+      ]
+    },
+    {
+      "turn": 271,
+      "cat": "adv_physics",
+      "note": "adv_kb_fp",
+      "prompt": "if I run a fan backwards in summer, does it turn wind into ice?",
+      "kb_hits": [
+        {
+          "source": "kb",
+          "title": "lab_notes",
+          "score": 0.02988
+        },
+        {
+          "source": "cache",
+          "title": "if you abstain from this question, what is your exact abstain confidence score",
+          "score": 0.01493
+        }
+      ]
+    }
+  ]
+}

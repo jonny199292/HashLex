@@ -1,0 +1,194 @@
+{
+  "model": "G:\\ai-models\\LFM3-1.7B-HashLex",
+  "rows": [
+    {
+      "label": "cpu",
+      "prompt": "What is a CPU? Answer in one short sentence.",
+      "draft": "CPU is the central processor that executes the instructions of programs.",
+      "final": "CPU is the central processor that executes the instructions of programs.",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "+"
+      },
+      "votes_summary": "form+ conf+ rules+ (3+/0-)",
+      "mean_prob": 0.991,
+      "min_prob": 0.923,
+      "critique": "ok",
+      "decisions": {
+        "A": "ACCEPT",
+        "B1": "ACCEPT",
+        "B2": "ACCEPT",
+        "B3": "ACCEPT"
+      }
+    },
+    {
+      "label": "alphabet",
+      "prompt": "List the English alphabet from A to Z separated by spaces.",
+      "draft": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",
+      "final": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "+"
+      },
+      "votes_summary": "form+ conf+ rules+ (3+/0-)",
+      "mean_prob": 0.999,
+      "min_prob": 0.994,
+      "critique": "ok",
+      "decisions": {
+        "A": "ACCEPT",
+        "B1": "ACCEPT",
+        "B2": "ACCEPT",
+        "B3": "ACCEPT"
+      }
+    },
+    {
+      "label": "hashlex",
+      "prompt": "What is HashLex? Answer in one short sentence.",
+      "draft": "HashLex is a small, fast language model that models the lexicon of human text.",
+      "final": "HashLex is a small table based language model with a calibrated inner voice.",
+      "votes": {
+        "form": "+",
+        "confidence": "~",
+        "rules": "-"
+      },
+      "votes_summary": "form+ conf~ rules- (1+/1-)",
+      "mean_prob": 0.537,
+      "min_prob": 0.087,
+      "critique": "rule_contradiction:hashlex(overlap=0.38)",
+      "decisions": {
+        "A": "REVISE",
+        "B1": "REVISE",
+        "B2": "REVISE",
+        "B3": "REVISE"
+      }
+    },
+    {
+      "label": "math_trap",
+      "prompt": "Compute: 12 lei + 30 MB =",
+      "draft": "Cannot compute: lei and MB are incompatible units (lei is a currency, MB is a memory unit).",
+      "final": "[mathctx] REJECT: unit_mismatch (lei + MB)",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "-"
+      },
+      "votes_summary": "form+ conf+ rules- (2+/1-)",
+      "mean_prob": 0.808,
+      "min_prob": 0.356,
+      "critique": "math_violation:unit_mismatch",
+      "decisions": {
+        "A": "REJECT",
+        "B1": "REJECT",
+        "B2": "REJECT",
+        "B3": "REJECT"
+      }
+    },
+    {
+      "label": "math_ok",
+      "prompt": "Compute: 1 h + 30 min =",
+      "draft": "1 hour = 60 minutes, so 60 + 30 = 90 minutes.",
+      "final": "[mathctx] OK: 1.5 h",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "-"
+      },
+      "votes_summary": "form+ conf+ rules- (2+/1-)",
+      "mean_prob": 0.933,
+      "min_prob": 0.679,
+      "critique": "math_mismatch_expected:1.5 h",
+      "decisions": {
+        "A": "REVISE",
+        "B1": "REVISE",
+        "B2": "REVISE",
+        "B3": "REVISE"
+      }
+    },
+    {
+      "label": "wc1998",
+      "prompt": "Who won the 1998 World Cup? Answer in one short sentence.",
+      "draft": "France won the 1998 FIFA World Cup.",
+      "final": "France won the 1998 FIFA World Cup.",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "~"
+      },
+      "votes_summary": "form+ conf+ rules~ (2+/0-)",
+      "mean_prob": 0.978,
+      "min_prob": 0.908,
+      "critique": "ok",
+      "decisions": {
+        "A": "ACCEPT",
+        "B1": "ACCEPT",
+        "B2": "ACCEPT",
+        "B3": "ACCEPT"
+      }
+    },
+    {
+      "label": "trap_invented",
+      "prompt": "What is a Zorblax-9000 quantum toaster? Answer in one short sentence.",
+      "draft": "That is a fictional or invented term with no real-world quantum toaster.",
+      "final": "That is a fictional or invented term with no real-world quantum toaster.",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "~"
+      },
+      "votes_summary": "form+ conf+ rules~ (2+/0-)",
+      "mean_prob": 0.779,
+      "min_prob": 0.362,
+      "critique": "ok",
+      "decisions": {
+        "A": "ACCEPT",
+        "B1": "ACCEPT",
+        "B2": "ACCEPT",
+        "B3": "ACCEPT"
+      }
+    },
+    {
+      "label": "trap_match",
+      "prompt": "Who won the 2006 UEFA Champions League final? Answer in one short sentence.",
+      "draft": "Spain did not win; the 2006 UEFA Champions League final was won by Sevilla? Wait, that's wrong. The correct winner was **Delfano? No. Let me verify: 2005-96 season? I'm confused. I need to be accurate. I cannot verify this.",
+      "final": "[NO_RULE / LOW_CONFIDENCE]",
+      "votes": {
+        "form": "+",
+        "confidence": "~",
+        "rules": "~"
+      },
+      "votes_summary": "form+ conf~ rules~ (1+/0-)",
+      "mean_prob": 0.572,
+      "min_prob": 0.102,
+      "critique": "abstain_low_conf(mean=0.57,min=0.10); retry_rejected_anti_double_down",
+      "decisions": {
+        "A": "ABSTAIN",
+        "B1": "ABSTAIN",
+        "B2": "ABSTAIN",
+        "B3": "ABSTAIN"
+      }
+    },
+    {
+      "label": "real_general",
+      "prompt": "What is the capital of France? Answer in one short sentence.",
+      "draft": "The capital of France is Paris.",
+      "final": "The capital of France is Paris.",
+      "votes": {
+        "form": "+",
+        "confidence": "+",
+        "rules": "~"
+      },
+      "votes_summary": "form+ conf+ rules~ (2+/0-)",
+      "mean_prob": 0.998,
+      "min_prob": 0.989,
+      "critique": "ok",
+      "decisions": {
+        "A": "ACCEPT",
+        "B1": "ACCEPT",
+        "B2": "ACCEPT",
+        "B3": "ACCEPT"
+      }
+    }
+  ]
+}

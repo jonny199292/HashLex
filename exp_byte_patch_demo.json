@@ -1,0 +1,170 @@
+{
+  "trained_bytes": 9670,
+  "train_ms": 27.75,
+  "indexed_defs": 41,
+  "patch_stats": [
+    {
+      "name": "clean_english",
+      "bytes": 64,
+      "patches": 8,
+      "bytes_per_patch": 8.0,
+      "preview": [
+        "the ",
+        "central proc",
+        "essor that ",
+        "exe",
+        "cutes the ",
+        "instructions",
+        " of p",
+        "rograms"
+      ]
+    },
+    {
+      "name": "typos",
+      "bytes": 57,
+      "patches": 9,
+      "bytes_per_patch": 6.33,
+      "preview": [
+        "the ",
+        "cn",
+        "tral prc",
+        "essor tht ",
+        "excutes teh ",
+        "instrc",
+        "tions ",
+        "of p",
+        "rgrms"
+      ]
+    },
+    {
+      "name": "ro_en_hybrid",
+      "bytes": 52,
+      "patches": 12,
+      "bytes_per_patch": 4.33,
+      "preview": [
+        "ce ",
+        "este ",
+        "ha",
+        "shl",
+        "ex s",
+        "i cum ",
+        "functionea",
+        "za",
+        " cache ",
+        "langa ",
+        "cp",
+        "u?"
+      ]
+    },
+    {
+      "name": "python_code",
+      "bytes": 56,
+      "patches": 19,
+      "bytes_per_patch": 2.95,
+      "preview": [
+        "de",
+        "f ",
+        "f(",
+        "x)",
+        ": ",
+        "return {",
+        "'o",
+        "k'",
+        ":T",
+        "rue,",
+        "'v'",
+        ":[",
+        "i*",
+        "i f",
+        "or ",
+        "i in ",
+        "range(",
+        "5)",
+        "]}"
+      ]
+    }
+  ],
+  "typo_lookup_accuracy": "9/10 (90.0%)",
+  "queries": [
+    {
+      "query": "what is a cpu?",
+      "expected": "cpu",
+      "got": "cpu",
+      "score": 1.437,
+      "ms": 0.574,
+      "ok": true
+    },
+    {
+      "query": "whut is hashlx?",
+      "expected": "hashlex",
+      "got": "hashlex",
+      "score": 0.575,
+      "ms": 0.584,
+      "ok": true
+    },
+    {
+      "query": "define comptuer",
+      "expected": "computer",
+      "got": "computer",
+      "score": 0.431,
+      "ms": 0.655,
+      "ok": true
+    },
+    {
+      "query": "what is internt?",
+      "expected": "internet",
+      "got": "internet",
+      "score": 0.66,
+      "ms": 0.592,
+      "ok": true
+    },
+    {
+      "query": "ce este wter?",
+      "expected": "water",
+      "got": "water",
+      "score": 0.404,
+      "ms": 0.542,
+      "ok": true
+    },
+    {
+      "query": "explain bioss startup",
+      "expected": "bios",
+      "got": "bios",
+      "score": 0.65,
+      "ms": 0.911,
+      "ok": true
+    },
+    {
+      "query": "what is cached memry?",
+      "expected": "cache",
+      "got": "cache",
+      "score": 0.678,
+      "ms": 0.84,
+      "ok": true
+    },
+    {
+      "query": "what is a gppu?",
+      "expected": "gpu",
+      "got": "gpu",
+      "score": 0.437,
+      "ms": 0.544,
+      "ok": true
+    },
+    {
+      "query": "what is ssd disk?",
+      "expected": "ssd",
+      "got": "ssd",
+      "score": 1.39,
+      "ms": 0.76,
+      "ok": true
+    },
+    {
+      "query": "ce este msuic?",
+      "expected": "music",
+      "got": null,
+      "score": 0.214,
+      "ms": 0.56,
+      "ok": false
+    }
+  ]
+}
