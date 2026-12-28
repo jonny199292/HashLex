@@ -1,5 +1,9 @@
 # HashLex
 
+> **Origin and attribution.** **HashLex** by Ionuț-Constantin Stelian (`jonny199292`): deterministic logic tables combined with LFM3-1.7B, an `ASCII <-> vec3 <-> ASCII` model variant (Graphic-AI) and a 3D Gaussian + SDF engine (AI-Gaussian). Development history: https://github.com/jonny199292/HashLex
+>
+> You are welcome to use it under the licenses in the repository. Keep the copyright notice, and please credit and link the original if you show or build on this work.
+
 HashLex is a browser- and Node-friendly playground exploring **Hierarchical Logical Tables** as an alternative to dense neural generation. Instead of matrix multiplication, it stores sparse transition counts keyed by hashed context masks, computes weighted multi-order scores, converts them into temperature-scaled probabilities, and logs every decision step (`MATCH`, `FALLBACK`, `AMBIGUOUS`, `NO_RULE`). It is built to expose where table-based models break down, not to replace general LLMs.
 
 ## Branches
