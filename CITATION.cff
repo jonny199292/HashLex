@@ -1,0 +1,27 @@
+```yaml
+cff-version: 1.2.0
+message: "If you use this software, interactive lab, research report, benchmarks, or negative ablation findings in your work, videos, articles, or derivative projects, please cite it using the metadata below."
+title: "Hybridizing Deterministic Tables and Compact Neural Language Models (HashLex & LFM3-1.7B-HashLex)"
+type: software
+authors:
+  - family-names: "Stelian"
+    given-names: "Ionuț-Constantin"
+    alias: "jonny199292"
+repository-code: "https://github.com/jonny199292/HashLex"
+url: "https://github.com/jonny199292/HashLex"
+license: "MIT"
+date-released: "2026-12-28"
+keywords:
+  - "hashlex"
+  - "hybrid-llm"
+  - "deterministic-tables"
+  - "tier-0-acceleration"
+  - "controlled-graphs"
+  - "sqlite-fts5"
+  - "entropy-stopping"
+  - "ablation-study"
+  - "negative-results"
+  - "interactive-lab"
+  - "lfm3"
+
+```
