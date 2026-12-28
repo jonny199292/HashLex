@@ -1,3 +1,16 @@
+## Citation & Attribution
+
+If you use **AI-Gaussian**, its 3D Gaussian + SDF pipeline, EWA projection notes, or seeded weights (`weights/gaussians.json`) in a video, article, benchmark, or derivative project, please credit the original repository:
+
+```bibtex
+@software{stelian_2026_ai_gaussian,
+  author  = {Ionuț-Constantin Stelian (jonny199292)},
+  title   = {AI-Gaussian: Standalone 3D Gaussian Splatting and SDF AI Engine},
+  year    = {2026},
+  url     = {[https://github.com/jonny199292/AI-Gaussian](https://github.com/jonny199292/AI-Gaussian)},
+  license = {MIT}
+}
+
 # AI-Gaussian
 
 Standalone pure-JavaScript (ES modules, **0 npm dependencies**) **3D Gaussian Splatting + Signed Distance Field (SDF)** AI engine seeded from real **`LFM3-1.7B-HashLex`** token embeddings (projected `2048 -> 3` via SVD) and **HashLex** definitions.
