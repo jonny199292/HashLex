@@ -1,5 +1,9 @@
 # HashLex — `graphic-ai` branch
 
+> **Origin and attribution.** **HashLex** by Ionuț-Constantin Stelian (`jonny199292`): deterministic logic tables combined with LFM3-1.7B, an `ASCII <-> vec3 <-> ASCII` model variant (Graphic-AI) and a 3D Gaussian + SDF engine (AI-Gaussian). Development history: https://github.com/jonny199292/HashLex
+>
+> You are welcome to use it under the licenses in the repository. Keep the copyright notice, and please credit and link the original if you show or build on this work.
+
 An experimental variant of LFM3-1.7B-HashLex that communicates strictly as **`ASCII <-> vec3 <-> ASCII`**. It is built as a separate model copy (`LFM3-1.7B-GraphicAI`); neither the base model nor the HashLex copy is modified.
 
 ## Branches
