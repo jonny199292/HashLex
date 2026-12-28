@@ -1,30 +1,65 @@
-## Citation & Attribution
+# AI-Gaussian (`ai-gaussian` branch of HashLex)
 
-If you use **AI-Gaussian**, its 3D Gaussian + SDF pipeline, EWA projection notes, or seeded weights (`weights/gaussians.json`) in a video, article, benchmark, or derivative project, please credit the original repository:
+A standalone **3D Gaussian Splatting + Signed Distance Field (SDF)** engine in pure JavaScript (ES modules, **0 npm dependencies**), seeded from `LFM3-1.7B-HashLex` token embeddings (projected `2048 -> 3` with SVD) and HashLex definitions.
 
-```bibtex
-@software{stelian_2026_ai_gaussian,
-  author  = {Ionuț-Constantin Stelian (jonny199292)},
-  title   = {AI-Gaussian: Standalone 3D Gaussian Splatting and SDF AI Engine},
-  year    = {2026},
-  url     = {[https://github.com/jonny199292/AI-Gaussian](https://github.com/jonny199292/AI-Gaussian)},
-  license = {MIT}
-}
+## Branches
 
-# AI-Gaussian
+| Branch | What it holds | Run it |
+| :--- | :--- | :--- |
+| [`main`](https://github.com/jonny199292/HashLex/tree/main) | Table-based engine (JS + Rust), browser lab, LFM3-1.7B-HashLex research | `node tests/run.mjs` |
+| [`graphic-ai`](https://github.com/jonny199292/HashLex/tree/graphic-ai) | Everything in `main` plus the `ASCII <-> vec3 <-> ASCII` model variant | `start_graphic_ai.bat` |
+| [`ai-gaussian`](https://github.com/jonny199292/HashLex/tree/ai-gaussian) | Separate 3D Gaussian Splatting + SDF engine in pure JavaScript | `node server.mjs` |
 
-Standalone pure-JavaScript (ES modules, **0 npm dependencies**) **3D Gaussian Splatting + Signed Distance Field (SDF)** AI engine seeded from real **`LFM3-1.7B-HashLex`** token embeddings (projected `2048 -> 3` via SVD) and **HashLex** definitions.
+## Quick start
+
+```powershell
+node tests/run.mjs        # 16 tests
+node server.mjs           # http://127.0.0.1:8790 (change with the PORT variable)
+```
+
+`start_ai_gaussian.bat` does the same but expects the folder at `G:\ai-gaussian`.
 
 ## Architecture
 
-- **`src/math3d.js`** — `vec3`, `quatToMat3`, real 3D covariance `Σ = R·S·S^T·R^T`, `Σ^-1`, Mahalanobis distance `(p-μ)^T Σ^-1 (p-μ)`, EWA 2D splat projection `Σ_2d = J·W·Σ·W^T·J^T`, analytical SDF primitives (`sphere`, `box`, `torus`, `cone`, `capsule`), and smooth-min `smin`.
-- **`src/gaussian_brain.js`** — Deterministic Tier 0 `vec3_math` + `mathctx` (emitting live 3D vector overlays), Mahalanobis neighborhood retrieval, controlled `max_links = 5` graph, 3-vote gate, and live 3DGS **Densification / Accept / Reject / Opacity Pruning**.
-- **`src/sdf_splat_renderer.js`** — Interactive HTML5 Canvas 3D orbit viewport with **Splats**, **SDF**, and **Hybrid** modes plus click-to-inspect Gaussian telemetry.
-- **`weights/gaussians.json`** — `140` 3D Gaussians built by `scripts/export_lfm3_embeddings.py` (read-only SVD on `G:\ai-models\LFM3-1.7B-HashLex`) + `scripts/import_hashlex_weights.mjs`.
+| File | Contents |
+| :--- | :--- |
+| `src/math3d.js` | `vec3`, `quatToMat3`, covariance `Σ = R·S·Sᵀ·Rᵀ` and its inverse, Mahalanobis distance, EWA projection `Σ_2d = J·W·Σ·Wᵀ·Jᵀ`, SDF primitives (`sphere`, `box`, `torus`, `cone`, `capsule`), smooth-min |
+| `src/gaussian_brain.js` | `vec3_math` and `mathctx`, Mahalanobis retrieval, link graph (`max_links = 5`), 3-vote gate, densify / accept / reject / opacity pruning, letter and word bouncing |
+| `src/sdf_splat_renderer.js` | Canvas 3D orbit viewport with click-to-inspect |
+| `server.mjs`, `index.html` | Local server and interface |
+| `weights/gaussians.json` | 140 Gaussians |
+| `weights/lfm3_3d_coords.json` | 3D coordinates of 171 words |
+| `scripts/` | `export_lfm3_embeddings.py` and `import_hashlex_weights.mjs`, which build the two files above (hard-coded `G:\` paths) |
 
-## Quick Start
+## Interface
 
-```powershell
-node tests/run.mjs
-.\start_ai_gaussian.bat   # opens http://127.0.0.1:8790
+View modes **Splats**, **SDF**, **Hybrid**; switches **Dream**, **Alive**, **Bounce**, **Rays**; node actions **Accept**, **Reject**, **Prune**; input actions **Send**, **Densify**, **Pulse Thought**.
+
+## Server API
+
+| Method | Path |
+| :--- | :--- |
+| `GET` | `/api/health`, `/api/gaussians` |
+| `POST` | `/api/chat`, `/api/resonate`, `/api/learn`, `/api/node_action`, `/api/prune` |
+
+The server listens on `127.0.0.1` only.
+
+## Citation
+
+GitHub's **Cite this repository** button uses [`CITATION.cff`](CITATION.cff) (default branch). BibTeX for this branch:
+
+```bibtex
+@software{stelian_2026_ai_gaussian,
+  author  = {Stelian, Ionu{\c{t}}-Constantin},
+  title   = {AI-Gaussian: Standalone 3D Gaussian Splatting and SDF AI Engine},
+  year    = {2026},
+  url     = {https://github.com/jonny199292/HashLex/tree/ai-gaussian},
+  license = {MIT}
+}
 ```
+
+## License
+
+Copyright (c) 2026 Ionuț-Constantin Stelian (`jonny199292`).
+
+The code and documentation written for this project are released under the [MIT License](LICENSE). Material derived from or generated with `LiquidAI/LFM3-1.7B` is subject to the **LFM Open License v1.0**, which is not MIT and limits commercial use (entities with annual revenue of US$10 million or more are not licensed for it). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

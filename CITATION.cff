@@ -1,14 +1,15 @@
 cff-version: 1.2.0
-message: "If you use AI-Gaussian, its 3D Gaussian + SDF engine, SVD embedding projection, or telemetry workflow in your work, videos, articles, or derivative projects, please cite it using the metadata below."
+message: "If you use AI-Gaussian, its engine, embedding projection or telemetry workflow, please cite it using this metadata."
 title: "AI-Gaussian: Standalone 3D Gaussian Splatting and SDF AI Engine"
 type: software
+abstract: "A dependency-free JavaScript engine that represents knowledge as 3D Gaussians with Mahalanobis retrieval and SDF rendering."
 authors:
   - family-names: "Stelian"
     given-names: "Ionuț-Constantin"
     alias: "jonny199292"
-repository-code: "https://github.com/jonny199292/AI-Gaussian"
-url: "https://github.com/jonny199292/AI-Gaussian"
-license: "MIT"
+repository-code: "https://github.com/jonny199292/HashLex/tree/ai-gaussian"
+url: "https://github.com/jonny199292/HashLex/tree/ai-gaussian"
+license: MIT
 date-released: "2026-12-28"
 keywords:
   - "gaussian-splatting"
