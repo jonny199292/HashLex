@@ -1,3 +1,15 @@
+## Citation & Attribution
+
+If you use **HashLex**, its Hierarchical Logical Tables architecture, benchmarks, Rust parity tests, or ablation findings (including where table-based models break down) in a video, article, research note, or derivative project, please credit the original repository:
+
+```bibtex
+@software{stelian_2026_hashlex,
+  author = {Ionuț-Constantin Stelian (jonny199292)},
+  title  = {HashLex: Hierarchical Logical Tables & Hybrid Neuro-Symbolic Playground},
+  year   = {2026},
+  url    = {[https://github.com/jonny199292/HashLex](https://github.com/jonny199292/HashLex)}
+}
+
 # HashLex
 
 HashLex is a browser- and Node-friendly playground exploring Hierarchical Logical Tables as an alternative to dense neural generation. Instead of matrix multiplication, it stores sparse transition counts keyed by hashed context masks, computes weighted multi-order scores, converts them into temperature-scaled probabilities, and logs every decision step (MATCH, FALLBACK, AMBIGUOUS, NO_RULE). It is built to expose where table-based models break down—not to replace general LLMs.
