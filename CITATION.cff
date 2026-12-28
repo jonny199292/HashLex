@@ -1,13 +1,15 @@
 cff-version: 1.2.0
-message: "If you use HashLex, its Hierarchical Logical Tables architecture, benchmarks, Rust ports, or ablation findings in your work, videos, articles, or derivative projects, please cite it using the metadata below."
-title: "HashLex: Hierarchical Logical Tables & Hybrid Neuro-Symbolic Playground"
+message: "If you use HashLex, its Hierarchical Logical Tables architecture, benchmarks, Rust ports or ablation findings, please cite it using this metadata."
+title: "HashLex: Hierarchical Logical Tables and Hybrid Neuro-Symbolic Playground"
 type: software
+abstract: "Sparse hierarchical logical tables with traceable decisions, JavaScript and Rust implementations, a browser lab, and a report on combining deterministic tables with LFM3-1.7B."
 authors:
   - family-names: "Stelian"
     given-names: "Ionuț-Constantin"
     alias: "jonny199292"
 repository-code: "https://github.com/jonny199292/HashLex"
 url: "https://github.com/jonny199292/HashLex"
+license: MIT
 date-released: "2026-12-28"
 keywords:
   - "hierarchical-logical-tables"
@@ -17,4 +19,5 @@ keywords:
   - "zero-dependencies"
   - "explainable-ai"
   - "ablation-study"
-  - "tier-0-lookup"
+  - "negative-results"
+  - "lfm3"
