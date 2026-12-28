@@ -1,5 +1,9 @@
 # AI-Gaussian (`ai-gaussian` branch of HashLex)
 
+> **Origin and attribution.** **HashLex** by Ionuț-Constantin Stelian (`jonny199292`): deterministic logic tables combined with LFM3-1.7B, an `ASCII <-> vec3 <-> ASCII` model variant (Graphic-AI) and a 3D Gaussian + SDF engine (AI-Gaussian). Development history: https://github.com/jonny199292/HashLex
+>
+> You are welcome to use it under the licenses in the repository. Keep the copyright notice, and please credit and link the original if you show or build on this work.
+
 A standalone **3D Gaussian Splatting + Signed Distance Field (SDF)** engine in pure JavaScript (ES modules, **0 npm dependencies**), seeded from `LFM3-1.7B-HashLex` token embeddings (projected `2048 -> 3` with SVD) and HashLex definitions.
 
 ## Branches
